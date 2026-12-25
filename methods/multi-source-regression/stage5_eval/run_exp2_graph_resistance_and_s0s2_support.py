@@ -722,11 +722,12 @@ def main():
     ap.add_argument("--cache-dir", required=True)
     ap.add_argument(
         "--stage5-script",
-        default="/home/antigravity/MatFaye/srp-hbv-gnn/work/2026-12-23/stage5_modgnn/train_cmsirnadb_modgnn_protocol.py",
+        default=str(Path(__file__).resolve().parents[1] / "stage5_top_tier" / "train_cmsirnadb_modgnn_protocol.py"),
     )
     ap.add_argument(
         "--spec-script",
-        default="/home/antigravity/MatFaye/srp-hbv-gnn/work/2026-12-23/stage4_next/run_cmsirnadb_full_spec_curve.py",
+        required=True,
+        help="Path to the specification-curve Ridge helper script (run_cmsirnadb_full_spec_curve.py)",
     )
     ap.add_argument("--n-rep", type=int, default=200)
     ap.add_argument("--out-dir", required=True)

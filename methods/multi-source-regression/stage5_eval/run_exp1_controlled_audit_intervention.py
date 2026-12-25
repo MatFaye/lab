@@ -245,11 +245,11 @@ def main():
     ap.add_argument("--cache-dir", required=True, help="Directory with official CMsiRNAdb TSVs")
     ap.add_argument(
         "--stage5-script",
-        default="/home/antigravity/MatFaye/srp-hbv-gnn/work/2026-12-23/stage5_modgnn/train_cmsirnadb_modgnn_protocol.py",
+        default=str(Path(__file__).resolve().parents[1] / "stage5_top_tier" / "train_cmsirnadb_modgnn_protocol.py"),
         help="Read-only reference path to Stage 5 feature & split definitions",
     )
     ap.add_argument("--n-seeds", type=int, default=20, help="Number of matched-removal random seeds")
-    ap.add_argument("--out-dir", required=True, help="Output directory in MatFaye/math@lab")
+    ap.add_argument("--out-dir", required=True, help="Output directory in MatFaye/lab")
     args = ap.parse_args()
 
     t0 = time.time()

@@ -1,4 +1,4 @@
-"""Verify the archived v4 PDF, embedded RGBA figures and clean-build text.
+"""Verify the archived v6 PDF, embedded RGBA figures and clean-build text.
 
 Run python reviewer/verify_pdf.py from multi-source-regression/. An optional
 --pdf FILE checks an additional copy against the archived release digest.
@@ -17,8 +17,8 @@ from tempfile import TemporaryDirectory
 from PIL import Image
 
 SOURCE = Path(__file__).resolve().parents[1] / "manuscript"
-RELEASE = SOURCE / "When_Do_Benchmark_Rankings_Survive_Scrutiny_FINAL_v4_20261224.pdf"
-DIGEST = "c124211262569829b6bee85760172c5427453b7bac85dffab0c7d1bd91ef1c50"
+RELEASE = SOURCE / "When_Do_Benchmark_Rankings_Survive_Scrutiny_v6_FINAL.pdf"
+DIGEST = "b47bd8ae26af7620bf46d70912d215515e353ecd6bc8beffb2313810bc01b103"
 
 
 def run(work, *args):

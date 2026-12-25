@@ -1,6 +1,6 @@
 # sirna-audit v0.2.0
 
-Independent, 100% public-benchmark pre-modeling audit CLI for multi-source, multi-dose regression and RNA/siRNA potency benchmarks (consolidated into `MatFaye/math@lab`, fully decoupled from SRP private datasets).
+Independent, 100% public-benchmark pre-modeling audit CLI for multi-source, multi-dose regression and RNA/siRNA potency benchmarks (released in `MatFaye/lab`, built exclusively on public benchmarks).
 
 ## Capabilities
 - **Data Contract & Outlier Gate**: Separates raw data contamination (`S0 -> S2`) from modeling validity gates, reporting robust **MedAE** alongside MAE.
