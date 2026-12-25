@@ -1,4 +1,4 @@
-"""Regenerate the vector figures (Figures 2-5) of the v1.2.0 manuscript.
+"""Regenerate the vector figures (Figures 2-6) of the v1.2.0 manuscript.
 
 Every plotted number is read from archived outputs in this repository; nothing
 is re-estimated. Run from any directory:
@@ -6,12 +6,15 @@ is re-estimated. Run from any directory:
     python manuscript/generate_figures_v120.py [--outdir DIR]
 
 Inputs (relative to methods/multi-source-regression/):
-    stage5_eval/pnpla3_resistance_and_cycle_mc.csv                 Figure 2A-B
-    stage5_eval/v120_out/v120_cpu_diagnostics_and_a2.json          Figures 2C, 5
-    stage5_top_tier/outputs/ext_a_neural_audit_results.json        Figure 2C
-    stage5_eval/unblinded_out/sap_unblinded_analysis.json          Figure 3
-    stage5_eval/unblinded_out/sap_eval_crosscheck/sap_report.json  Figure 3B
-    stage5_top_tier/outputs/ext_b_sirbench_results.json            Figure 4
+    stage5_eval/pnpla3_resistance_and_cycle_mc.csv                 Figure 2
+    stage5_eval/v120_out/v120_cpu_diagnostics_and_a2.json          Figures 3, 6
+    stage5_top_tier/outputs/ext_a_neural_audit_results.json        Figure 3
+    stage5_eval/unblinded_out/sap_unblinded_analysis.json          Figure 4
+    stage5_eval/unblinded_out/sap_eval_crosscheck/sap_report.json  Figure 4B
+    stage5_top_tier/outputs/ext_b_sirbench_results.json            Figure 5
+
+Figure 1 is native TikZ inside main.tex. fig3_estimand_and_4intervals.png is the
+v4 raster artwork kept for reviewer notebook 03; this script does not touch it.
 """
 from __future__ import annotations
 
@@ -70,7 +73,7 @@ def value_axis(ax, ys, labels, colors):
     """Print values as right-hand tick labels, so the layout engine reserves room."""
     right = ax.twinx()
     right.set_ylim(ax.get_ylim())
-    right.set_yticks(ys, labels)
+    right.set_yticks(ys, [lab.replace("-", "\u2212") for lab in labels])  # true minus signs
     right.tick_params(axis="y", length=0, pad=2.5, labelsize=6.6)
     for tick, colour in zip(right.get_yticklabels(), colors):
         tick.set_color(colour)
@@ -88,24 +91,20 @@ def interval(ax, x, y, lo, hi, colour, marker="o", size=3.6, horizontal=True):
 
 # --------------------------------------------------------------------------- Figure 2
 def figure2(outdir: Path) -> None:
+    """Gate 1: equal-budget bridging of the disconnected all-dosed PNPLA3 graph."""
     mc = pd.read_csv(E / "pnpla3_resistance_and_cycle_mc.csv", keep_default_na=False)
     mc = mc[mc.bridge_total_obs == 18]
     designs = list(dict.fromkeys(mc.design))          # file order: minimal bridges first
     first = {d: mc[mc.design == d].iloc[0] for d in designs}
-    v120 = read(E / "v120_out" / "v120_cpu_diagnostics_and_a2.json")["ridge_20seed_t19"]
-    neural = read(X / "ext_a_neural_audit_results.json")
 
-    fig = plt.figure(figsize=(WIDTH, 2.95), layout="constrained")
-    fig.get_layout_engine().set(wspace=0.07)
-    gs = fig.add_gridspec(1, 3, width_ratios=[1.15, 0.70, 1.25])
-    ax_a = fig.add_subplot(gs[0, 0])
-    ax_b = fig.add_subplot(gs[0, 1], sharey=ax_a)
-    ax_c = fig.add_subplot(gs[0, 2])
+    fig = plt.figure(figsize=(WIDTH, 2.75), layout="constrained")
+    fig.get_layout_engine().set(wspace=0.08)
+    ax_a, ax_b = fig.subplots(1, 2, sharey=True, gridspec_kw={"width_ratios": [1.55, 1.0]})
     rows = list(range(len(designs)))[::-1]
 
     # A. source-offset MAE by design and interaction scale (horizontal grouped bars)
     levels = [(0.0, OI["sky"]), (3.0, OI["blue"]), (6.0, NAVY)]
-    h = 0.24
+    h = 0.25
     for k, (s, colour) in enumerate(levels):
         x = [mc[(mc.design == d) & (mc.sigma_int_pp == s)].source_offset_mae_pp.item()
              for d in designs]
@@ -114,12 +113,13 @@ def figure2(outdir: Path) -> None:
     labels = [f"{d.split('_q')[0].replace('_', ' ')}\n"
               f"$q={int(first[d].q_cycle_rank)}$, $h_e={float(first[d].bridge_mean_leverage_h):.2f}$"
               for d in designs]
-    ax_a.set_yticks(rows, labels, fontsize=6.6)
+    ax_a.set_yticks(rows, labels, fontsize=6.9)
+    ax_a.set_ylim(-0.6, len(designs) - 0.4)
     ax_a.set_xlabel("Source-offset MAE (pp)")
     ax_a.set_xlim(0, 1.05 * mc.source_offset_mae_pp.max())
-    ax_a.set_title("A  Offset error")
-    fig.legend(*ax_a.get_legend_handles_labels(), loc="outside lower left", ncol=3,
-               handlelength=1.0, columnspacing=1.0)
+    ax_a.set_title("A  Offset error under interaction misspecification")
+    ax_a.legend(loc="lower right", handlelength=1.0, borderaxespad=0.2,
+                title="interaction scale", title_fontsize=6.6)
     ax_a.grid(axis="y", visible=False)
 
     # B. bridge residual alarm at sigma_int = 6 pp
@@ -127,50 +127,72 @@ def figure2(outdir: Path) -> None:
                  .bridge_cell_mean_abs_resid_pp.item()) for d in designs]
     blind = [float(first[d].bridge_mean_leverage_h) == 1.0 for d in designs]
     colours = [OI["vermillion"] if b else OI["green"] for b in blind]
-    ax_b.barh(rows, res, 0.5, color=colours, zorder=3)
+    ax_b.barh(rows, res, 0.52, color=colours, zorder=3)
     ax_b.tick_params(axis="y", labelleft=False, length=0)
-    ax_b.set_xlim(0, 1.1 * max(res))
+    ax_b.set_xlim(0, 1.12 * max(res))
     ax_b.set_xlabel("|Bridge residual| (pp)")
-    ax_b.set_title(r"B  Alarm, $\sigma_{\mathrm{int}}=6$")
+    ax_b.set_title(r"B  Residual alarm, $\sigma_{\mathrm{int}}=6$ pp")
     ax_b.grid(axis="y", visible=False)
     value_axis(ax_b, rows, [f"{r:.4f}\nblind" if b else f"{r:.2f}" for r, b in zip(res, blind)],
                colours)
+    save(fig, outdir, "fig2_gate1_pnpla3_bridging.pdf")
 
-    # C. incremental overlap-removal shift B_matched (95% CIs)
+
+# --------------------------------------------------------------------------- Figure 3
+def figure3(outdir: Path) -> None:
+    """Gate 2: incremental overlap-removal shift B_matched on a fixed test set."""
+    v120 = read(E / "v120_out" / "v120_cpu_diagnostics_and_a2.json")["ridge_20seed_t19"]
+    neural = read(X / "ext_a_neural_audit_results.json")
     entries = []
-    for key, lab in [("Family_Macro_MAE", "Fam-Macro"), ("Row_Weighted_MAE", "Row-Wtd"),
+    for key, lab in [("Family_Macro_MAE", "Family-Macro"), ("Row_Weighted_MAE", "Row-Weighted"),
                      ("MedAE", "MedAE")]:
         f = v120[key]
         entries.append((f"Ridge B2$-$B1, {lab}", f["B_matched_mean"], f["ci95_lo"],
                         f["ci95_hi"], OI["orange"]))
-    for name, metric, lab in [("M1_minus_B4", "macro", "Fam-Macro"),
-                              ("M1_minus_B4", "row_w", "Row-Wtd"),
+    for name, metric, lab in [("M1_minus_B4", "macro", "Family-Macro"),
+                              ("M1_minus_B4", "row_w", "Row-Weighted"),
                               ("M1_minus_B4", "medae", "MedAE"),
                               ("M1_minus_B3", "medae", "MedAE")]:
         v = neural[name][metric]["B_matched"]
         lo, hi = v["ci95"]
         colour = OI["blue"] if (lo > 0 or hi < 0) else OI["grey"]
         entries.append((f"{name.replace('_minus_', '$-$')}, {lab}", v["mean"], lo, hi, colour))
-    ys = list(range(len(entries)))[::-1]
-    for y, (_, m, lo, hi, colour) in zip(ys, entries):
-        interval(ax_c, m, y, lo, hi, colour, size=3.2)
-    ax_c.axvline(0, color=SLATE, lw=0.8, ls="--", zorder=1)
-    ax_c.set_yticks(ys, [e[0] for e in entries], fontsize=6.6)
-    ax_c.set_ylim(-0.6, len(entries) - 0.4)
-    ax_c.set_xlabel(r"$\mathcal{B}_{\mathrm{matched}}$ (pp, 95% CI)")
-    ax_c.set_title("C  Overlap-removal shift")
-    ax_c.grid(axis="y", visible=False)
-    value_axis(ax_c, ys, [f"{e[1]:+.2f}" for e in entries], [e[4] for e in entries])
-    save(fig, outdir, "fig2_pnpla3_cycle_and_s0s2.pdf")
+
+    with plt.rc_context({"font.size": 8.0, "axes.labelsize": 7.9, "xtick.labelsize": 7.4,
+                         "ytick.labelsize": 7.4, "legend.fontsize": 7.1}):
+        fig = plt.figure(figsize=(0.85 * WIDTH, 2.75), layout="constrained")
+        ax = fig.add_subplot()
+        # Ridge rows on top, a gap, then the neural rows.
+        ys = [7.6, 6.6, 5.6] + [3.0, 2.0, 1.0, 0.0]
+        for y, (_, m, lo, hi, colour) in zip(ys, entries):
+            interval(ax, m, y, lo, hi, colour, size=4.0)
+        ax.axhline(4.3, color=SLATE, lw=0.5, alpha=0.5, zorder=1)
+        ax.axvline(0, color=SLATE, lw=0.8, ls="--", zorder=1)
+        ax.set_yticks(ys, [e[0] for e in entries])
+        ax.set_ylim(-0.7, 8.3)
+        ax.set_xlabel(r"Incremental overlap-removal shift $\mathcal{B}_{\mathrm{matched}}$ "
+                      "(pp, 95% CI)")
+        ax.grid(axis="y", visible=False)
+        value_axis(ax, ys, [f"{e[1]:+.2f}" for e in entries], [e[4] for e in entries])
+        handles = [Line2D([], [], color=OI["orange"], marker="o", ms=4, lw=1.0,
+                          label=r"Ridge (20 seeds, $t_{19}$ CI)"),
+                   Line2D([], [], color=OI["blue"], marker="o", ms=4, lw=1.0,
+                          label="neural, CI excludes 0"),
+                   Line2D([], [], color=OI["grey"], marker="o", ms=4, lw=1.0,
+                          label="neural, CI spans 0")]
+        fig.legend(handles=handles, loc="outside lower center", ncol=3, handlelength=1.6,
+                   columnspacing=1.4)
+        save(fig, outdir, "fig3_gate2_overlap_shift.pdf")
 
 
-# --------------------------------------------------------------------------- Figure 3
-def figure3(outdir: Path) -> None:
+# --------------------------------------------------------------------------- Figure 4
+def figure4(outdir: Path) -> None:
+    """Gate 3: four intervals and the same 450 fits under five evaluation targets."""
     tr = read(U / "sap_unblinded_analysis.json")["tracks"]["s5_leave_family"]
     rep = read(U / "sap_eval_crosscheck" / "sap_report.json")["report"]["confirmatory"]["analyses"]
     models = {k[:2]: v for k, v in tr["models"].items()}
 
-    fig = plt.figure(figsize=(WIDTH, 2.85), layout="constrained")
+    fig = plt.figure(figsize=(WIDTH, 3.2), layout="constrained")
     ax_a, ax_b = fig.subplots(1, 2, gridspec_kw={"width_ratios": [1.12, 1.0]})
 
     # A. four intervals per primary contrast
@@ -230,11 +252,12 @@ def figure3(outdir: Path) -> None:
     ax_b.set_title("B  Same 450 fits, five targets")
     ax_b.grid(axis="y", visible=False)
     value_axis(ax_b, ys, [f"{t[1]:+.3f}" for t in targets], [t[4] for t in targets])
-    save(fig, outdir, "fig3_estimand_and_4intervals.pdf")
+    save(fig, outdir, "fig4_estimand_and_4intervals.pdf")
 
 
-# --------------------------------------------------------------------------- Figure 4
-def figure4(outdir: Path) -> None:
+# --------------------------------------------------------------------------- Figure 5
+def figure5(outdir: Path) -> None:
+    """External validity: zero-shot concordance and cluster-blocked L1 recalibration."""
     ext = read(X / "ext_b_sirbench_results.json")["models"]
     order = [("M2_ModGNN_NoMod", "M2 (node-masked)"), ("M1_ModGNN_Full", "M1 (full)"),
              ("B4_Pos1D_SeqMod", "B4 (Pos1D)")]
@@ -242,7 +265,7 @@ def figure4(outdir: Path) -> None:
     (n_rows,) = {v["n_rows"] for v in f.values()}
     (median,) = {round(v["supervised_median_mae"], 6) for v in f.values()}
 
-    fig = plt.figure(figsize=(WIDTH, 2.75), layout="constrained")
+    fig = plt.figure(figsize=(WIDTH, 3.1), layout="constrained")
     ax_a, ax_b = fig.subplots(1, 2, gridspec_kw={"width_ratios": [0.92, 1.08]})
 
     # A. zero-shot concordance
@@ -289,44 +312,65 @@ def figure4(outdir: Path) -> None:
     ax_b.set_title("B  Cluster-blocked L1 recalibration")
     ax_b.legend(loc="upper right", ncol=2, handlelength=1.3, columnspacing=0.9)
     ax_b.grid(axis="x", visible=False)
-    save(fig, outdir, "fig4_sirbench_external_validity.pdf")
+    save(fig, outdir, "fig5_sirbench_external_validity.pdf")
 
 
-# --------------------------------------------------------------------------- Figure 5
+# --------------------------------------------------------------------------- Figure 6
 def tau_position(label: str) -> float:
+    """Sort key on the log scale: Equal-Row first, Equal-Family last."""
     token = label.split()[0]
     if token == "inf":
-        return 1.7          # Equal-Family endpoint, placed beyond the log range
+        return math.inf
     if float(token) == 0.0:
-        return -5.0         # Equal-Row endpoint, placed before the log range
+        return -math.inf
     return math.log10(float(token))
 
 
-def figure5(outdir: Path) -> None:
+def tau_label(label: str) -> str:
+    token = label.split()[0]
+    if token == "inf":
+        return "$\\infty$\n(EF)"
+    if float(token) == 0.0:
+        return "0\n(ER)"
+    if "DL" in label:
+        return f"{float(token):.4f}\n(DL)"
+    value = float(token)
+    if value < 0.005:
+        return f"$10^{{{round(math.log10(value))}}}$"
+    return f"{value:g}"
+
+
+def figure6(outdir: Path) -> None:
+    """Post hoc EB specification curve, interval widths and singleton leverage."""
     a2 = read(E / "v120_out" / "v120_cpu_diagnostics_and_a2.json")["a2_eb_spec_curve"]
     grid = sorted(a2["grid"], key=lambda r: tau_position(r["tau2"]))
-    x = [tau_position(r["tau2"]) for r in grid]
-    dl = math.log10(a2["dl_b4"])
+    x = list(range(len(grid)))          # grid points evenly spaced, in increasing tau^2
     ef = grid[-1]
     assert ef["tau2"].startswith("inf") and grid[0]["tau2"].startswith("0 ")
-    (dlrow,) = [r for r in grid if "DL" in r["tau2"]]
+    (dl,) = [i for i, r in enumerate(grid) if "DL" in r["tau2"]]
+    dlrow = grid[dl]
+    labels = [tau_label(r["tau2"]) for r in grid]
+    sparse = set(range(0, len(grid), 2)) | {dl}    # labelled ticks in the narrow panels
 
-    fig = plt.figure(figsize=(WIDTH, 2.85), layout="constrained")
-    ax_a, ax_b, ax_c = fig.subplots(1, 3)
-    pairs = [("B4", "M1$-$B4", OI["vermillion"], -0.07), ("M3", "M1$-$M3", OI["blue"], 0.07)]
+    fig = plt.figure(figsize=(WIDTH, 5.0), layout="constrained")
+    fig.get_layout_engine().set(hspace=0.06, wspace=0.06)
+    gs = fig.add_gridspec(2, 2, height_ratios=[1.12, 1.0])
+    ax_a = fig.add_subplot(gs[0, :])
+    ax_b = fig.add_subplot(gs[1, 0])
+    ax_c = fig.add_subplot(gs[1, 1])
+    pairs = [("B4", "M1$-$B4", OI["vermillion"], -0.13), ("M3", "M1$-$M3", OI["blue"], 0.13)]
 
-    def tau_axis(ax):
-        # Thinned labels for generous spacing; unlabeled minor ticks keep the log scale readable.
-        ax.set_xticks([-5, -4, -2, 0, 1.7],
-                      ["0\n(ER)", "$10^{-4}$", "$10^{-2}$", "1", "$\\infty$\n(EF)"])
-        ax.set_xticks([-3, -1], minor=True)
-        ax.tick_params(axis="x", which="minor", length=2.0, width=0.5)
-        ax.set_xlim(-5.45, 2.15)
+    def tau_axis(ax, full):
+        if full:
+            ax.set_xticks(x, labels)
+        else:
+            ax.set_xticks([i for i in x if i in sparse], [labels[i] for i in x if i in sparse])
+            ax.set_xticks([i for i in x if i not in sparse], minor=True)
+            ax.tick_params(axis="x", which="minor", length=2.0, width=0.5)
+        ax.set_xlim(-0.6, len(grid) - 0.4)
         ax.axvline(dl, color=SLATE, lw=0.8, ls="--", zorder=1)
-        for b in (-4.5, 1.2):   # axis-break ticks next to the two endpoints
-            ax.plot([b - 0.09, b + 0.09], [-0.035, 0.035], transform=ax.get_xaxis_transform(),
-                    color=SLATE, lw=0.7, clip_on=False)
-        ax.set_xlabel(r"Between-family variance $\tau^2$")
+        ax.set_xlabel(r"Between-family variance $\tau^2$ (grid points evenly spaced)" if full
+                      else r"$\tau^2$ (evenly spaced grid)")
         ax.grid(axis="x", visible=False)
 
     # A. estimates with SAP-style simultaneous t8 intervals (dodged)
@@ -336,55 +380,59 @@ def figure5(outdir: Path) -> None:
         hi = [r[f"M1_{key}_t8_hi"] for r in grid]
         xs = [v + dx for v in x]
         ax_a.errorbar(xs, m, yerr=[[a - b for a, b in zip(m, lo)], [b - a for a, b in zip(m, hi)]],
-                      fmt="o", ms=2.6, color=colour, elinewidth=0.8, capsize=1.3, zorder=3,
+                      fmt="o", ms=3.2, color=colour, elinewidth=0.9, capsize=1.8, zorder=3,
                       label=lab)
-        ax_a.plot(xs, m, "-", color=colour, lw=0.9, zorder=2)
+        ax_a.plot(xs, m, "-", color=colour, lw=0.9, alpha=0.8, zorder=2)
     ax_a.axhline(0, color=SLATE, lw=0.7, zorder=1)
-    ax_a.axhline(0.5, color=SLATE, lw=0.8, ls=":", zorder=1, label="+0.50 pp margin")
-    tau_axis(ax_a)
-    ax_a.text(dl + 0.12, 1.83, r"$\hat\tau^2_{\mathrm{DL}}$", fontsize=6.8, color=SLATE, va="top")
+    ax_a.axhline(0.5, color=SLATE, lw=0.8, ls=":", zorder=1)
+    tau_axis(ax_a, full=True)
+    ax_a.text(dl + 0.1, 1.84, r"$\hat\tau^2_{\mathrm{DL}}$ (M1$-$B4)", fontsize=6.8,
+              color=SLATE, va="top")
     ax_a.set_ylim(-0.75, 1.9)
-    ax_a.set_ylabel(r"Contrast (pp), simultaneous $t_8$")
-    ax_a.set_title("A  EB specification curve")
+    ax_a.set_ylabel("Contrast (pp), simultaneous $t_8$ 95% CI")
+    ax_a.set_title("A  EB specification curve for the two primary contrasts")
 
     # B. interval widths: 20k family bootstrap vs simultaneous t8
     for key, lab, colour, _ in pairs:
         w_t = [r[f"M1_{key}_t8_hi"] - r[f"M1_{key}_t8_lo"] for r in grid]
         w_b = [r[f"FamBootW_{key}"] for r in grid]
-        ax_b.plot(x, w_b, "-o", ms=2.5, color=colour)
-        ax_b.plot(x, w_t, ":", marker="s", ms=2.1, color=colour)
-    tau_axis(ax_b)
+        ax_b.plot(x, w_b, "-o", ms=2.8, color=colour, zorder=3)
+        ax_b.plot(x, w_t, ":", marker="s", ms=2.4, color=colour, zorder=3)
+    tau_axis(ax_b, full=False)
     ax_b.set_ylim(0, 1.2 * max(r["FamBootW_B4"] for r in grid))
     ax_b.set_ylabel("95% interval width (pp)")
     ax_b.set_title("B  Interval widths (observed)")
 
     # C. singleton leverage with its exact share axis (s_10 is proportional to Lambda_10)
     ratio = ef["Lambda_10"] / ef["s_FAM10_pct"]
-    ax_c.plot(x, [r["Lambda_10"] for r in grid], "-o", ms=2.5, color=NAVY, zorder=3)
+    ax_c.plot(x, [r["Lambda_10"] for r in grid], "-o", ms=2.8, color=NAVY, zorder=3)
     ax_c.set_yscale("log")
     ax_c.axhline(ef["Lambda_10"], color=OI["vermillion"], lw=0.8, ls=":", zorder=1)
-    ax_c.text(-5.3, ef["Lambda_10"] * 1.15, rf"$\bar n={ef['Lambda_10']:.2f}$ (bound)",
-              fontsize=6.3, color=OI["vermillion"], va="bottom")
+    ax_c.text(-0.4, ef["Lambda_10"] * 1.18, rf"$\bar n={ef['Lambda_10']:.2f}$ (bound)",
+              fontsize=6.4, color=OI["vermillion"], va="bottom")
     ax_c.annotate(rf"{dlrow['Lambda_10']:.2f}$\times$ at $\hat\tau^2_{{\mathrm{{DL}}}}$",
-                  xy=(dl, dlrow["Lambda_10"]), xytext=(-4.9, dlrow["Lambda_10"] * 3.0),
-                  fontsize=6.4, color=NAVY,
-                  arrowprops=dict(arrowstyle="-", color=SLATE, lw=0.6, shrinkB=2))
-    tau_axis(ax_c)
+                  xy=(dl, dlrow["Lambda_10"]), xytext=(dl + 1.3, dlrow["Lambda_10"] * 0.22),
+                  fontsize=6.5, color=NAVY, va="center",
+                  arrowprops=dict(arrowstyle="-", color=SLATE, lw=0.6, shrinkB=2.5))
+    tau_axis(ax_c, full=False)
     ax_c.set_ylim(0.7, 3000)
     ax_c.set_ylabel(r"Singleton leverage $\Lambda_{10}(\tau)$")
     sec = ax_c.secondary_yaxis("right", functions=(lambda v: v / ratio, lambda s: s * ratio))
     sec.set_ylabel(r"Share $s_{10}(\tau)$ (%)")
-    ax_c.set_title("C  Leverage and share")
-    handles = [Line2D([], [], color=c, marker="o", ms=3, lw=1.0, label=lab) for _, lab, c, _ in pairs]
-    handles += [Line2D([], [], color=SLATE, lw=1.0, marker="o", ms=2.5, label="family-bootstrap width (B)"),
-                Line2D([], [], color=SLATE, lw=1.0, ls=":", marker="s", ms=2.2,
+    ax_c.set_title("C  Singleton leverage and share")
+
+    handles = [Line2D([], [], color=c, marker="o", ms=3.2, lw=1.0, label=lab)
+               for _, lab, c, _ in pairs]
+    handles += [Line2D([], [], color=SLATE, lw=1.0, marker="o", ms=2.8,
+                       label="family-bootstrap width (B)"),
+                Line2D([], [], color=SLATE, lw=1.0, ls=":", marker="s", ms=2.4,
                        label=r"simultaneous $t_8$ width (B)"),
                 Line2D([], [], color=SLATE, lw=0.8, ls=":", label="+0.50 pp margin (A)"),
                 Line2D([], [], color=SLATE, lw=0.8, ls="--",
                        label=r"$\hat\tau^2_{\mathrm{DL}}$ (M1$-$B4) = " + f"{a2['dl_b4']:.4f}")]
-    fig.legend(handles=handles, loc="outside lower center", ncol=3, handlelength=1.6,
-               columnspacing=1.1)
-    save(fig, outdir, "fig5_eb_specification_curve.pdf")
+    fig.legend(handles=handles, loc="outside lower center", ncol=3, handlelength=1.8,
+               columnspacing=1.6)
+    save(fig, outdir, "fig6_eb_specification_curve.pdf")
 
 
 def main() -> None:
@@ -393,7 +441,7 @@ def main() -> None:
     parser.add_argument("--outdir", type=Path, default=Path(__file__).resolve().parent)
     args = parser.parse_args()
     args.outdir.mkdir(parents=True, exist_ok=True)
-    for make in (figure2, figure3, figure4, figure5):
+    for make in (figure2, figure3, figure4, figure5, figure6):
         make(args.outdir)
 
 

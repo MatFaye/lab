@@ -7,7 +7,7 @@ Only the temporary build directory receives TeX output.
 
 Checks, in order:
   1. The release PDF matches its pinned SHA-256.
-  2. Figures 2-5 are vector PDFs (no raster images) with every font embedded;
+  2. Figures 2-6 are vector PDFs (no raster images) with every font embedded;
      Figure 1 is native TikZ inside main.tex.
   3. Every number that v1.2.0 adds to the prose of main.tex is recomputed from
      stage5_eval/v120_out/v120_cpu_diagnostics_and_a2.json,
@@ -32,11 +32,13 @@ from tempfile import TemporaryDirectory
 ROOT = Path(__file__).resolve().parents[1]
 SOURCE = ROOT / "manuscript"
 RELEASE = SOURCE / "When_Do_Benchmark_Rankings_Survive_Scrutiny_v6_FINAL.pdf"
-DIGEST = "12a06a5f3dc8f1546b7ca9596a37892346d592f67ae0a5c80caf94e83741d685"
+DIGEST = "ea25ea01d3336d917d4abb515a60368a0f18ad748a540f585abd2241be0f2334"
 V120 = ROOT / "stage5_eval" / "v120_out" / "v120_cpu_diagnostics_and_a2.json"
 GRAPHS = ROOT / "stage5_eval" / "cmsirnadb_13genes_cycle_rank.csv"
 FTEST = ROOT / "stage5_eval" / "v120_out" / "pnpla3_ftest_rejection_rates.json"
-FIGURES = ["fig2", "fig3", "fig4", "fig5"]
+FIGURES = ["fig2_gate1_pnpla3_bridging.pdf", "fig3_gate2_overlap_shift.pdf",
+           "fig4_estimand_and_4intervals.pdf", "fig5_sirbench_external_validity.pdf",
+           "fig6_eb_specification_curve.pdf"]
 WORDS = {1: "one", 2: "two", 5: "Five", 7: "seven", 9: "nine"}
 
 
@@ -157,9 +159,9 @@ def main():
             raise SystemExit(f"Release SHA-256 mismatch for {pdf.name} ({digest})")
         print(f"release {pdf.name}  SHA-256 {digest}")
 
-    figures = sorted(SOURCE.glob("fig[2-5]_*.pdf"))
-    if [f.name[:4] for f in figures] != FIGURES:
-        raise SystemExit("Expected one vector PDF for each of Figures 2-5")
+    figures = sorted(SOURCE.glob("fig[2-6]_*.pdf"))
+    if [f.name for f in figures] != FIGURES:
+        raise SystemExit("Expected exactly one vector PDF for each of Figures 2-6: " + ", ".join(FIGURES))
     verify_figures(figures)
     tex = (SOURCE / "main.tex").read_text(encoding="utf-8")
     if r"\begin{tikzpicture}" not in tex or ".png}" in tex:
