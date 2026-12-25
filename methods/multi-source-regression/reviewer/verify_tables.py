@@ -424,6 +424,19 @@ def reconcile(tex=TEX):
             assert abs(tr1["contrasts"][k]["per_seed_diffs_pp"][str(r["seed"])] - r[k]) < 5e-5
         vals = [r["seed"], r["M1_minus_B4"], r["M1_minus_M3"]]
         row("S3", idx, r["seed"], "seed b4 m3", vals, v120 + " + " + SAP, start=0, scope="v120")
+
+    # Theorem 4 F_W rejection rates on the same 200 replicates as Table 3 (lower block)
+    fw = "v120_out/pnpla3_ftest_rejection_rates.json"
+    FW = read(E / fw)
+    assert FW["source_stream"]["regenerated_byte_for_byte"] and FW["n_rep"] == 200
+    assert FW["alpha"] == 0.05 and FW["source_stream"]["archived_table"].endswith(mc)
+    for idx, f in zip(table("pnpla3_ftest"), FW["designs"], strict=True):
+        assert f["design"].split("_q")[0] in src[idx].replace("\\", "")
+        assert f["q"] == int(sim.loc[sim.design == f["design"], "q_cycle_rank"].iloc[0])
+        a, b = f["rates"]["all_cell_eta"], f["rates"]["bridge_only_eta"]
+        vals = [f["df_within"], a["0"]["rate"], a["3"]["rate"], a["6"]["rate"]]
+        vals += [b["3"]["rate"], b["6"]["rate"]] if b else ["NA", "NA"]
+        row("FW", idx, f["design"], "df size all3 all6 br3 br6", vals, fw, scope="v120")
     return pd.DataFrame(rows)
 
 
@@ -439,7 +452,7 @@ if __name__ == "__main__":
     print(ledger.groupby(["scope", "table", "result"]).size().to_string())
     flags = ledger[ledger.result != "match"]
     print(flags.to_string(index=False) if len(flags) else "No differences.")
-    if ledger.scope.value_counts().to_dict() != {"core": 300, "new": 39, "v120": 169}:
+    if ledger.scope.value_counts().to_dict() != {"core": 300, "new": 39, "v120": 199}:
         raise SystemExit("Table layout changed. Review field coverage.")
     if args.strict and not flags.empty:
         raise SystemExit("Numerical discrepancies. See ledger.")

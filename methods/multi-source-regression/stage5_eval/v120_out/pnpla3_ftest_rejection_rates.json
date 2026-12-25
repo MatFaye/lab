@@ -1,0 +1,240 @@
+{
+  "description": "Empirical alpha = 0.05 rejection rates of the weighted cycle-space F test (Theorem 4) on the 200-replicate equal-budget bridging simulation of Table 3.",
+  "statistic": "F_W = ||Q_W W^{1/2} ybar||^2 / (q s_p^2), W = diag(n_e), reject if F_W > F_{q, N-E; 0.95}",
+  "alpha": 0.05,
+  "n_rep": 200,
+  "seed": 20261224,
+  "source_stream": {
+    "script": "stage5_eval/run_exp2_graph_resistance_and_s0s2_support.py",
+    "function": "run_part_2b_pnpla3",
+    "archived_table": "stage5_eval/pnpla3_resistance_and_cycle_mc.csv",
+    "regenerated_byte_for_byte": true,
+    "raw_rows_loaded": 43078
+  },
+  "eta_alternatives": {
+    "all_cell_eta": "eta_ij ~ N(0, sigma_int^2) on every cell, as in Table 3",
+    "bridge_only_eta": "the same draws kept only on the bridging cells (Corollary 1)"
+  },
+  "assumption_note": "Bridging cells carry a batch random effect (SD 4 pp, 3 replicates per batch, replicate SD 4 pp) while original cells have i.i.d. errors (SD 6 pp), so Theorem 4 holds only approximately in designs with bridging cells; rates are empirical.",
+  "designs": [
+    {
+      "design": "Unbridged_q8_0obs",
+      "bridge_cells": 0,
+      "batches_per_bridge_cell": 0,
+      "bridge_cells_have_batch_random_effect": false,
+      "rates": {
+        "all_cell_eta": {
+          "0": {
+            "rejections": 11,
+            "rate": 0.055,
+            "mcse": 0.016120638945153507
+          },
+          "3": {
+            "rejections": 198,
+            "rate": 0.99,
+            "mcse": 0.007035623639735147
+          },
+          "6": {
+            "rejections": 200,
+            "rate": 1.0,
+            "mcse": 0.0
+          }
+        },
+        "bridge_only_eta": null
+      },
+      "E": 30,
+      "q": 8,
+      "N": 809,
+      "df_within": 779,
+      "critical_F": 1.950271
+    },
+    {
+      "design": "Span_Hub_q8_1c6b_18obs",
+      "bridge_cells": 1,
+      "batches_per_bridge_cell": 6,
+      "bridge_cells_have_batch_random_effect": true,
+      "rates": {
+        "all_cell_eta": {
+          "0": {
+            "rejections": 9,
+            "rate": 0.045,
+            "mcse": 0.014658615214269049
+          },
+          "3": {
+            "rejections": 194,
+            "rate": 0.97,
+            "mcse": 0.012062338081814825
+          },
+          "6": {
+            "rejections": 200,
+            "rate": 1.0,
+            "mcse": 0.0
+          }
+        },
+        "bridge_only_eta": {
+          "0": {
+            "rejections": 9,
+            "rate": 0.045,
+            "mcse": 0.014658615214269049
+          },
+          "3": {
+            "rejections": 6,
+            "rate": 0.03,
+            "mcse": 0.012062338081814818
+          },
+          "6": {
+            "rejections": 6,
+            "rate": 0.03,
+            "mcse": 0.012062338081814818
+          }
+        }
+      },
+      "E": 31,
+      "q": 8,
+      "N": 827,
+      "df_within": 796,
+      "critical_F": 1.950018
+    },
+    {
+      "design": "Span_Periph_q8_1c6b_18obs",
+      "bridge_cells": 1,
+      "batches_per_bridge_cell": 6,
+      "bridge_cells_have_batch_random_effect": true,
+      "rates": {
+        "all_cell_eta": {
+          "0": {
+            "rejections": 9,
+            "rate": 0.045,
+            "mcse": 0.014658615214269049
+          },
+          "3": {
+            "rejections": 194,
+            "rate": 0.97,
+            "mcse": 0.012062338081814825
+          },
+          "6": {
+            "rejections": 200,
+            "rate": 1.0,
+            "mcse": 0.0
+          }
+        },
+        "bridge_only_eta": {
+          "0": {
+            "rejections": 9,
+            "rate": 0.045,
+            "mcse": 0.014658615214269049
+          },
+          "3": {
+            "rejections": 6,
+            "rate": 0.03,
+            "mcse": 0.012062338081814818
+          },
+          "6": {
+            "rejections": 6,
+            "rate": 0.03,
+            "mcse": 0.012062338081814818
+          }
+        }
+      },
+      "E": 31,
+      "q": 8,
+      "N": 827,
+      "df_within": 796,
+      "critical_F": 1.950018
+    },
+    {
+      "design": "CyclePlus1_q9_2c3b_18obs",
+      "bridge_cells": 2,
+      "batches_per_bridge_cell": 3,
+      "bridge_cells_have_batch_random_effect": true,
+      "rates": {
+        "all_cell_eta": {
+          "0": {
+            "rejections": 11,
+            "rate": 0.055,
+            "mcse": 0.016120638945153507
+          },
+          "3": {
+            "rejections": 195,
+            "rate": 0.975,
+            "mcse": 0.011039701082909813
+          },
+          "6": {
+            "rejections": 200,
+            "rate": 1.0,
+            "mcse": 0.0
+          }
+        },
+        "bridge_only_eta": {
+          "0": {
+            "rejections": 11,
+            "rate": 0.055,
+            "mcse": 0.016120638945153507
+          },
+          "3": {
+            "rejections": 35,
+            "rate": 0.175,
+            "mcse": 0.026867731575255845
+          },
+          "6": {
+            "rejections": 86,
+            "rate": 0.43,
+            "mcse": 0.03500714212842859
+          }
+        }
+      },
+      "E": 32,
+      "q": 9,
+      "N": 827,
+      "df_within": 795,
+      "critical_F": 1.89164
+    },
+    {
+      "design": "CyclePlus2_q10_3c2b_18obs",
+      "bridge_cells": 3,
+      "batches_per_bridge_cell": 2,
+      "bridge_cells_have_batch_random_effect": true,
+      "rates": {
+        "all_cell_eta": {
+          "0": {
+            "rejections": 21,
+            "rate": 0.105,
+            "mcse": 0.021676600286945368
+          },
+          "3": {
+            "rejections": 198,
+            "rate": 0.99,
+            "mcse": 0.007035623639735147
+          },
+          "6": {
+            "rejections": 200,
+            "rate": 1.0,
+            "mcse": 0.0
+          }
+        },
+        "bridge_only_eta": {
+          "0": {
+            "rejections": 21,
+            "rate": 0.105,
+            "mcse": 0.021676600286945368
+          },
+          "3": {
+            "rejections": 55,
+            "rate": 0.275,
+            "mcse": 0.031573327350787724
+          },
+          "6": {
+            "rejections": 109,
+            "rate": 0.545,
+            "mcse": 0.035211858797853886
+          }
+        }
+      },
+      "E": 33,
+      "q": 10,
+      "N": 827,
+      "df_within": 794,
+      "critical_F": 1.842612
+    }
+  ]
+}

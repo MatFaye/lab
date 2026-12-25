@@ -1,6 +1,6 @@
 # One-command reviewer checks. Run from the repository root after
 #   pip install -r requirements.txt
-#   make verify   -> 508/508 numerical entries matched
+#   make verify   -> 538/538 numerical entries matched
 #   make test     -> 190 + 63 + 52 = 305 passed
 # Override the interpreter with, e.g., make test PYTHON=python3.12
 

@@ -16,11 +16,11 @@ Python >= 3.10, CPU only. From the repository root:
 ```bash
 git clone https://github.com/MatFaye/lab.git && cd lab
 pip install -r requirements.txt
-make verify   # 508/508 numerical entries matched
+make verify   # 538/538 numerical entries matched
 make test     # 190 + 63 + 52 = 305 passed
 ```
 
-- `make verify` runs [`verify_tables.py`](methods/multi-source-regression/reviewer/verify_tables.py) `--strict`, reconciling all 508 numeric table entries in `manuscript/main.tex` against the archived outputs.
+- `make verify` runs [`verify_tables.py`](methods/multi-source-regression/reviewer/verify_tables.py) `--strict`, reconciling all 538 numeric table entries in `manuscript/main.tex` against the archived outputs.
 - `make test` runs the unit tests of `sap_evaluator`, `tabular-audit`, and `sirna-audit`.
 - `requirements.txt` also installs the three CLI entry points: `sap-eval`, `sirna-audit`, and `tabular-audit`.
 - If `python3` is older than 3.10, name an interpreter explicitly, e.g. `make test PYTHON=python3.12`.

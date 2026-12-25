@@ -10,7 +10,8 @@ Checks, in order:
   2. Figures 2-5 are vector PDFs (no raster images) with every font embedded;
      Figure 1 is native TikZ inside main.tex.
   3. Every number that v1.2.0 adds to the prose of main.tex is recomputed from
-     stage5_eval/v120_out/v120_cpu_diagnostics_and_a2.json and
+     stage5_eval/v120_out/v120_cpu_diagnostics_and_a2.json,
+     stage5_eval/v120_out/pnpla3_ftest_rejection_rates.json and
      stage5_eval/cmsirnadb_13genes_cycle_rank.csv and must appear verbatim.
      (Table cells are reconciled separately by verify_tables.py.)
   4. A clean pdflatex/bibtex build has no errors, overfull boxes or undefined
@@ -31,9 +32,10 @@ from tempfile import TemporaryDirectory
 ROOT = Path(__file__).resolve().parents[1]
 SOURCE = ROOT / "manuscript"
 RELEASE = SOURCE / "When_Do_Benchmark_Rankings_Survive_Scrutiny_v6_FINAL.pdf"
-DIGEST = "5f95fec0b8d31b254ab62e79ce6c5631192339f9bd44449fd5a35e321d892992"
+DIGEST = "26e598b9ace0601310027704c12a6efa478cd5b992c0d4ae45061587b03714d8"
 V120 = ROOT / "stage5_eval" / "v120_out" / "v120_cpu_diagnostics_and_a2.json"
 GRAPHS = ROOT / "stage5_eval" / "cmsirnadb_13genes_cycle_rank.csv"
+FTEST = ROOT / "stage5_eval" / "v120_out" / "pnpla3_ftest_rejection_rates.json"
 FIGURES = ["fig2", "fig3", "fig4", "fig5"]
 WORDS = {1: "one", 2: "two", 5: "Five", 7: "seven", 9: "nine"}
 
@@ -111,6 +113,23 @@ def expected_claims():
     total = sum(int(r["min_bridges_K_minus_1"]) for r in rows)
     tt = lambda names: ", ".join(rf"\texttt{{{n}}}" for n in names)  # noqa: E731
     q0_names = " and ".join(rf"\texttt{{{n}}}" for n in q0)
+    fw = json.loads(FTEST.read_text(encoding="utf-8"))
+    if not fw["source_stream"]["regenerated_byte_for_byte"]:
+        raise SystemExit("F_W rates were not computed on the reproduced Table 3 stream")
+    rate = {d["design"].split("_q")[0]: d["rates"] for d in fw["designs"]}
+    size = lambda k: rate[k]["all_cell_eta"]["0"]["rate"]  # noqa: E731
+    bridge = lambda k, s: rate[k]["bridge_only_eta"][s]["rate"]  # noqa: E731
+    span_only = {bridge(k, s) for k in ("Span_Hub", "Span_Periph") for s in ("3", "6")}
+    if len(span_only) != 1 or size("Span_Hub") != size("Span_Periph"):
+        raise SystemExit("Minimal-bridge F_W rates differ between Span designs")
+    min_all3 = min(r["all_cell_eta"]["3"]["rate"] for r in rate.values())
+    claims += [rf"(empirical size ${size('Span_Hub'):.3f}$; ${size('Unbridged'):.3f}$ unbridged)",
+               rf"rejects in at least ${min_all3:.3f}$ of replicates",
+               rf"the minimal-bridge designs reject at only ${span_only.pop():.3f}$",
+               rf"${bridge('CyclePlus1', '3'):.3f}$ / ${bridge('CyclePlus1', '6'):.3f}$ "
+               rf"(\texttt{{CyclePlus1}}) and ${bridge('CyclePlus2', '3'):.3f}$ / "
+               rf"${bridge('CyclePlus2', '6'):.3f}$ (\texttt{{CyclePlus2}})",
+               rf"inflated size of \texttt{{CyclePlus2}} (${size('CyclePlus2'):.3f}$)"]
     claims += [rf"{WORDS[len(k2)]} of the {WORDS[len(rows)]} disconnected all-dosed graphs "
                rf"({tt(k2)}) have $K=2$",
                rf"the other {WORDS[len(k3)]} ({tt(k3)}) have $K=3$",
