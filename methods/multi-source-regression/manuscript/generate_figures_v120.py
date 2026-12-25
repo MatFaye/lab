@@ -257,36 +257,39 @@ def figure4(outdir: Path) -> None:
 
 # --------------------------------------------------------------------------- Figure 5
 def figure5(outdir: Path) -> None:
-    """External validity: zero-shot concordance and cluster-blocked L1 recalibration."""
+    """External validity: zero-shot concordance and cluster-blocked L1 recalibration (all 5 models)."""
     ext = read(X / "ext_b_sirbench_results.json")["models"]
     b3_ext = read(E / "v120_out" / "ext_b_b3_exploratory.json")
+    m3_ext = read(E / "v120_out" / "ext_b_m3_exploratory.json")
     order = [
-        ("M2_ModGNN_NoMod", "M2\n(node-masked)"),
+        ("M2_ModGNN_NoMod", "M2\n(node-\nmasked)"),
         ("M1_ModGNN_Full", "M1\n(full)"),
         ("B4_Pos1D_SeqMod", "B4\n(Pos1D)"),
         ("B3_MLP_SeqMod", "B3\n(post hoc)"),
+        ("M3_ModGNN_NoCrossEdge", "M3\n(post hoc)"),
     ]
     f = {k: ext[k]["15mer_disjoint_strict"] for k, _ in order[:3]}
     f["B3_MLP_SeqMod"] = b3_ext["15mer_disjoint_strict"]
+    f["M3_ModGNN_NoCrossEdge"] = m3_ext["15mer_disjoint_strict"]
     (n_rows,) = {v["n_rows"] for v in f.values()}
     (median,) = {round(v["supervised_median_mae"], 6) for v in f.values()}
 
-    fig = plt.figure(figsize=(WIDTH, 3.25), layout="constrained")
-    ax_a, ax_b = fig.subplots(1, 2, gridspec_kw={"width_ratios": [0.95, 1.05]})
+    fig = plt.figure(figsize=(WIDTH, 3.35), layout="constrained")
+    ax_a, ax_b = fig.subplots(1, 2, gridspec_kw={"width_ratios": [0.98, 1.02]})
 
     # A. zero-shot concordance
-    colours = [OI["green"], OI["blue"], OI["grey"], OI["purple"]]
+    colours = [OI["green"], OI["blue"], OI["grey"], OI["purple"], OI["sky"]]
     for i, ((k, _), colour) in enumerate(zip(order, colours)):
         m, sd = f[k]["zero_shot_Ah_mean"], f[k]["zero_shot_Ah_sd"]
         tb = f[k]["zero_shot_tau_b_mean"]
         ax_a.bar(i, m - 0.45, 0.56, bottom=0.45, color=colour, zorder=3)
         ax_a.errorbar(i, m, yerr=sd, fmt="none", ecolor=INK, elinewidth=0.9, zorder=4)
-        ax_a.text(i, m + sd + 0.005, f"$A_h={m:.4f}$\n" + rf"$\tau_b={tb:+.3f}$",
-                  ha="center", va="bottom", fontsize=6.1, linespacing=1.25)
+        ax_a.text(i, m + sd + 0.005, f"{m:.4f}\n" + rf"$\tau_b={tb:+.2f}$",
+                  ha="center", va="bottom", fontsize=5.6, linespacing=1.2)
     ax_a.plot([2.5, 2.5], [0.45, 0.708], color=SLATE, lw=0.7, ls=":", zorder=2)
     ax_a.axhline(0.5, color=SLATE, lw=0.8, ls="--", zorder=2, label="chance (0.50)")
-    ax_a.set_xticks(range(4), [lab for _, lab in order], fontsize=6.5)
-    ax_a.set_xlim(-0.55, 3.55)
+    ax_a.set_xticks(range(5), [lab for _, lab in order], fontsize=6.1)
+    ax_a.set_xlim(-0.55, 4.55)
     ax_a.set_ylim(0.45, 0.745)
     ax_a.set_ylabel(r"Concordance $A_h$ (mean $\pm$ SD)")
     ax_a.set_title(f"A  Zero-shot transfer ({n_rows:,} rows)")
@@ -294,28 +297,29 @@ def figure5(outdir: Path) -> None:
     ax_a.grid(axis="x", visible=False)
 
     # B. per-fit MAE raw -> shift -> affine; bracket = calibration gain G_cal
-    series = [("raw", "raw", OI["vermillion"], "o", -0.20),
+    series = [("raw", "raw", OI["vermillion"], "o", -0.21),
               ("shift", "L1 shift-only", OI["orange"], "^", 0.0),
-              ("affine", "L1 affine", OI["green"], "s", 0.20)]
+              ("affine", "L1 affine", OI["green"], "s", 0.21)]
     for key, lab, colour, marker, dx in series:
         ms = [f[k][f"perfit_{key}_mae_mean"] for k, _ in order]
         sds = [f[k][f"perfit_{key}_mae_sd"] for k, _ in order]
-        ax_b.errorbar([i + dx for i in range(4)], ms, yerr=sds, fmt=marker, ms=3.5,
+        ax_b.errorbar([i + dx for i in range(5)], ms, yerr=sds, fmt=marker, ms=3.3,
                       color=colour, elinewidth=0.85, label=lab, zorder=3)
     floor = 12.25
     for i, (k, _) in enumerate(order):
         raw, aff = f[k]["perfit_raw_mae_mean"], f[k]["perfit_affine_mae_mean"]
-        xb = i + 0.34
+        xb = i + 0.35
         ax_b.plot([xb, xb], [aff, raw], color=SLATE, lw=0.75, zorder=2)
         for yv in (aff, raw):
             ax_b.plot([xb - 0.035, xb], [yv, yv], color=SLATE, lw=0.75, zorder=2)
-        ax_b.text(i, floor, rf"$G_{{\mathrm{{cal}}}}={f[k]['perfit_G_calibration_mean']:+.2f}$",
-                  ha="center", va="center", fontsize=6.1, color=INK)
+        ax_b.text(i, floor, rf"${f[k]['perfit_G_calibration_mean']:+.2f}$",
+                  ha="center", va="center", fontsize=5.9, color=INK)
+    ax_b.text(-0.46, 13.05, r"$G_{\mathrm{cal}}$ (pp):", ha="left", va="center", fontsize=5.8, color=SLATE)
     ax_b.plot([2.5, 2.5], [11.5, 22.1], color=SLATE, lw=0.7, ls=":", zorder=2)
     ax_b.axhline(median, color=NAVY, lw=0.8, ls="--", zorder=1,
                  label=f"target median ({median:.2f} pp)")
-    ax_b.set_xticks(range(4), [lab for _, lab in order], fontsize=6.5)
-    ax_b.set_xlim(-0.5, 3.55)
+    ax_b.set_xticks(range(5), [lab for _, lab in order], fontsize=6.1)
+    ax_b.set_xlim(-0.55, 4.55)
     ax_b.set_ylim(11.5, 24.4)
     ax_b.set_ylabel(r"Per-fit OOF MAE (pp; mean $\pm$ SD)")
     ax_b.set_title("B  Cluster-blocked L1 recalibration")

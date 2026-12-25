@@ -1,6 +1,6 @@
 # One-command reviewer checks. Run from the repository root after
 #   pip install -r requirements.txt
-#   make verify      -> 550/550 numerical entries matched
+#   make verify      -> 562/562 numerical entries matched
 #   make test        -> 190 + 63 + 52 = 305 passed
 #   make figures     -> regenerate vector Figures 2-6 from archived outputs
 #   make verify-pdf  -> rebuild manuscript PDF and verify digest/claims/fonts

@@ -32,11 +32,12 @@ from tempfile import TemporaryDirectory
 ROOT = Path(__file__).resolve().parents[1]
 SOURCE = ROOT / "manuscript"
 RELEASE = SOURCE / "When_Do_Benchmark_Rankings_Survive_Scrutiny_v6_FINAL.pdf"
-DIGEST = "c159dd7bb58e6b1e9f4b11373b8a38f8f512efaa98d6a7d175a62c692ac03706"
+DIGEST = "d8761b8e4e2764489965378adc45d04bf0530d96dda89c2d76d613c33d142221"
 V120 = ROOT / "stage5_eval" / "v120_out" / "v120_cpu_diagnostics_and_a2.json"
 GRAPHS = ROOT / "stage5_eval" / "cmsirnadb_13genes_cycle_rank.csv"
 FTEST = ROOT / "stage5_eval" / "v120_out" / "pnpla3_ftest_rejection_rates.json"
 B3_EXT = ROOT / "stage5_eval" / "v120_out" / "ext_b_b3_exploratory.json"
+M3_EXT = ROOT / "stage5_eval" / "v120_out" / "ext_b_m3_exploratory.json"
 FIGURES = ["fig2_gate1_pnpla3_bridging.pdf", "fig3_gate2_overlap_shift.pdf",
            "fig4_estimand_and_4intervals.pdf", "fig5_sirbench_external_validity.pdf",
            "fig6_eb_specification_curve.pdf"]
@@ -145,6 +146,14 @@ def expected_claims():
         rf"raw MAE (${d3['perfit_raw_mae_mean']:.2f}\pm{d3['perfit_raw_mae_sd']:.2f}\text{{ pp}}$)",
         rf"shift-only MAE (${d3['perfit_shift_mae_mean']:.2f}\pm{d3['perfit_shift_mae_sd']:.2f}\text{{ pp}}$)",
         rf"vs.\ ${d3['perfit_affine_mae_mean']:.2f}\pm{d3['perfit_affine_mae_sd']:.2f}\text{{ pp}}$; ensemble $14.37$ vs.\ ${d3['supervised_affine_mae']:.2f}\text{{ pp}}$",
+    ]
+    m3 = json.loads(M3_EXT.read_text(encoding="utf-8"))
+    ma, dm = m3["benchmark_a_repro"], m3["15mer_disjoint_strict"]
+    claims += [
+        rf"Equal-Family MAE ${ma['equal_family_mae_mean']:.4f}\pm{ma['equal_family_mae_sd']:.4f}\text{{ pp}}$",
+        rf"$A_h = {dm['zero_shot_Ah_mean']:.4f}\pm{dm['zero_shot_Ah_sd']:.4f}$",
+        rf"raw ${dm['perfit_raw_mae_mean']:.2f}\pm{dm['perfit_raw_mae_sd']:.2f}$",
+        rf"affine ${dm['perfit_affine_mae_mean']:.2f}\pm{dm['perfit_affine_mae_sd']:.2f}\text{{ pp}}$, ensemble ${dm['supervised_affine_mae']:.2f}\text{{ pp}}$",
     ]
     return claims
 

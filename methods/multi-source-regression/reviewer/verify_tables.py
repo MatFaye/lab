@@ -306,7 +306,9 @@ def reconcile(tex=TEX):
 
     ext = read(X / B)["models"]
     b3_file = "v120_out/ext_b_b3_exploratory.json"
+    m3_file = "v120_out/ext_b_m3_exploratory.json"
     b3_ext = read(E / b3_file)
+    m3_ext = read(E / m3_file)
     (capidx,) = [
         i for i, s in enumerate(src) if "target median MAE" in s and r"\caption" in s
     ]
@@ -316,14 +318,17 @@ def reconcile(tex=TEX):
         r"(\d+\.\d+)",
         caption.split("ensemble affine reference")[1].split(").")[0],
     )
-    assert len(ensembles) == 4
+    assert len(ensembles) == 5
     for idx, model, ens in zip(
-        table("extb"), ("M2", "M1", "B4", "B3"), ensembles, strict=True
+        table("extb"), ("M2", "M1", "B4", "B3", "M3"), ensembles, strict=True
     ):
         assert model in src[idx].split("&")[0]
         if model == "B3":
             f = b3_ext["15mer_disjoint_strict"]
             src_name = b3_file
+        elif model == "M3":
+            f = m3_ext["15mer_disjoint_strict"]
+            src_name = m3_file
         else:
             (f,) = [
                 v["15mer_disjoint_strict"] for k, v in ext.items() if k.startswith(model)
@@ -335,13 +340,14 @@ def reconcile(tex=TEX):
             "perfit_affine_mae_sd perfit_G_calibration_mean perfit_G_predictive_mean"
         ).split()
         tokens = numbers(" ".join(src[idx].split("&")[1:]))
+        posthoc = model in {"B3", "M3"}
         for key, token in zip(keys, tokens, strict=True):
-            if model == "B3":
+            if posthoc:
                 sc = "v120"
             else:
                 sc = "new" if key in {"perfit_shift_mae_sd", "perfit_affine_mae_sd"} else "core"
             add("7", idx, model, key, f[key], token, src_name, sc)
-        if model != "B3":
+        if not posthoc:
             add(
                 "7",
                 capidx,
@@ -359,7 +365,7 @@ def reconcile(tex=TEX):
             f["supervised_affine_mae"],
             ens,
             src_name,
-            "v120" if model == "B3" else "new",
+            "v120" if posthoc else "new",
         )
 
     for j, idx in enumerate(table("track2_s1")):
@@ -463,7 +469,7 @@ if __name__ == "__main__":
     print(ledger.groupby(["scope", "table", "result"]).size().to_string())
     flags = ledger[ledger.result != "match"]
     print(flags.to_string(index=False) if len(flags) else "No differences.")
-    if ledger.scope.value_counts().to_dict() != {"core": 300, "new": 39, "v120": 211}:
+    if ledger.scope.value_counts().to_dict() != {"core": 300, "new": 39, "v120": 223}:
         raise SystemExit("Table layout changed. Review field coverage.")
     if args.strict and not flags.empty:
         raise SystemExit("Numerical discrepancies. See ledger.")
