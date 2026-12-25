@@ -66,4 +66,4 @@ Four executed walkthrough notebooks, one per gate plus external validity:
 
 ## Citation
 
-Please cite via [`CITATION.cff`](CITATION.cff). Archived on Zenodo: release `v1.1.0` ([`doi:10.5281/zenodo.25624868`](https://zenodo.org/records/25624868)) and concept DOI for all versions (`doi:10.5281/zenodo.25621488`).
+Please cite via [`CITATION.cff`](CITATION.cff). Archived on Zenodo: release `v1.2.0` (`doi:10.5281/zenodo.25637151`) and concept DOI for all versions (`doi:10.5281/zenodo.25621488`).
