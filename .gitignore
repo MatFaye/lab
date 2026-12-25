@@ -1,0 +1,18 @@
+# macOS Finder metadata
+.DS_Store
+
+# Python bytecode and tool caches
+__pycache__/
+*.py[cod]
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+
+# Local package builds (pip install -r requirements.txt builds in-tree)
+*.egg-info/
+build/
+dist/
+
+# Local virtual environments
+.venv/
+venv/

@@ -1,5 +1,13 @@
-# Minimal CPU verification and test dependencies (Python >= 3.10)
+# CPU verification and test environment (Python >= 3.10).
+# Run from the repository root: pip install -r requirements.txt
 numpy>=1.26
 scipy>=1.11
 pandas>=2.0
+pyarrow>=12    # Parquet ingest; enables the two Parquet tests in sap_evaluator
 pytest>=8.0
+
+# The three tested packages and their CLI entry points
+# (sap-eval, sirna-audit, tabular-audit).
+./methods/multi-source-regression/sap_evaluator
+./methods/sirna-audit
+./methods/tabular-audit

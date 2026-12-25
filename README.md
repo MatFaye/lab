@@ -3,41 +3,61 @@
 Public code, statistical analysis plan, mathematical compendium, and reproducibility artifacts for:
 
 > **When Do Benchmark Rankings Survive Scrutiny? Identifiability, Leakage, and Estimand Sensitivity in Multi-Source siRNA Potency Prediction**  
-> Bowen Liu — School of Mathematics, South China University of Technology  
-> Zenodo Archive (`v1.0.0`): [`doi:10.5281/zenodo.25621489`](https://doi.org/10.5281/zenodo.25621489)
+> Bowen Liu — School of Mathematics, South China University of Technology
 
 All experiments rely exclusively on two public benchmarks: `CMsiRNAdb` (He et al., *BMC Bioinformatics*, 2026) and the authoritative Zenodo v4 release of `siRBench` (`doi:10.5281/zenodo.23457018`, $N = 4{,}098$).
+
+---
+
+## Quickstart
+
+Python >= 3.10, CPU only. From the repository root:
+
+```bash
+git clone https://github.com/MatFaye/lab.git && cd lab
+pip install -r requirements.txt
+make verify   # 339/339 numerical entries matched
+make test     # 190 + 63 + 52 = 305 passed
+```
+
+- `make verify` runs [`verify_tables.py`](methods/multi-source-regression/reviewer/verify_tables.py) `--strict`, reconciling all 339 numeric table entries in `manuscript/main.tex` against the archived outputs.
+- `make test` runs the unit tests of `sap_evaluator`, `tabular-audit`, and `sirna-audit`.
+- `requirements.txt` also installs the three CLI entry points: `sap-eval`, `sirna-audit`, and `tabular-audit`.
+- If `python3` is older than 3.10, name an interpreter explicitly, e.g. `make test PYTHON=python3.12`.
+
+Both targets check archived outputs and released software in under a minute; neither re-runs the GPU training in `stage5_top_tier/`.
 
 ---
 
 ## Repository Layout
 
 ### 1. Manuscript & Mathematical Compendium (`methods/multi-source-regression/`)
-- `manuscript/main.tex` & `manuscript/references.bib` — Complete 14-page LaTeX manuscript source and bibliography.
+- [`manuscript/main.tex`](methods/multi-source-regression/manuscript/main.tex) & [`manuscript/references.bib`](methods/multi-source-regression/manuscript/references.bib) — LaTeX source of the main text and Supplementary Notes S1–S3, with bibliography.
 - `manuscript/fig1_three_gate_framework.png` … `fig4_sirbench_external_validity.png` — Publication figures (300 dpi).
-- `MATHEMATICAL_FRAMEWORK_UNIFIED_20261224.md` — Unified mathematical and statistical compendium (Theorems 1–2, Propositions 1–3, Lemmas 1–2, and statistical claim guardrails).
-- `PRE_UNBLINDING_SAP_20261224.md` — Locked pre-unblinding Statistical Analysis Plan (`2026-12-24 08:49:30 UTC`).
-- `REPRODUCIBILITY.md` — End-to-end reproduction instructions.
+- [`MATHEMATICAL_FRAMEWORK_UNIFIED_20261224.md`](methods/multi-source-regression/MATHEMATICAL_FRAMEWORK_UNIFIED_20261224.md) — Unified mathematical and statistical compendium (Theorems 1–2, Propositions 1–3, Lemmas 1–2, and statistical claim guardrails).
+- [`PRE_UNBLINDING_SAP_20261224.md`](methods/multi-source-regression/PRE_UNBLINDING_SAP_20261224.md) — Locked pre-unblinding Statistical Analysis Plan (`2026-12-24 08:49:30 UTC`).
+- [`REPRODUCIBILITY.md`](methods/multi-source-regression/REPRODUCIBILITY.md) — End-to-end reproduction instructions.
 
-### 2. Tested Reusable CLI Packages (305 Core Unit Tests + 10 Track 2 Regression Tests)
-- `methods/sirna-audit/` — `sirna-audit v0.2.0` (52 tests): RNA normalization (`--normalize-rna`), source $\times$ dose bipartite component auditing, $k$-mer Union-Find clustering, and Kish effective cluster size $C_{\mathrm{eff}}$.
-- `methods/tabular-audit/` — `tabular-audit` (63 pytest tests, `mypy --strict`): domain-agnostic multi-source tabular benchmark auditor.
-- `methods/multi-source-regression/sap_evaluator/` — `sap_evaluator` (190 pytest tests, `mypy --strict`): locked-SAP confirmatory inference, exact rational-verified L1 affine recalibration, and six bootstrap streams.
+### 2. Tested Reusable CLI Packages (305 unit tests, run by `make test`)
+- [`methods/sirna-audit/`](methods/sirna-audit) — `sirna-audit` v0.2.0 (52 tests): RNA normalization (`--normalize-rna`), source $\times$ dose bipartite component auditing, $k$-mer Union-Find clustering, and Kish effective cluster size $C_{\mathrm{eff}}$.
+- [`methods/tabular-audit/`](methods/tabular-audit) — `tabular-audit` v0.1.0 (63 tests, `mypy --strict`): domain-agnostic multi-source tabular benchmark auditor.
+- [`methods/multi-source-regression/sap_evaluator/`](methods/multi-source-regression/sap_evaluator) — `sap_evaluator` v0.1.0, CLI `sap-eval` (190 tests, `mypy --strict`): locked-SAP confirmatory inference, exact rational-verified L1 affine recalibration, and six bootstrap streams.
 
 ### 3. Reviewer Notebooks & Automated Table Verification (`methods/multi-source-regression/reviewer/`)
-- `01_Gate1_Identifiability_and_Cycles.ipynb`
-- `02_Gate2_Leakage_and_ThreeArm_Intervention.ipynb`
-- `03_Gate3_Estimand_Reversal_and_FAM10.ipynb`
-- `04_External_Validity_siRBench_ZenodoV4.ipynb`
-- `verify_tables.py` — Automated strict verifier reconciling all 339 numeric table entries in `manuscript/main.tex` against archived outputs (`python3 reviewer/verify_tables.py --strict`).
+Four executed walkthrough notebooks, one per gate plus external validity:
+- [`01_Gate1_Identifiability_and_PNPLA3_Bridging.ipynb`](methods/multi-source-regression/reviewer/01_Gate1_Identifiability_and_PNPLA3_Bridging.ipynb)
+- [`02_Gate2_Leakage_and_3Arm_Audit.ipynb`](methods/multi-source-regression/reviewer/02_Gate2_Leakage_and_3Arm_Audit.ipynb)
+- [`03_Gate3_Locked_SAP_Estimands_and_FAM10.ipynb`](methods/multi-source-regression/reviewer/03_Gate3_Locked_SAP_Estimands_and_FAM10.ipynb)
+- [`04_External_Validity_siRBench_ZenodoV4.ipynb`](methods/multi-source-regression/reviewer/04_External_Validity_siRBench_ZenodoV4.ipynb)
+- [`verify_tables.py`](methods/multi-source-regression/reviewer/verify_tables.py) — Strict table verifier behind `make verify`.
 
 ### 4. Empirical Outputs & Execution Scripts (`methods/multi-source-regression/stage5_eval/` & `stage5_top_tier/`)
 - `stage5_eval/unblinded_out/` — Locked Track 1 & Track 2 SAP summaries, machine-verifiable $G_{\mathrm{FC}}$ split certificates, 4-interval bootstrap diagnostics, and replay exports.
-- `stage5_eval/` — Controlled 3-arm Ridge audit intervention (`exp1`), 13-target graph resistance & `S0 -> S2` contamination audit (`exp2`), model capacity table, and stratified `K1–K4` duplicate forensics.
+- `stage5_eval/` — Controlled 3-arm Ridge audit intervention (`exp1`), 13-target graph resistance & `S0 -> S2` contamination audit (`exp2`), model capacity table, and stratified `K1–K4` duplicate forensics; `test_track2_support.py` adds 10 Track 2 regression tests (outside `make test`; needs `matplotlib`).
 - `stage5_top_tier/` — RTX 4080 neural 3-arm audit (`Extension A`) and `siRBench` frozen zero-shot + 5-fold L1 recalibration (`Extension B`) runners and archived outputs.
 
 ---
 
 ## Citation
 
-Please see [`CITATION.cff`](CITATION.cff) or cite the Zenodo archive [`10.5281/zenodo.25621489`](https://doi.org/10.5281/zenodo.25621489).
+Please cite via [`CITATION.cff`](CITATION.cff). The archived Zenodo release [`doi:10.5281/zenodo.25621489`](https://doi.org/10.5281/zenodo.25621489) is tag `v1.0.0`, which predates the quickstart above.
