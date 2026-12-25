@@ -32,10 +32,11 @@ from tempfile import TemporaryDirectory
 ROOT = Path(__file__).resolve().parents[1]
 SOURCE = ROOT / "manuscript"
 RELEASE = SOURCE / "When_Do_Benchmark_Rankings_Survive_Scrutiny_v6_FINAL.pdf"
-DIGEST = "ea25ea01d3336d917d4abb515a60368a0f18ad748a540f585abd2241be0f2334"
+DIGEST = "7f4f44fbefd130a9f9ebf2c06cdc710935ca67ea7f7360a487fe26ca7a86671b"
 V120 = ROOT / "stage5_eval" / "v120_out" / "v120_cpu_diagnostics_and_a2.json"
 GRAPHS = ROOT / "stage5_eval" / "cmsirnadb_13genes_cycle_rank.csv"
 FTEST = ROOT / "stage5_eval" / "v120_out" / "pnpla3_ftest_rejection_rates.json"
+B3_EXT = ROOT / "stage5_eval" / "v120_out" / "ext_b_b3_exploratory.json"
 FIGURES = ["fig2_gate1_pnpla3_bridging.pdf", "fig3_gate2_overlap_shift.pdf",
            "fig4_estimand_and_4intervals.pdf", "fig5_sirbench_external_validity.pdf",
            "fig6_eb_specification_curve.pdf"]
@@ -137,6 +138,14 @@ def expected_claims():
                rf"the other {WORDS[len(k3)]} ({tt(k3)}) have $K=3$",
                rf"so {WORDS[total]} targeted anchor observations",
                rf"for {q0_names}, where $q=0$"]
+    b3 = json.loads(B3_EXT.read_text(encoding="utf-8"))
+    ba, d3 = b3["benchmark_a_repro"], b3["15mer_disjoint_strict"]
+    claims += [
+        rf"Equal-Family MAE ${ba['equal_family_mae_mean']:.3f}\pm{ba['equal_family_mae_sd']:.3f}\text{{ pp}}$",
+        rf"raw MAE (${d3['perfit_raw_mae_mean']:.2f}\pm{d3['perfit_raw_mae_sd']:.2f}\text{{ pp}}$)",
+        rf"shift-only MAE (${d3['perfit_shift_mae_mean']:.2f}\pm{d3['perfit_shift_mae_sd']:.2f}\text{{ pp}}$)",
+        rf"vs.\ ${d3['perfit_affine_mae_mean']:.2f}\pm{d3['perfit_affine_mae_sd']:.2f}\text{{ pp}}$; ensemble $14.37$ vs.\ ${d3['supervised_affine_mae']:.2f}\text{{ pp}}$",
+    ]
     return claims
 
 
