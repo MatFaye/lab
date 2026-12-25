@@ -1,7 +1,7 @@
 # Unified Mathematical & Statistical Framework (`MatFaye/lab`)
 
 > **Public Repository**: `https://github.com/MatFaye/lab` (`methods/multi-source-regression/`, Zenodo `doi:10.5281/zenodo.25621489`)  
-> **Scope**: Domain-abstracted mathematical and statistical synthesis covering bipartite identifiability, joint covariate absorption, cycle-space design, exact cross-fold purge bounds, confirmatory inference, estimand covariance algebra, LOFO leverage, and external transfer recalibration.
+> **Scope**: Domain-abstracted mathematical and statistical synthesis covering bipartite identifiability, joint covariate absorption, cycle-space design, exact cross-fold purge bounds, confirmatory inference, estimand covariance algebra, LOFO leverage, external transfer recalibration, and (v1.2.0, §5) minimum anchor budgets, the exact weighted cycle-space $F$-test, and leverage-bounded empirical-Bayes weighting.
 
 ---
 
@@ -103,3 +103,42 @@ Under $K_{10} \sim \operatorname{Binomial}(45, 1/45)$, $\mathbb{E}_*[\Delta^* \m
 
 ## 4. Pillar IV — External Zero-Shot Transfer & Exact L1 Affine Recalibration (`sap_evaluator`)
 Scale-free zero-shot metrics (within-stratum pairwise concordance $A_h$, Kendall's $\tau_b$) are reported strictly separately from 15-mer cluster-blocked 5-fold cross-fitted L1 affine recalibration (`sap_evaluator.transfer.fit_l1_affine`), yielding $G_{\mathrm{cal}} = \mathrm{MAE}_{\mathrm{raw}} - \mathrm{MAE}_{\mathrm{affine}}$ and $G_{\mathrm{pred}} = \mathrm{MAE}_{\mathrm{median}} - \mathrm{MAE}_{\mathrm{affine}}$.
+
+---
+
+## 5. v1.2.0 Additions (mirror `manuscript/main.tex` Theorems 3–4, Corollary 1, Proposition 3)
+Notation as in §0 and §1.3, with $V = |I| + |J|$ and the global gauge direction $v = (\mathbf{1}_I^\top, -\mathbf{1}_J^\top)^\top \in \ker(D)$. Because $(Bz)_e = z_i - z_j$ vanishes on every cell exactly when $z$ is constant on each component, $\dim\ker(B) = K$ (and $\dim\ker(D) = K$ by Theorem 1). By contrast, $\ker(B^\top)$ is the cycle space, of dimension $q$. Complete proofs: Supplementary Notes S2.8–S2.10.
+
+### 5.1 Minimum Anchor Budget (Pillar I)
+**Theorem 3 (Minimum Anchor Budget for Full Identifiability).** Let $G_{\mathrm{sc}}$ have $K \ge 1$ components, each with at least one observed cell, and add $m \ge 0$ anchor cells between existing sources and conditions.
+1. The augmented graph has $\dim\ker(B') = K' \ge \max(1, K - m)$ components, so the estimable functionals $\operatorname{row}(D')$ keep codimension $K' - 1 \ge \max(0, K - 1 - m)$ inside the gauge-invariant space $v^\perp$.
+2. Every pairwise source and condition contrast is estimable iff $K' = 1$, i.e. iff $\dim\ker(B)$ is reduced from $K$ to $1$. This needs $m \ge K - 1$ anchors, and $K - 1$ suffice whenever they join the $K$ components along a spanning tree.
+3. Every anchor of a minimum set is a cut edge of the augmented graph, so the cycle space $\ker(B^\top)$ keeps dimension $q' = q$, each anchor has $h_e = 1$ (Theorem 2), and the anchors add no power against non-additivity (Corollary 1). Each further cell placed inside an already connected component raises $q$ by exactly one.
+
+*Budget on Benchmark A (`stage5_eval/cmsirnadb_13genes_cycle_rank.csv`, all-dosed)*: `PNPLA3`, `APP`, `MAPT`, `CTNNB1`, `MSTN` ($K = 2$) need one anchor each and `AGT`, `ANGPTL3` ($K = 3$) need two, nine in total; `CTNNB1` and `MSTN` keep $q = 0$, so the test of Theorem 4 needs at least one further within-component cell.
+
+### 5.2 Exact Weighted Cycle-Space $F$-Test (Pillar I)
+Let $y_{ek} = (B\phi)_e + \eta_e + \varepsilon_{ek}$ with $(B\phi)_e = \alpha_i + \beta_j$ for cell $e = (i,j)$, replicates $k = 1,\dots,n_e$ with arbitrary unbalanced $n_e \ge 1$, a fixed non-additivity vector $\eta \in \mathbb{R}^E$, $\varepsilon_{ek} \overset{\mathrm{iid}}{\sim} \mathcal{N}(0, \sigma^2)$, cell means $\bar y_e$, and $N = \sum_e n_e$. Define
+$$Q_W = I_E - W^{1/2} B L^+ B^\top W^{1/2}.$$
+
+**Theorem 4 (Exact Weighted Cycle-Space $F$-Test for Non-Additivity).** For any $K \ge 1$, $Q_W$ is the orthogonal projector onto $W^{-1/2}\ker(B^\top)$ with $\operatorname{rank}(Q_W) = q$, and:
+1. $T_W = \|Q_W W^{1/2}\bar y\|_2^2/\sigma^2 \sim \chi^2_q(\lambda_W)$ with $\lambda_W = \|Q_W W^{1/2}\eta\|_2^2/\sigma^2$ (so $\mathbb{E}\,T_W = q + \lambda_W$).
+2. If $q \ge 1$ and $N > E$, then with $s_p^2 = (N - E)^{-1}\sum_e\sum_k (y_{ek} - \bar y_e)^2$, the statistic $F_W = \|Q_W W^{1/2}\bar y\|_2^2/(q\,s_p^2) \sim F_{q,\,N-E}(\lambda_W)$ exactly, for arbitrary unbalanced $W$. The numerator is the weighted residual sum of squares of the additive fit, i.e. the classical lack-of-fit statistic.
+3. $\lambda_W = 0$ iff $\eta \in \operatorname{col}(B)$, i.e. iff the non-additivity is absorbed by additive main effects.
+
+**Corollary 1 (Cut-Edge Blindness of the Cycle-Space Test).** If $\eta$ is supported on cut edges (edges on no cycle), then $Q_W W^{1/2}\eta = 0$ and $\lambda_W = 0$, so the level-$\alpha$ test has power exactly $\alpha$ for every magnitude of $\eta$. Each bridge satisfies $e_{e^*} = \pm Bz \in \operatorname{col}(B)$, so an interaction on a bridge is indistinguishable from a main-effect shift of one side of it.
+
+### 5.3 Leverage-Bounded Empirical-Bayes Weighting (Pillar III)
+For $\tau^2 \in [0, \infty]$ let $w_g(\tau) = (n_g^{-1} + \tau^2)^{-1}$, $s_g(\tau) = w_g(\tau)/\sum_h w_h(\tau)$, and $\Lambda_g(\tau) = s_g(\tau)/(n_g/N)$, so that $\Lambda_g(\infty) = \bar n/n_g$ as in §3.3. Let $n_{\mathrm{H}} = G/\sum_h n_h^{-1}$ and $n_{\mathrm{S}} = \sum_h n_h^2/N$ be the harmonic and size-biased mean family sizes ($n_{\mathrm{H}} \le \bar n \le n_{\mathrm{S}}$).
+
+**Proposition 3 (Leverage-Bounded EB Weighting Interpolation).** Suppose the $n_g$ are not all equal.
+1. *Endpoints.* $s_g$ is continuous on $[0, \infty]$ with $s_g(0) = n_g/N$ (Equal-Row) and $s_g(\infty) = 1/G$ (Equal-Family).
+2. *Exact derivative.*
+   $$\frac{ds_g}{d\tau^2} = s_g\,w_g\,\bar w\,\bigl(n_g^{-1} - n_*(\tau)^{-1}\bigr), \qquad \bar w = \sum_h s_h w_h, \qquad n_*(\tau) = \frac{\sum_h w_h^2}{\sum_h w_h^2\, n_h^{-1}},$$
+   where the threshold $n_*$ decreases strictly and continuously from $n_{\mathrm{S}}$ at $\tau^2 = 0$ to $n_{\mathrm{H}}$ as $\tau^2 \to \infty$.
+3. *Exact trichotomy.* If $n_g \le n_{\mathrm{H}}$ (in particular the smallest family), $s_g$ increases strictly from $n_g/N$ to $1/G$. If $n_g \ge n_{\mathrm{S}}$ (in particular the largest family), $s_g$ decreases strictly from $n_g/N$ to $1/G$. In both cases $s_g(\tau) \le \max(n_g/N, 1/G)$. If $n_{\mathrm{H}} < n_g < n_{\mathrm{S}}$, $s_g$ is strictly unimodal and its interior maximum exceeds $\max(n_g/N, 1/G)$, so no universal share bound of that form holds.
+4. *Bounded singleton leverage.* For $n_g = 1$, $\Lambda_g(\tau) = N s_g(\tau)$ increases strictly from $1$ to $\bar n$, so $\Lambda_g(\tau) < \bar n$ for every finite $\tau^2$.
+
+Proposition 3 bounds shares and leverage only; it implies nothing about bootstrap interval widths.
+
+*Post hoc curve on Benchmark A (`stage5_eval/v120_out/v120_cpu_diagnostics_and_a2.json`)*: DerSimonian–Laird $\hat\tau^2_{\mathrm{DL}} = 0.051497$ (`M1 − B4`) and $0.093414$ (`M1 − M3`). At $\hat\tau^2_{\mathrm{DL}}$, $\Lambda_{10} = 42.48\times$ (vs. $691.96\times$ at Equal-Family), and 20,000-draw family-bootstrap widths narrow by $52.2\%$ ($3.403 \to 1.627$ pp) and $43.8\%$ ($2.719 \to 1.529$ pp). Both simultaneous $t_8$ intervals then include zero ($[-0.1559, +0.6715]$ and $[-0.1513, +0.6352]$). These reductions are observed results rather than consequences of Proposition 3, and the locked Equal-Family verdict of §3.1 is unchanged.

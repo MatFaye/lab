@@ -1,4 +1,4 @@
-"""Reconcile the v4 TeX with archived estimates without running any training.
+"""Reconcile the manuscript TeX with archived estimates without running any training.
 
 Run from any directory. Supply --csv PATH to save the full-precision ledger,
 --tex PATH to inspect a revised source and --strict to fail on any difference.
@@ -369,6 +369,61 @@ def reconcile(tex=TEX):
             vals,
             PKG,
         )
+
+    # v1.2.0 tables: anchor budgets, EB specification curve, Ridge t19 CIs, per-seed contrasts
+    v120 = "v120_out/v120_cpu_diagnostics_and_a2.json"
+    V = read(E / v120)
+    cyc = "cmsirnadb_13genes_cycle_rank.csv"
+    g = pd.read_csv(E / cyc)
+    g = g[(g.scope_filter == "all_dosed") & (g.scope != "ALL_13_GENES") & (g.K_components > 1)]
+    for idx, f in zip(table("anchors"), g.itertuples(), strict=True):
+        name = f.scope.split(":")[1]
+        assert name in src[idx].split("&")[0]
+        assert f.q_cycle_rank == f.E_cells - f.I_patents - f.J_doses + f.K_components
+        assert f.min_bridges_K_minus_1 == f.K_components - 1
+        vals = [f.I_patents, f.J_doses, f.E_cells, f.K_components, f.q_cycle_rank,
+                f.min_bridges_K_minus_1]
+        row("A", idx, name, "I J E K q anchors", vals, cyc, scope="v120")
+
+    grid = {r["tau2"].split()[0]: r for r in V["a2_eb_spec_curve"]["grid"]}
+    np.testing.assert_allclose(  # endpoints reproduce the archived Equal-Row / Equal-Family intervals
+        [grid[k][f] for k in ("inf", "0") for f in ("M1_B4", "M1_B4_t8_lo", "M1_B4_t8_hi")],
+        [*triple(primary[0]["contrast"]["interval"]),
+         *triple(next(b for b in primary[0]["by_weighting"] if b["weighting"] == "row")["interval"])],
+        atol=5e-5,
+    )
+    for idx, k in zip(table("eb"), ["0", "0.01", "0.051497", "0.25", "0.5", "1", "5", "inf"],
+                      strict=True):
+        r = grid[k]
+        vals = [k if k == "inf" else float(k)] + [
+            r[f] for f in ("s_FAM10_pct", "Lambda_10", "M1_B4", "M1_B4_t8_lo", "M1_B4_t8_hi",
+                           "FamBootW_B4", "M1_M3", "M1_M3_t8_lo", "M1_M3_t8_hi", "FamBootW_M3")
+        ]
+        row("EB", idx, "tau2=" + k, "tau2 s10 lam10 b4 lo hi wfb m3 lo hi wfb", vals, v120,
+            start=0, scope="v120")
+
+    exp = "exp1_controlled_audit_intervention"
+    arms_json = read(E / (exp + ".json"))
+    seed_rows = pd.read_csv(E / (exp + "_seeds.csv"))
+    for idx, (key, f), name in zip(table("ridge_t19"), V["ridge_20seed_t19"].items(),
+                                   ("macro", "row", "medae"), strict=True):
+        col = "delta_" + name + "_b2_minus_b1"
+        matched = seed_rows.loc[seed_rows.arm == "Matched_removal_row", col]
+        half = t.ppf(0.975, matched.size - 1) * matched.std() / np.sqrt(matched.size)
+        increment = arms_json["arm_purged"][col] - matched.mean()
+        assert f["n_seeds"] == matched.size == 20 and abs(f["t19_975"] - t.ppf(0.975, 19)) < 5e-7
+        np.testing.assert_allclose(
+            [f["B_matched_mean"], f["sd"], f["ci95_lo"], f["ci95_hi"]],
+            [increment, matched.std(), increment - half, increment + half], atol=1e-4,
+        )
+        vals = [f["B_matched_mean"], f["sd"], f["ci95_lo"], f["ci95_hi"]]
+        row("S2", idx, key, "mean sd lo hi", vals, v120 + " + " + exp, scope="v120")
+
+    for idx, r in zip(table("seeds"), V["nine_paired_seeds_track1"], strict=True):
+        for k in ("M1_minus_B4", "M1_minus_M3"):
+            assert abs(tr1["contrasts"][k]["per_seed_diffs_pp"][str(r["seed"])] - r[k]) < 5e-5
+        vals = [r["seed"], r["M1_minus_B4"], r["M1_minus_M3"]]
+        row("S3", idx, r["seed"], "seed b4 m3", vals, v120 + " + " + SAP, start=0, scope="v120")
     return pd.DataFrame(rows)
 
 
@@ -384,7 +439,7 @@ if __name__ == "__main__":
     print(ledger.groupby(["scope", "table", "result"]).size().to_string())
     flags = ledger[ledger.result != "match"]
     print(flags.to_string(index=False) if len(flags) else "No differences.")
-    if ledger.scope.value_counts().to_dict() != {"core": 300, "new": 39}:
+    if ledger.scope.value_counts().to_dict() != {"core": 300, "new": 39, "v120": 169}:
         raise SystemExit("Table layout changed. Review field coverage.")
     if args.strict and not flags.empty:
         raise SystemExit("Numerical discrepancies. See ledger.")

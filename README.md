@@ -16,11 +16,11 @@ Python >= 3.10, CPU only. From the repository root:
 ```bash
 git clone https://github.com/MatFaye/lab.git && cd lab
 pip install -r requirements.txt
-make verify   # 339/339 numerical entries matched
+make verify   # 508/508 numerical entries matched
 make test     # 190 + 63 + 52 = 305 passed
 ```
 
-- `make verify` runs [`verify_tables.py`](methods/multi-source-regression/reviewer/verify_tables.py) `--strict`, reconciling all 339 numeric table entries in `manuscript/main.tex` against the archived outputs.
+- `make verify` runs [`verify_tables.py`](methods/multi-source-regression/reviewer/verify_tables.py) `--strict`, reconciling all 508 numeric table entries in `manuscript/main.tex` against the archived outputs.
 - `make test` runs the unit tests of `sap_evaluator`, `tabular-audit`, and `sirna-audit`.
 - `requirements.txt` also installs the three CLI entry points: `sap-eval`, `sirna-audit`, and `tabular-audit`.
 - If `python3` is older than 3.10, name an interpreter explicitly, e.g. `make test PYTHON=python3.12`.
@@ -32,9 +32,9 @@ Both targets check archived outputs and released software in under a minute; nei
 ## Repository Layout
 
 ### 1. Manuscript & Mathematical Compendium (`methods/multi-source-regression/`)
-- [`manuscript/main.tex`](methods/multi-source-regression/manuscript/main.tex) & [`manuscript/references.bib`](methods/multi-source-regression/manuscript/references.bib) — LaTeX source of the main text and Supplementary Notes S1–S3, with bibliography.
-- `manuscript/fig1_three_gate_framework.png` … `fig4_sirbench_external_validity.png` — Publication figures (300 dpi).
-- [`MATHEMATICAL_FRAMEWORK_UNIFIED_20261224.md`](methods/multi-source-regression/MATHEMATICAL_FRAMEWORK_UNIFIED_20261224.md) — Unified mathematical and statistical compendium (Theorems 1–2, Propositions 1–3, Lemmas 1–2, and statistical claim guardrails).
+- [`manuscript/main.tex`](methods/multi-source-regression/manuscript/main.tex) & [`manuscript/references.bib`](methods/multi-source-regression/manuscript/references.bib) — LaTeX source of the main text and Supplementary Notes S1–S4, with bibliography; Figure 1 is native TikZ inside `main.tex`.
+- `manuscript/fig2_*.pdf` … `fig5_eb_specification_curve.pdf` — Vector publication figures, regenerated from archived outputs by [`manuscript/generate_figures_v120.py`](methods/multi-source-regression/manuscript/generate_figures_v120.py).
+- [`MATHEMATICAL_FRAMEWORK_UNIFIED_20261224.md`](methods/multi-source-regression/MATHEMATICAL_FRAMEWORK_UNIFIED_20261224.md) — Unified mathematical and statistical compendium (Theorems 1–4, Corollary 1, Propositions 1–3, Lemmas 1–2, and statistical claim guardrails).
 - [`PRE_UNBLINDING_SAP_20261224.md`](methods/multi-source-regression/PRE_UNBLINDING_SAP_20261224.md) — Locked pre-unblinding Statistical Analysis Plan (`2026-12-24 08:49:30 UTC`).
 - [`REPRODUCIBILITY.md`](methods/multi-source-regression/REPRODUCIBILITY.md) — End-to-end reproduction instructions.
 
@@ -52,6 +52,7 @@ Four executed walkthrough notebooks, one per gate plus external validity:
 - [`verify_tables.py`](methods/multi-source-regression/reviewer/verify_tables.py) — Strict table verifier behind `make verify`.
 
 ### 4. Empirical Outputs & Execution Scripts (`methods/multi-source-regression/stage5_eval/` & `stage5_top_tier/`)
+- `stage5_eval/v120_out/` — v1.2.0 CPU diagnostics: 20-seed Ridge $t_{19}$ intervals, nine paired Track 1 seed contrasts, and the empirical-Bayes specification curve.
 - `stage5_eval/unblinded_out/` — Locked Track 1 & Track 2 SAP summaries, machine-verifiable $G_{\mathrm{FC}}$ split certificates, 4-interval bootstrap diagnostics, and replay exports.
 - `stage5_eval/` — Controlled 3-arm Ridge audit intervention (`exp1`), 13-target graph resistance & `S0 -> S2` contamination audit (`exp2`), model capacity table, and stratified `K1–K4` duplicate forensics; `test_track2_support.py` adds 10 Track 2 regression tests (outside `make test`; needs `matplotlib`).
 - `stage5_top_tier/` — RTX 4080 neural 3-arm audit (`Extension A`) and `siRBench` frozen zero-shot + 5-fold L1 recalibration (`Extension B`) runners and archived outputs.

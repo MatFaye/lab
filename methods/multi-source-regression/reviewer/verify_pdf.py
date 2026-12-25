@@ -1,24 +1,41 @@
-"""Verify the archived v6 PDF, embedded RGBA figures and clean-build text.
+"""Verify the archived v1.2.0 PDF, its vector figures, a clean rebuild and the v1.2.0 claims.
 
 Run python reviewer/verify_pdf.py from multi-source-regression/. An optional
 --pdf FILE checks an additional copy against the archived release digest.
-Needs Pillow, Poppler (pdfimages, pdftotext), pdflatex and bibtex.
-Only the temporary build directory receives TeX and extracted image files.
+Needs Poppler (pdfimages, pdffonts, pdfinfo, pdftotext), pdflatex and bibtex.
+Only the temporary build directory receives TeX output.
+
+Checks, in order:
+  1. The release PDF matches its pinned SHA-256.
+  2. Figures 2-5 are vector PDFs (no raster images) with every font embedded;
+     Figure 1 is native TikZ inside main.tex.
+  3. Every number that v1.2.0 adds to the prose of main.tex is recomputed from
+     stage5_eval/v120_out/v120_cpu_diagnostics_and_a2.json and
+     stage5_eval/cmsirnadb_13genes_cycle_rank.csv and must appear verbatim.
+     (Table cells are reconciled separately by verify_tables.py.)
+  4. A clean pdflatex/bibtex build has no errors, overfull boxes or undefined
+     references, no raster images, and the same page count and text as the release.
 """
 from __future__ import annotations
 
 import argparse
+import csv
 from hashlib import sha256
+import json
 from pathlib import Path
+import re
 from shutil import copyfile
 import subprocess
 from tempfile import TemporaryDirectory
 
-from PIL import Image
-
-SOURCE = Path(__file__).resolve().parents[1] / "manuscript"
+ROOT = Path(__file__).resolve().parents[1]
+SOURCE = ROOT / "manuscript"
 RELEASE = SOURCE / "When_Do_Benchmark_Rankings_Survive_Scrutiny_v6_FINAL.pdf"
-DIGEST = "f430b51012945b4a741c02b5e4d7f8b98d3eebcf4fb128e459294fa25746cffb"
+DIGEST = "5f95fec0b8d31b254ab62e79ce6c5631192339f9bd44449fd5a35e321d892992"
+V120 = ROOT / "stage5_eval" / "v120_out" / "v120_cpu_diagnostics_and_a2.json"
+GRAPHS = ROOT / "stage5_eval" / "cmsirnadb_13genes_cycle_rank.csv"
+FIGURES = ["fig2", "fig3", "fig4", "fig5"]
+WORDS = {1: "one", 2: "two", 5: "Five", 7: "seven", 9: "nine"}
 
 
 def run(work, *args):
@@ -26,63 +43,140 @@ def run(work, *args):
     if result.returncode:
         tail = result.stdout.decode("utf-8", errors="replace")[-1500:]
         raise SystemExit(f"{args[0]} failed\n{tail}")
-    return result.stdout
+    return result.stdout.decode("utf-8", errors="replace")
 
 
-def verify_images(work, pdf, figures, prefix):
-    """Poppler lists each soft mask immediately after the corresponding RGB image."""
-    listing = run(work, "pdfimages", "-list", pdf).decode().splitlines()
-    images = [s.split() for s in listing if s.split() and s.split()[0].isdigit()]
-    run(work, "pdfimages", "-png", pdf, prefix)
-    pos = 0
-    for source in figures:
-        if pos >= len(images) or images[pos][2] != "image":
-            raise SystemExit(f"Missing image for {source.name} in {pdf.name}")
-        page, num = images[pos][:2]
-        with Image.open(work / f"{prefix}-{int(num):03d}.png") as rgb:
-            actual = rgb.convert("RGBA")
-        pos += 1
-        if pos < len(images) and images[pos][2] == "smask":
-            with Image.open(work / f"{prefix}-{int(images[pos][1]):03d}.png") as mask:
-                actual.putalpha(mask.convert("L"))
-            pos += 1
-        with Image.open(source) as src:
-            if actual.size != src.size or actual.tobytes() != src.convert("RGBA").tobytes():
-                raise SystemExit(f"RGBA mismatch in {pdf.name} on page {page} for {source.name}")
-        print(f"{prefix}  page {page:>2}  {source.name}  {actual.width} x {actual.height}  RGBA match")
-    if pos != len(images):
-        raise SystemExit(f"Unexpected additional embedded image or mask in {pdf.name}")
+def raster_images(work, pdf):
+    listing = run(work, "pdfimages", "-list", pdf).splitlines()
+    return [s for s in listing if s.split() and s.split()[0].isdigit()]
+
+
+def verify_figures(figures):
+    for fig in figures:
+        if raster_images(fig.parent, fig):
+            raise SystemExit(f"{fig.name} embeds raster images; expected a pure vector figure")
+        fonts = run(fig.parent, "pdffonts", fig).splitlines()[2:]
+        if any(line.split()[-5] != "yes" for line in fonts):
+            raise SystemExit(f"{fig.name} has a font that is not embedded")
+        print(f"figure  {fig.name}  vector, {len(fonts)} embedded fonts")
+
+
+def expected_claims():
+    """Every v1.2.0 prose number, rebuilt from the archived JSON and CSV."""
+    d = json.loads(V120.read_text(encoding="utf-8"))
+    a2 = d["a2_eb_spec_curve"]
+    grid = {r["tau2"].split()[0]: r for r in a2["grid"]}
+    er, dl, ef = grid["0"], grid[f"{a2['dl_b4']:g}"], grid["inf"]
+    claims = []
+    names = {"Family_Macro_MAE": "Family-Macro", "Row_Weighted_MAE": "Row-Weighted",
+             "MedAE": "MedAE"}
+    for key, f in d["ridge_20seed_t19"].items():
+        claims.append(f"{names[key]} ${f['B_matched_mean']:+.4f}$ "
+                      f"$[{f['ci95_lo']:+.4f}, {f['ci95_hi']:+.4f}]$")
+    claims.append(f"$t_{{19,0.975}} = {d['ridge_20seed_t19']['MedAE']['t19_975']:.6f}$")
+    claims += [rf"$\hat\tau^2_{{\mathrm{{DL}}}} = {a2['dl_b4']:.6f}$ for \texttt{{M1$-$B4}} "
+               rf"and ${a2['dl_m3']:.6f}$ for \texttt{{M1$-$M3}}",
+               rf"$\Lambda_{{10}} = {er['Lambda_10']:.2f}$",
+               rf"$\bar n = {ef['Lambda_10']:.2f}$",
+               rf"${ef['Lambda_10']:.2f}\times \to {dl['Lambda_10']:.2f}\times$",
+               rf"${dl['Lambda_10']:.2f}\times$ rather than the ${ef['Lambda_10']:.2f}\times$",
+               rf"${ef['s_FAM10_pct']:.4f}\%$ to ${dl['s_FAM10_pct']:.4f}\%$",
+               rf"a single-row family weighted ${ef['Lambda_10']:.0f}\times$ its row share"]
+    for key, name in (("B4", "M1$-$B4"), ("M3", "M1$-$M3")):
+        w_ef, w_dl = ef[f"FamBootW_{key}"], dl[f"FamBootW_{key}"]
+        claims.append(rf"${100 * (1 - w_dl / w_ef):.1f}\%$ for \texttt{{{name}}} "
+                      rf"(${w_ef:.3f} \to {w_dl:.3f}\text{{ pp}}$)")
+        lo, hi = dl[f"M1_{key}_t8_lo"], dl[f"M1_{key}_t8_hi"]
+        if not lo < 0 < hi:
+            raise SystemExit(f"{name}: the DL interval no longer includes zero")
+        claims.append(rf"${dl[f'M1_{key}']:+.4f}\text{{ pp}}$ ($[{lo:+.4f}, {hi:+.4f}]$) "
+                      rf"for \texttt{{{name}}}")
+    cuts = sorted(100 * (1 - dl[f"FamBootW_{k}"] / ef[f"FamBootW_{k}"]) for k in ("B4", "M3"))
+    claims.append(rf"cuts that leverage to ${dl['Lambda_10']:.1f}\times$ and narrows "
+                  rf"family-bootstrap widths by {cuts[0]:.0f}--{cuts[1]:.0f}\%")  # abstract
+    clears = {}
+    for key in ("B4", "M3"):
+        pts = [k for k, r in grid.items() if r[f"M1_{key}_t8_lo"] > 0.50]
+        clears[key] = ", ".join(r"\infty" if k == "inf" else k
+                                for k in sorted(pts, key=lambda k: float(k)))
+    claims.append(rf"only at $\tau^2 = {clears['B4']}$ for \texttt{{M1$-$B4}} and only at "
+                  rf"$\tau^2 \in \{{{clears['M3']}\}}$ for \texttt{{M1$-$M3}}")
+
+    with GRAPHS.open(encoding="utf-8") as handle:
+        rows = [r for r in csv.DictReader(handle) if r["scope_filter"] == "all_dosed"
+                and r["scope"] != "ALL_13_GENES" and int(r["K_components"]) > 1]
+    k2 = [r["scope"].split(":")[1] for r in rows if int(r["K_components"]) == 2]
+    k3 = [r["scope"].split(":")[1] for r in rows if int(r["K_components"]) == 3]
+    q0 = [r["scope"].split(":")[1] for r in rows if int(r["q_cycle_rank"]) == 0]
+    total = sum(int(r["min_bridges_K_minus_1"]) for r in rows)
+    tt = lambda names: ", ".join(rf"\texttt{{{n}}}" for n in names)  # noqa: E731
+    q0_names = " and ".join(rf"\texttt{{{n}}}" for n in q0)
+    claims += [rf"{WORDS[len(k2)]} of the {WORDS[len(rows)]} disconnected all-dosed graphs "
+               rf"({tt(k2)}) have $K=2$",
+               rf"the other {WORDS[len(k3)]} ({tt(k3)}) have $K=3$",
+               rf"so {WORDS[total]} targeted anchor observations",
+               rf"for {q0_names}, where $q=0$"]
+    return claims
+
+
+def verify_claims(tex):
+    text = re.sub(r"\s+", " ", tex)
+    missing = [c for c in expected_claims() if c not in text]
+    if missing:
+        raise SystemExit("v1.2.0 claims missing from main.tex:\n  " + "\n  ".join(missing))
+    print(f"claims  {len(expected_claims())} v1.2.0 prose values recomputed and found in main.tex")
 
 
 def main():
-    parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("--pdf", type=Path, help="Additional copy of the released v4 PDF")
+    parser = argparse.ArgumentParser(description=__doc__,
+                                     formatter_class=argparse.RawDescriptionHelpFormatter)
+    parser.add_argument("--pdf", type=Path, help="Additional copy of the released PDF")
     args = parser.parse_args()
     for pdf in [RELEASE] + ([args.pdf.resolve()] if args.pdf else []):
         digest = sha256(pdf.read_bytes()).hexdigest()
         if digest != DIGEST:
             raise SystemExit(f"Release SHA-256 mismatch for {pdf.name} ({digest})")
-        print(f"{pdf.name}  SHA-256 {digest}")
+        print(f"release {pdf.name}  SHA-256 {digest}")
 
-    figures = sorted(SOURCE.glob("fig[1-4]_*.png"))
-    if [f.name[:4] for f in figures] != ["fig1", "fig2", "fig3", "fig4"]:
-        raise SystemExit("Expected one source PNG for each of Figures 1–4")
-    with TemporaryDirectory(prefix="verify-v4-") as directory:
+    figures = sorted(SOURCE.glob("fig[2-5]_*.pdf"))
+    if [f.name[:4] for f in figures] != FIGURES:
+        raise SystemExit("Expected one vector PDF for each of Figures 2-5")
+    verify_figures(figures)
+    tex = (SOURCE / "main.tex").read_text(encoding="utf-8")
+    if r"\begin{tikzpicture}" not in tex or ".png}" in tex:
+        raise SystemExit("Figure 1 must be native TikZ and no figure may be a PNG")
+    verify_claims(tex)
+
+    with TemporaryDirectory(prefix="verify-v120-") as directory:
         work = Path(directory)
         for path in [SOURCE / "main.tex", SOURCE / "references.bib", *figures]:
             copyfile(path, work / path.name)
-        tex = ["pdflatex", "-no-shell-escape", "-halt-on-error", "-interaction=nonstopmode", "main.tex"]
-        for cmd in (tex, ["bibtex", "main"], tex, tex):
+        tex_cmd = ["pdflatex", "-no-shell-escape", "-halt-on-error", "-interaction=nonstopmode",
+                   "main.tex"]
+        for cmd in (tex_cmd, ["bibtex", "main"], tex_cmd, tex_cmd):
             run(work, *cmd)
+        log = (work / "main.log").read_text(encoding="utf-8", errors="replace")
+        problems = {
+            "errors": len(re.findall(r"^! ", log, flags=re.M)),
+            "overfull boxes": log.count("Overfull \\hbox"),
+            "undefined references": len(re.findall(r"(Reference|Citation) .* undefined", log)),
+        }
+        if any(problems.values()):
+            raise SystemExit(f"Clean build is not clean: {problems}")
         build = work / "main.pdf"
-        verify_images(work, RELEASE, figures, "release")
-        verify_images(work, build, figures, "rebuild")
+        for pdf in (RELEASE, build):
+            if raster_images(work, pdf):
+                raise SystemExit(f"{pdf.name} embeds raster images; all figures must be vector")
+        pages = [re.search(r"Pages:\s+(\d+)", run(work, "pdfinfo", pdf))[1] for pdf in (RELEASE, build)]
+        if pages[0] != pages[1]:
+            raise SystemExit(f"Page count differs: release {pages[0]}, rebuild {pages[1]}")
         # PDF metadata, font subsets and rendering can vary across TeX releases.
         texts = [run(work, "pdftotext", "-enc", "UTF-8", pdf, "-") for pdf in (RELEASE, build)]
         if not texts[0].strip() or texts[0].split() != texts[1].split():
             raise SystemExit("Extracted text differs between release and clean build")
         mode = "byte-for-byte" if texts[0] == texts[1] else "after whitespace normalization"
-        print(f"PASS  Extracted text matches {mode}. All four RGBA figures match in both PDFs.")
+        print(f"build   0 errors, 0 overfull boxes, 0 undefined references, {pages[0]} pages")
+        print(f"PASS  Extracted text matches {mode}; release and rebuild are vector-only.")
 
 
 if __name__ == "__main__":
