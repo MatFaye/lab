@@ -60,4 +60,4 @@ Four executed walkthrough notebooks, one per gate plus external validity:
 
 ## Citation
 
-Please cite via [`CITATION.cff`](CITATION.cff). The archived Zenodo release [`doi:10.5281/zenodo.25621489`](https://doi.org/10.5281/zenodo.25621489) is tag `v1.0.0`, which predates the quickstart above.
+Please cite via [`CITATION.cff`](CITATION.cff). Archived on Zenodo: release `v1.1.0` ([`doi:10.5281/zenodo.25624868`](https://zenodo.org/records/25624868)) and concept DOI for all versions (`doi:10.5281/zenodo.25621488`).

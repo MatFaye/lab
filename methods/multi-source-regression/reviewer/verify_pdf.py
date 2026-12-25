@@ -18,7 +18,7 @@ from PIL import Image
 
 SOURCE = Path(__file__).resolve().parents[1] / "manuscript"
 RELEASE = SOURCE / "When_Do_Benchmark_Rankings_Survive_Scrutiny_v6_FINAL.pdf"
-DIGEST = "387709231db1c8acfb43a99ca678731d3d14a7c5b585850ade1372596435a259"
+DIGEST = "f430b51012945b4a741c02b5e4d7f8b98d3eebcf4fb128e459294fa25746cffb"
 
 
 def run(work, *args):
