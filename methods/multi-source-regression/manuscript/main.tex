@@ -91,15 +91,18 @@ For external validity, we retrieved the \texttt{siRBench} Version~4 archive from
 Building on classical network fixed-effects and optimal-design theory~\cite{bailey2011combinatorics,jochmans2019fixed}, we use bipartite graph diagnostics as a practical guide to experimental design; we do not claim new graph-theoretic theorems. Consider the source$\times$dose bipartite graph $G_{\mathrm{sc}} = (I \sqcup J, E)$ with $|I|$ sources, $|J|$ dose conditions, $E$ observed cells, $K$ connected components, and cycle-space dimension (first Betti number) $q = E - |I| - |J| + K$.
 
 \begin{theorem}[Connectedness and Gauge Invariance]
-Under the additive source$\times$dose model $y_{ijk} = \alpha_i + \beta_j + \varepsilon_{ijk}$ ($y = D\theta + \varepsilon$, $\theta = (\alpha^\top,\beta^\top)^\top$), $\dim\ker(D) = K$. Every pairwise source contrast $\alpha_i - \alpha_{i'}$ and dose contrast $\beta_j - \beta_{j'}$ is linearly estimable if and only if $K=1$.
+\label{thm:conn}
+Under the additive source$\times$dose model $y_{ijk} = \alpha_i + \beta_j + \varepsilon_{ijk}$ ($y = D\theta + \varepsilon$, $\theta = (\alpha^\top,\beta^\top)^\top$), $\dim\ker(D) = K$. Every pairwise source contrast $\alpha_i - \alpha_{i'}$ and dose contrast $\beta_j - \beta_{j'}$ is linearly estimable if and only if $K=1$. (Proof: Supplementary Note~S2.1.)
 \end{theorem}
 
 \begin{proposition}[Joint Feature-Absorption Boundary]
-When sequence or chemical covariates $X \in \mathbb{R}^{N\times p}$ are jointly modeled ($y = D\theta + X\gamma + \varepsilon$), a contrast $a^\top\theta$ is unbiasedly estimable if and only if $(a^\top, \mathbf{0}_p^\top)^\top \perp \ker([D\;X])$. Thus bipartite connectivity ($K=1$) is necessary but not sufficient whenever source-specific protocols lie in $\operatorname{col}(X)$.
+\label{prop:absorb}
+When sequence or chemical covariates $X \in \mathbb{R}^{N\times p}$ are jointly modeled ($y = D\theta + X\gamma + \varepsilon$), a contrast $a^\top\theta$ is unbiasedly estimable if and only if $(a^\top, \mathbf{0}_p^\top)^\top \perp \ker([D\;X])$. Thus bipartite connectivity ($K=1$) is necessary but not sufficient whenever source-specific protocols lie in $\operatorname{col}(X)$. (Proof: Supplementary Note~S2.2.)
 \end{proposition}
 
 \begin{theorem}[Effective-Resistance Variance and Cut-Edge Blindness]
-Let $B$ be the signed cell-incidence matrix of $G_{\mathrm{sc}}$ (row $b_e^\top = e_i^\top - e_j^\top$ for cell $e=(i,j)$, matching $D\theta$ on cell means via $\phi = (\alpha^\top, -\beta^\top)^\top$), and let $L = B^\top W B$ be the cell-count weighted Laplacian ($W = \operatorname{diag}(n_e)$ under homoscedastic error variance $\sigma^2$) with Moore--Penrose pseudoinverse $L^+$. On a connected component ($K=1$), the Gauss--Markov variance of $b^\top\hat\phi$ ($b = e_u - e_v$) equals $\sigma^2 b^\top L^+ b$, and the cell-level hat-matrix leverage is $h_e = w_e b_e^\top L^+ b_e \in (0,1]$. Any minimal spanning bridge (cut edge $e^*$) lies in no cycle ($\Delta q = 0$), satisfies $h_{e^*} \equiv 1$, and yields identically zero exact weighted least squares (WLS) residual---rendering it completely blind to source$\times$dose interaction misspecification $\eta_{ij} \sim \mathcal{N}(0,\sigma_{\mathrm{int}}^2)$. Reallocating the same experimental budget so that the bridging cells lie in at least one redundant cycle ($\Delta q \ge 1$) forces $h_e < 1$ on those bridging edges and produces a non-zero cycle-space residual projection whenever the interaction vector has a non-zero projection onto that cycle space.
+\label{thm:resist}
+Let $B$ be the signed cell-incidence matrix of $G_{\mathrm{sc}}$ (row $b_e^\top = e_i^\top - e_j^\top$ for cell $e=(i,j)$, matching $D\theta$ on cell means via $\phi = (\alpha^\top, -\beta^\top)^\top$), and let $L = B^\top W B$ be the cell-count weighted Laplacian ($W = \operatorname{diag}(n_e)$ under homoscedastic error variance $\sigma^2$) with Moore--Penrose pseudoinverse $L^+$. On a connected component ($K=1$), the Gauss--Markov variance of $b^\top\hat\phi$ ($b = e_u - e_v$) equals $\sigma^2 b^\top L^+ b$, and the cell-level hat-matrix leverage is $h_e = w_e b_e^\top L^+ b_e \in (0,1]$. Any minimal spanning bridge (cut edge $e^*$) lies in no cycle ($\Delta q = 0$), satisfies $h_{e^*} \equiv 1$, and yields identically zero exact weighted least squares (WLS) residual---rendering it completely blind to source$\times$dose interaction misspecification $\eta_{ij} \sim \mathcal{N}(0,\sigma_{\mathrm{int}}^2)$. Reallocating the same experimental budget so that the bridging cells lie in at least one redundant cycle ($\Delta q \ge 1$) forces $h_e < 1$ on those bridging edges and produces a non-zero cycle-space residual projection whenever the interaction vector has a non-zero projection onto that cycle space. (Proof: Supplementary Note~S2.3.)
 \end{theorem}
 
 \paragraph{Intuition.}
@@ -113,7 +116,7 @@ Let $G_{\mathrm{FC}}$ denote the bipartite incidence graph between the $G=45$ pa
   P_{\min}(\pi) = \sum_{f=1}^{F} \sum_{c \in \mathcal{C}(\mathcal{F}_f)} \bigl|\{ i \notin \mathcal{F}_f : \mathrm{cluster}(i) = c \}\bigr|
   \label{eq:pmin}
 \end{equation}
-development row--fold positions. An excess purge of zero ($\mathrm{RealizedPurge} - P_{\min}(\pi) = 0$) certifies that no more data were removed than necessary.
+development row--fold positions, where $i$ ranges over rows and $i \notin \mathcal{F}_f$ abbreviates $\mathrm{family}(i) \notin \mathcal{F}_f$ (Proof and tightness: Supplementary Note~S2.4). An excess purge of zero ($\mathrm{RealizedPurge} - P_{\min}(\pi) = 0$) certifies that no more data were removed than necessary.
 
 To test whether purging changes model comparisons beyond the effect of a smaller training set, we hold the outer test set $I$ strictly fixed within each experiment and compare three training arms. The \texttt{Original} arm ($\Delta_{\mathrm{orig}}$) retains the overlap, and the \texttt{Purged} arm ($\Delta_{\mathrm{purged}}$) removes the $m$ overlapping rows. The \texttt{Matched} arm ($\bar\Delta_{\mathrm{matched}}$) instead removes $m$ randomly chosen \emph{non-overlapping} rows, so that $|\mathcal{T}_{\mathrm{matched}}| = |\mathcal{T}_{\mathrm{purged}}|$ exactly. The Ridge contrast (\texttt{B2$-$B1}, comparing sequence-plus-modification Ridge \texttt{B2} against sequence-only Ridge \texttt{B1}, both with dose terms; 20 matched seeds) ran on the 31,139-row Linux roster, whereas the neural contrasts (\texttt{B3}/\texttt{B4}/\texttt{M1}, 9 prime seeds per arm) and Gate~3 ran on the 31,138-row Windows roster; the two rosters differ only by the single embedded-newline \texttt{PNPLA3}/\texttt{FAM\_12} row (Supplementary Note~S1.1). The three arms yield the exact decomposition
 \begin{equation}
@@ -128,7 +131,7 @@ We interpret $\mathcal{B}_{\mathrm{matched}}$ strictly as the \emph{incremental 
 \label{sec:gate3}
 
 \paragraph{Pre-Unblinding Lock and Dual-Codebase Verification.}
-All primary hypotheses, decision boundaries, and resampling streams were locked in a pre-unblinding SAP (\texttt{MatFaye/lab}, locked \texttt{2026-12-24 08:49:30 UTC}) after GPU training had launched (following one interim training-log reading of \texttt{ho\_mae}$=21.66\text{ pp}$) and before the completed 450-run outputs were unblinded or inspected. Every primary statistic was computed independently by our domain evaluation script and by a strictly typed, domain-abstracted production package (\texttt{sap\_evaluator}, \texttt{mypy --strict}, 190 unit tests, plus \texttt{tabular-audit}, 63 unit tests), and the two implementations agreed digit for digit.
+All primary hypotheses, decision boundaries, and resampling streams were locked in a pre-unblinding SAP (\texttt{MatFaye/lab}, locked \texttt{2026-12-24 08:49:30 UTC}) after GPU training had launched (following one interim training-log reading of \texttt{ho\_mae}$=21.66\text{ pp}$) and before the completed 450-run outputs were unblinded or inspected. Every primary statistic was computed independently by our domain evaluation script and by a strictly typed, domain-abstracted production package (\texttt{sap\_evaluator}, \texttt{mypy --strict}, 190 unit tests, plus \texttt{tabular-audit}, 63 unit tests), and the two implementations agreed to machine precision on all deterministic primary statistics; resampling intervals use a single fixed-seed stream.
 
 \paragraph{Capacity-Controlled Five-Model Ladder.}
 The design crosses 2 tracks (Track~1: leave-family-out; Track~2: within-family cluster-blocked) $\times$ 5 folds $\times$ 9 independent prime seeds (\texttt{101..139}). All neural models share identical optimization (\texttt{SmoothL1Loss}($\beta=0.08$), \texttt{AdamW} $\mathrm{lr}=1.5\times10^{-3}$, weight decay $10^{-3}$, 40 epochs, cosine schedule, batch size 256) and consume identical $[50, 22]$ per-position duplex tensors (Table~\ref{tab:capacity}). Early stopping used a 15\% 15-mer-isolated inner validation split; held-out test MAE was recorded for logging only and was never used for model selection. \texttt{M3\_ModGNN\_NoCrossEdge} matches \texttt{B4\_Pos1D\_SeqMod} in both active parameter count (56,194) and pre-pooling receptive field (7\,nt single-strand), so comparing it with \texttt{M1\_ModGNN\_Full} ($+24{,}576$ active parameters) isolates the cross-strand R-GCN edges~\cite{schlichtkrull2018modeling}. \texttt{M2\_ModGNN\_NoMod} zeroes the 11 node-level chemical channels (\texttt{[5:16]}) and merges \texttt{BACKBONE\_PS} into \texttt{BACKBONE\_PO} after per-relation degree normalization, so the merged edge weights can still reflect phosphodiester/phosphorothioate (PO/PS) boundaries. We therefore treat \texttt{M2} as \emph{node-modification-masked} rather than strictly modification-blind.
@@ -165,7 +168,7 @@ The difference between row-weighted ($\Delta_{\mathrm{row}} = \sum_g n_g d_g / N
   \Delta_{\mathrm{row}} - \Delta_{\mathrm{macro}} = \frac{\operatorname{Cov}_G(n_g, d_g)}{\bar n},
   \label{eq:cov_identity}
 \end{equation}
-where $\operatorname{Cov}_G(n_g,d_g) = \frac{1}{G}\sum_{g=1}^G (n_g - \bar n)(d_g - \Delta_{\mathrm{macro}})$. Consequently, identical predictions reverse sign across weighting estimands whenever $\operatorname{Cov}_G(n_g,d_g)/\bar n$ opposes and exceeds $|\Delta_{\mathrm{macro}}|$~\cite{kahan2023informative}.
+where $\operatorname{Cov}_G(n_g,d_g) = \frac{1}{G}\sum_{g=1}^G (n_g - \bar n)(d_g - \Delta_{\mathrm{macro}})$. Consequently, identical predictions reverse sign across weighting estimands whenever $\operatorname{Cov}_G(n_g,d_g)/\bar n$ opposes and exceeds $|\Delta_{\mathrm{macro}}|$~\cite{kahan2023informative}. (Proof: Supplementary Note~S2.5.)
 \end{lemma}
 In words, row weighting and family weighting disagree exactly when family size co-varies with the per-family contrast, for example when the largest families happen to favor one of the two models.
 
@@ -177,6 +180,7 @@ For any family $g$ with leave-one-family-out contrast $\Delta_{-g} = \frac{1}{G-
   \qquad
   \Lambda_g = \frac{w_g^{\mathrm{macro}}}{w_g^{\mathrm{row}}} = \frac{N}{G\,n_g} = \frac{\bar n}{n_g}.
 \end{equation}
+(Proof: Supplementary Note~S2.6.)
 \end{lemma}
 
 \begin{proposition}[Binomial Family-Bootstrap Multiplicity Law]
@@ -185,6 +189,7 @@ Under nonparametric family resampling ($G$ families drawn with replacement), the
 \begin{equation}
   \mathbb{E}_*\!\left[\Delta^* \mid K_g = k\right] = \Delta_{-g} + \frac{d_g - \Delta_{-g}}{G}\,k.
 \end{equation}
+(Proof: Supplementary Note~S2.7.)
 \end{proposition}
 Following Owen~\cite{owen2007pigeonhole}, we do not treat crossed-bootstrap CI widths as an additive variance decomposition. We instead report exact width ratios across four complementary intervals (paired $t_8$, seed-only, family-only, and crossed pigeonhole bootstrap; 20,000 draws).
 
@@ -203,7 +208,7 @@ We fixed the bridging budget at 18 observations on this real \texttt{PNPLA3} top
   \centering
   \scriptsize
   \setlength{\tabcolsep}{2.8pt}
-  \caption{\textbf{Gate 1: Equal-Budget (18-Obs) Bridging Study on Disconnected All-Dosed \texttt{PNPLA3}} ($8\times16, E=30, K=2, q=8$; 200 MC replicates). Minimal bridges ($h_e = 1.0000$) are blind to additivity failure; redundant cycles ($\Delta q\ge1$) reduce max resistance and raise alarms.}
+  \caption{\textbf{Gate 1: Equal-Budget (18-Obs) Bridging Study on Disconnected All-Dosed \texttt{PNPLA3}} ($8\times16, E=30, K=2, q=8$; 200 MC replicates). Minimal bridges ($h_e = 1.0000$) are blind to additivity failure; redundant cycles ($\Delta q\ge1$) lower bridge leverage ($h_e < 1$) and trigger residual alarms, while max-resistance reduction is an empirical, non-monotone property (see text).}
   \label{tab:pnpla3}
   \begin{tabular}{@{}lrrrrccc@{}}
     \toprule
@@ -256,14 +261,14 @@ Table~\ref{tab:audit_3arm} and Figure~\ref{fig:gate12}B report the fixed-test-se
 \begin{enumerate}
   \item \textbf{The primary Family-Macro estimand is statistically null for neural contrasts.} For all three neural architectural contrasts (\texttt{M1$-$B4}, \texttt{B4$-$B3}, \texttt{M1$-$B3}; 9 prime seeds per arm), the incremental overlap-removal effect $\mathcal{B}_{\mathrm{matched}}$ spans zero (\texttt{M1$-$B4}: $+0.0381$, 95\% CI $[-0.9523, +1.0285]$). The \texttt{Matched} arm has a high seed SD ($0.91\text{ pp}$ vs.\ $0.36\text{ pp}$ for \texttt{Original}), which limits the power to rule out sub-1\,pp effects under Family-Macro weighting.
   \item \textbf{The secondary Row-Weighted and MedAE estimands show significant neural shifts.} Under Row-Weighted MAE and MedAE, overlap-targeted removal shifts \texttt{M1$-$B4} significantly negative ($\mathcal{B}_{\mathrm{matched}} = -0.5972$ $[-1.0693,-0.1252]$ and $-0.6935$ $[-1.0561,-0.3310]$, respectively), and the MedAE contrast changes sign from $+0.2629$ to $-0.2068\text{ pp}$. Overlap-targeted removal also shifts \texttt{M1$-$B3} MedAE by $-0.9641$ $[-1.7260,-0.2023]$.
-  \item \textbf{Bias direction depends on contrast type and estimand.} For Ridge \texttt{B2$-$B1}, a chemical-feature contrast with 20 matched seeds, overlap-targeted removal shifts the contrast significantly \emph{positive} on all three metrics. Row-Weighted MAE changes sign from $-0.1362$ to $+0.3994\text{ pp}$ ($\mathcal{B}_{\mathrm{matched}} = +0.5060\pm0.0657$), and approximately 77.8\% of the incremental row-weighted shift originates from non-overlapping test rows, that is test rows whose 15-mer cluster never appears in training. Because Ridge evaluates a chemical-feature switch whereas the neural pairs compare architectures, model class and contrast type are confounded. The defensible conclusion is that cross-family overlap introduces a non-uniform bias whose direction depends on contrast type and evaluation estimand.
+  \item \textbf{Bias direction depends on contrast type and estimand.} For Ridge \texttt{B2$-$B1}, a chemical-feature contrast with 20 matched seeds, overlap-targeted removal shifts the contrast significantly \emph{positive} on all three metrics. Row-Weighted MAE changes sign from $-0.1362$ to $+0.3994\text{ pp}$ ($\mathcal{B}_{\mathrm{matched}} = +0.5060\pm0.0657$), and approximately 77.8\% of the incremental row-weighted shift originates from non-overlapping test rows, that is test rows whose 15-mer cluster never appears in training, indicating that most of the shift propagates through global model refitting rather than through the removed rows themselves. Because Ridge evaluates a chemical-feature switch whereas the neural pairs compare architectures, model class and contrast type are confounded. The defensible conclusion is that cross-family overlap introduces a non-uniform bias whose direction depends on contrast type and evaluation estimand.
 \end{enumerate}
 
 \begin{table}[t]
   \centering
   \scriptsize
   \setlength{\tabcolsep}{1.5pt}
-  \caption{\textbf{Gate 2: Fixed-Test-Set Three-Arm Controlled Audit Intervention.} Ridge (\texttt{B2$-$B1}, 20 matched seeds) ran on the 31,139-row Linux roster; neural contrasts (9 prime seeds/arm) ran on the 31,138-row Windows roster (differing by 1 embedded-newline row; Supplementary Note~S1.1). $\mathcal{B}_{\mathrm{matched}} = \Delta_{\mathrm{purged}} - \bar\Delta_{\mathrm{matched}}$.}
+  \caption{\textbf{Gate 2: Fixed-Test-Set Three-Arm Controlled Audit Intervention.} Ridge (\texttt{B2$-$B1}, 20 matched seeds) ran on the 31,139-row Linux roster; neural contrasts (9 prime seeds/arm) ran on the 31,138-row Windows roster (differing by 1 embedded-newline row; Supplementary Note~S1.1). Notation maps to Eq.~(\ref{eq:audit_decomp}) as $\Delta_0 \equiv \Delta_{\mathrm{orig}}$, $\Delta_m \equiv \bar\Delta_{\mathrm{matched}}$, $\Delta_1 \equiv \Delta_{\mathrm{purged}}$, $\mathcal{B}_{\mathrm{p}} \equiv \mathcal{B}_{\mathrm{purge}}$, $\mathcal{B}_{\mathrm{matched}} = \Delta_{\mathrm{purged}} - \bar\Delta_{\mathrm{matched}}$, and $\mathcal{B}_{\mathrm{s}} \equiv \mathcal{B}_{\mathrm{size}}$.}
   \label{tab:audit_3arm}
   \begin{tabular}{@{}llrrrrlr@{}}
     \toprule
@@ -328,7 +333,7 @@ Across all five neural models, \texttt{M1\_ModGNN\_Full} moves from last (5th/5)
   \centering
   \scriptsize
   \setlength{\tabcolsep}{2.4pt}
-  \caption{\textbf{Gate 3: Locked Track 1 Confirmatory Contrasts, Alternative Weighting Targets, and 4-Interval Widths} (single authoritative source: \texttt{sap\_unblinded\_analysis.json}; widths computed before rounding; 450/450 finite runs).}
+  \caption{\textbf{Gate 3: Locked Track 1 Confirmatory Contrasts, Alternative Weighting Targets, and 4-Interval Widths} (single authoritative source: \texttt{sap\_unblinded\_analysis.json}; MedAE is the paired per-seed MedAE contrast; widths computed before rounding; 450/450 finite runs).}
   \label{tab:gate3}
   \begin{tabular}{@{}lrrrrl@{}}
     \toprule
@@ -338,7 +343,7 @@ Across all five neural models, \texttt{M1\_ModGNN\_Full} moves from last (5th/5)
     \texttt{M1$-$M3} (Primary) & $\mathbf{+1.0820}$ $[+0.5828, +1.5811]$ & $+0.0346$ & --- & $-0.3666$ & $0.668$ / $2.710$ ($4.06\times$) / $2.952$ \\
     \texttt{M1$-$B3} (Secondary) & $+2.0465$ $[+1.5905, +2.5025]$ & $+0.5895$ & --- & $+0.0358$ & Crossed $[+0.1992, +4.4978]$ \\
     \texttt{M1$-$M2} (Secondary) & $+0.0357$ $[-0.5152, +0.5867]$ & --- & --- & --- & Inconclusive (T2: $-0.930$) \\
-    \texttt{B2$-$B1} (Det.\ Ridge) & $-1.6803$ (0 seed noise) & $\mathbf{+0.4289}$ & --- & --- & $\operatorname{Cov}_G/\bar n = +2.1092\text{ pp}$ \\
+    \texttt{B2$-$B1} (Det.\ Ridge) & $-1.6803$ (0 seed noise) & $\mathbf{+0.4289}$ & --- & --- & $\operatorname{Cov}_G(n_g, d_g)/\bar n = +2.1092\text{ pp}$ \\
     \bottomrule
   \end{tabular}
 \end{table}
@@ -413,7 +418,7 @@ Our empirical evidence spans one biological domain, two public corpora, and five
 All code, the locked pre-unblinding SAP, the dual-verified software packages (\texttt{sirna-audit}, \texttt{tabular-audit}, \texttt{sap\_evaluator}), the unified mathematical compendium, and the RTX~4080 extension outputs are reproducible from \texttt{https://github.com/MatFaye/lab} (release \texttt{v1.0.0}, archived at Zenodo \texttt{doi:10.5281/\allowbreak zenodo.25621489}) using only the public \texttt{CMsiRNAdb}~\cite{he2026cmsirnadb} and Zenodo v4 \texttt{siRBench} (\texttt{doi:10.5281/\allowbreak zenodo.23457018}~\cite{tzimotoudis2026zenodo}) datasets.
 
 \paragraph{Use of Generative AI Tools.}
-In accordance with Oxford University Press guidelines, the authors disclose that large language model (LLM) assistants (Google Gemini, Anthropic Claude, and OpenAI GPT) were used under the authors' supervision to assist with analysis-script and software-package implementation, unit-test authoring, independent cross-checking of code, tables, proofs, and statistical outputs, and manuscript copy-editing. LLMs are not listed as authors and do not meet authorship criteria. The human authors conceived the study design, ran all experiments, independently verified every reported derivation, proof, and numerical result against executed outputs, and take full responsibility for the content of this article.
+In accordance with Oxford University Press guidelines, the authors disclose that large language model (LLM) assistants (Google Gemini, Anthropic Claude, and OpenAI GPT) were used under the authors' supervision to assist with analysis-script and software-package implementation, unit-test authoring, parallel dual-implementation cross-checking of code, tables, proofs, and statistical outputs, and manuscript copy-editing. LLMs are not listed as authors and do not meet authorship criteria. The human authors conceived the study design, ran all experiments, independently verified every reported derivation, proof, and numerical result against executed outputs, and take full responsibility for the content of this article.
 
 \paragraph{Competing Interests.}
 The authors declare no competing interests.
@@ -448,6 +453,74 @@ In Track~2 the archived outer-split roster records only the combined development
     \bottomrule
   \end{tabular}
 \end{table}
+
+
+% =========================================================================
+\section*{Supplementary Note S2: Complete Proofs of Theoretical Results}
+% =========================================================================
+Notation follows the main text and the unified mathematical compendium (\texttt{MATHEMATICAL\_FRAMEWORK\_\allowbreak UNIFIED\_20261224.md} in \texttt{MatFaye/lab}, which also collects extended derivations and worked boundary examples).
+
+\paragraph{S2.1 Proof of Theorem~\ref{thm:conn} (Connectedness and Gauge Invariance).}
+\emph{Restatement.} Under $y_{ijk} = \alpha_i + \beta_j + \varepsilon_{ijk}$ ($y = D\theta + \varepsilon$, $\theta = (\alpha^\top,\beta^\top)^\top$) on $G_{\mathrm{sc}} = (I \sqcup J, E)$ with $K$ connected components, $\dim\ker(D) = K$, and every pairwise contrast $\alpha_i - \alpha_{i'}$ and $\beta_j - \beta_{j'}$ is linearly estimable iff $K = 1$.
+
+\emph{Proof.} A vector $\theta = (\alpha^\top,\beta^\top)^\top$ lies in $\ker(D)$ iff $\alpha_i + \beta_j = 0$ for every observed edge $(i,j) \in E$, equivalently $\alpha_i = -\beta_j$ along every edge. Along any path in a connected component $c \in \{1,\dots,K\}$ with vertex bipartition $I_c \sqcup J_c$, this relation forces $\alpha_i = t_c$ for all $i \in I_c$ and $\beta_j = -t_c$ for all $j \in J_c$ for a single scalar $t_c \in \mathbb{R}$. Because distinct components share no edges, the scalars $(t_1,\dots,t_K)$ vary freely, so $\ker(D) = \operatorname{span}\{v^{(1)},\dots,v^{(K)}\}$ where $v^{(c)} = (\mathbf{1}_{I_c}^\top, -\mathbf{1}_{J_c}^\top)^\top$, giving $\dim\ker(D) = K$. By the Gauss--Markov theorem, a contrast $a^\top\theta$ is linearly estimable iff $a \in \operatorname{row}(D) = \ker(D)^\perp$, i.e., $a^\top v^{(c)} = 0$ for all $c$. For $a = e_i - e_{i'}$ ($i, i' \in I$), $a^\top v^{(c)} = \mathbf{1}\{i \in I_c\} - \mathbf{1}\{i' \in I_c\}$, which vanishes for all $c$ iff $i$ and $i'$ lie in the same component (and analogously for $\beta_j - \beta_{j'}$). Hence all pairwise contrasts are estimable iff $K = 1$. \hfill $\square$
+
+\paragraph{S2.2 Proof of Proposition~\ref{prop:absorb} (Joint Feature-Absorption Boundary).}
+\emph{Restatement.} Under $y = D\theta + X\gamma + \varepsilon$, a contrast $a^\top\theta$ is unbiasedly estimable iff $(a^\top,\mathbf{0}_p^\top)^\top \perp \ker([D\;X])$.
+
+\emph{Proof.} Write the joint model as $y = M\psi + \varepsilon$ with $M = [D\;X]$ and $\psi = (\theta^\top,\gamma^\top)^\top$. A linear functional $u^\top\psi$ admits a linear unbiased estimator $w^\top y$ iff $\mathbb{E}[w^\top y] = w^\top M\psi = u^\top\psi$ for all $\psi$, i.e., $u \in \operatorname{row}(M) = \ker(M)^\perp$. Setting $u = (a^\top,\mathbf{0}_p^\top)^\top$ yields the stated equivalence. In particular, if a source indicator $d_i$ lies in $\operatorname{col}(X)$ (say $d_i = X\delta$), then $(e_i^\top, -\delta^\top)^\top \in \ker([D\;X])$, and any contrast $a^\top\theta$ with $a_i \neq 0$ fails orthogonality to $\ker([D\;X])$ even when $K=1$. \hfill $\square$
+
+\paragraph{S2.3 Proof of Theorem~\ref{thm:resist} (Effective-Resistance Variance and Cut-Edge Blindness).}
+\emph{Restatement.} Let $B \in \mathbb{R}^{E \times (|I|+|J|)}$ be the signed cell-incidence matrix ($b_e^\top = e_i^\top - e_j^\top$ for $e=(i,j)$), $\phi = (\alpha^\top,-\beta^\top)^\top$, $W = \operatorname{diag}(n_e)$, and $L = B^\top W B$. On a connected component ($K=1$): (i) $\operatorname{Var}(b^\top\hat\phi) = \sigma^2 b^\top L^+ b$ for $b = e_u - e_v$; (ii) the cell-level leverage is $h_e = w_e b_e^\top L^+ b_e \in (0,1]$; (iii) any cut edge $e^*$ satisfies $h_{e^*} \equiv 1$ and has zero exact WLS residual; and (iv) any edge $e$ belonging to a cycle satisfies $h_e < 1$, with non-zero expected cycle-space residual projection whenever the interaction vector $\eta$ has a non-zero projection onto that cycle space.
+
+\emph{Proof.} (i) Reducing to cell means $\bar y_e = n_e^{-1}\sum_{k=1}^{n_e} y_{ijk}$ gives the sufficient cell-level model $\bar y = B\phi + \bar\varepsilon$ with $\operatorname{Cov}(\bar\varepsilon) = \sigma^2 W^{-1}$. Exact WLS minimizes $(\bar y - B\phi)^\top W (\bar y - B\phi)$, yielding normal equations $L\hat\phi = B^\top W\bar y$. Because $K=1$, $\ker(L) = \operatorname{span}(\mathbf{1})$ (by Theorem~\ref{thm:conn} under the sign change $\phi = (\alpha^\top,-\beta^\top)^\top$), so $L^+ L = P_{\mathbf{1}^\perp}$. Any contrast $b = e_u - e_v$ satisfies $b^\top\mathbf{1} = 0$, hence $b^\top L^+ L = b^\top$ and $b^\top\hat\phi = b^\top L^+ B^\top W\bar y$ is invariant to the choice of solution and unbiased with Gauss--Markov variance
+\[
+  \operatorname{Var}(b^\top\hat\phi) = b^\top L^+ B^\top W (\sigma^2 W^{-1}) W B L^+ b = \sigma^2 b^\top L^+ L L^+ b = \sigma^2 b^\top L^+ b.
+\]
+(ii) The symmetrized WLS hat matrix $P = W^{1/2} B L^+ B^\top W^{1/2}$ is the orthogonal projection onto $\operatorname{col}(W^{1/2}B)$, so its $e$-th diagonal entry satisfies $h_e = e_e^\top P e_e = w_e b_e^\top L^+ b_e \in [0,1]$; moreover $h_e > 0$ because $b_e \in \operatorname{col}(L)\setminus\{0\}$ and $L^+ \succ 0$ on $\operatorname{col}(L)$.
+
+(iii) If $e^* = (u,v)$ is a cut edge, deleting $e^*$ partitions the vertex set into two disconnected components $V_1 \ni u$ and $V_2 \ni v$, giving $L = L_{-e^*} + w_{e^*} b_{e^*} b_{e^*}^\top$. Define $z \in \mathbb{R}^{|I|+|J|}$ by $z_s = 1$ for $s \in V_1$ and $z_s = 0$ for $s \in V_2$. Every edge $e \neq e^*$ lies wholly within $V_1$ or $V_2$, so $b_e^\top z = 0$ for all $e \neq e^*$ and $L_{-e^*} z = 0$, whereas $b_{e^*}^\top z = 1$. Hence $Lz = w_{e^*} b_{e^*}$, so $L^+ b_{e^*} = w_{e^*}^{-1} P_{\mathbf{1}^\perp} z$. Because $b_{e^*}^\top \mathbf{1} = 0$,
+\[
+  h_{e^*} = w_{e^*} b_{e^*}^\top L^+ b_{e^*} = b_{e^*}^\top P_{\mathbf{1}^\perp} z = b_{e^*}^\top z = 1.
+\]
+Since $P$ is a symmetric projection with $P_{e^*,e^*} = \|P e_{e^*}\|_2^2 = 1 = \|e_{e^*}\|_2^2$, we have $P e_{e^*} = e_{e^*}$, so the $e^*$-th row of the cell hat matrix $H = B L^+ B^\top W$ is $e_{e^*}^\top$. Thus $\hat{\bar y}_{e^*} = \bar y_{e^*}$ and the exact WLS residual $r_{e^*} = \bar y_{e^*} - \hat{\bar y}_{e^*} \equiv 0$ identically for every $\bar y$, including under arbitrary interaction $\eta$.
+
+(iv) Conversely, if $e$ belongs to a cycle $C$ of $G_{\mathrm{sc}}$, let $c \in \mathbb{R}^E$ be its signed edge-orientation vector ($c_e \neq 0$, $B^\top c = 0$). Then $W^{-1/2}c \in \ker(B^\top W^{1/2}) = \operatorname{col}(W^{1/2}B)^\perp$. If $h_e = 1$, then $e_e \in \operatorname{col}(W^{1/2}B)$, which would force $0 = e_e^\top W^{-1/2}c = w_e^{-1/2}c_e \neq 0$, a contradiction; hence $h_e < 1$. Furthermore, under $\bar y = B\phi + \eta + \bar\varepsilon$, the WLS residual $r = (I_E - B L^+ B^\top W)\bar y$ satisfies
+\[
+  c^\top r = c^\top \bar y - (B^\top c)^\top L^+ B^\top W \bar y = c^\top \bar y = c^\top \eta + c^\top \bar\varepsilon,
+\]
+because $c^\top B = 0$. Therefore $\mathbb{E}[c^\top r] = c^\top \eta \neq 0$ whenever $\eta$ has a non-zero projection onto the cycle space containing $C$. \hfill $\square$
+
+\paragraph{S2.4 Proof of Equation~(\ref{eq:pmin}) (Exact Purge Lower Bound and Tightness).}
+\emph{Restatement.} For a fixed $F$-fold family partition $\pi:\mathcal{F}\to\{1,\dots,F\}$, enforcing zero family overlap and zero 15-mer cluster overlap requires purging at least $P_{\min}(\pi) = \sum_{f=1}^F \sum_{c \in \mathcal{C}(\mathcal{F}_f)} |\{i \notin \mathcal{F}_f : \mathrm{cluster}(i) = c\}|$ development row--fold positions, where $i$ ranges over rows and $i \notin \mathcal{F}_f$ abbreviates $\mathrm{family}(i) \notin \mathcal{F}_f$.
+
+\emph{Proof.} Fix fold $f \in \{1,\dots,F\}$ with held-out family set $\mathcal{F}_f$ and held-out cluster set $\mathcal{C}(\mathcal{F}_f) = \{\mathrm{cluster}(j) : \mathrm{family}(j) \in \mathcal{F}_f\}$. Any development row $i$ satisfies $\mathrm{family}(i) \notin \mathcal{F}_f$, and zero cluster overlap with fold $f$ requires removing every such row with $\mathrm{cluster}(i) \in \mathcal{C}(\mathcal{F}_f)$. Because each row belongs to a unique cluster, the sets $\{i \notin \mathcal{F}_f : \mathrm{cluster}(i) = c\}$ are pairwise disjoint over $c \in \mathcal{C}(\mathcal{F}_f)$, so fold $f$ requires purging at least $\sum_{c \in \mathcal{C}(\mathcal{F}_f)} |\{i \notin \mathcal{F}_f : \mathrm{cluster}(i) = c\}|$ rows. Summing over all $F$ disjoint folds yields $P_{\min}(\pi)$. Tightness holds because removing exactly these row--fold positions leaves every retained development row $i$ in fold $f$ with both $\mathrm{family}(i) \notin \mathcal{F}_f$ and $\mathrm{cluster}(i) \notin \mathcal{C}(\mathcal{F}_f)$, achieving $\mathrm{RealizedPurge} = P_{\min}(\pi)$. \hfill $\square$
+
+\paragraph{S2.5 Proof of Lemma~\ref{lem:cov} (Exact Row-vs-Macro Covariance Identity).}
+\emph{Restatement.} With $N = \sum_{g=1}^G n_g$, $\bar n = N/G$, $\Delta_{\mathrm{row}} = N^{-1}\sum_{g=1}^G n_g d_g$, and $\Delta_{\mathrm{macro}} = G^{-1}\sum_{g=1}^G d_g$, we have $\Delta_{\mathrm{row}} - \Delta_{\mathrm{macro}} = \operatorname{Cov}_G(n_g, d_g)/\bar n$.
+
+\emph{Proof.} By definition of the finite-population covariance across the $G$ families,
+\[
+  \frac{\operatorname{Cov}_G(n_g, d_g)}{\bar n}
+  = \frac{1}{G\bar n}\sum_{g=1}^G (n_g - \bar n)(d_g - \Delta_{\mathrm{macro}})
+  = \frac{1}{N}\sum_{g=1}^G n_g d_g - \frac{\Delta_{\mathrm{macro}}}{N}\sum_{g=1}^G n_g - \frac{\bar n}{N}\sum_{g=1}^G (d_g - \Delta_{\mathrm{macro}}).
+\]
+The second term equals $-\Delta_{\mathrm{macro}}$ (since $\sum_g n_g = N$) and the third vanishes (since $\sum_g (d_g - \Delta_{\mathrm{macro}}) = 0$), leaving $\Delta_{\mathrm{row}} - \Delta_{\mathrm{macro}}$. \hfill $\square$
+
+\paragraph{S2.6 Proof of Lemma~\ref{lem:lofo} (Exact LOFO Inversion and Weight Amplification).}
+\emph{Restatement.} For any family $g$ with $\Delta_{-g} = (G-1)^{-1}\sum_{h\neq g} d_h$, $d_g = G\Delta_{\mathrm{macro}} - (G-1)\Delta_{-g}$ and $\Lambda_g = w_g^{\mathrm{macro}}/w_g^{\mathrm{row}} = \bar n / n_g$.
+
+\emph{Proof.} Splitting the sum $G\Delta_{\mathrm{macro}} = \sum_{h=1}^G d_h = d_g + \sum_{h\neq g} d_h = d_g + (G-1)\Delta_{-g}$ immediately gives $d_g = G\Delta_{\mathrm{macro}} - (G-1)\Delta_{-g}$. For weights, $w_g^{\mathrm{macro}} = 1/G$ and $w_g^{\mathrm{row}} = n_g/N$, so $\Lambda_g = (1/G)/(n_g/N) = N/(Gn_g) = \bar n / n_g$. \hfill $\square$
+
+\paragraph{S2.7 Proof of Proposition~\ref{prop:binom} (Binomial Family-Bootstrap Multiplicity Law).}
+\emph{Restatement.} Under nonparametric resampling of $G$ families with replacement, the multiplicity of family $g$ obeys $K_g \sim \operatorname{Binomial}(G, 1/G)$ and $\mathbb{E}_*[\Delta^* \mid K_g = k] = \Delta_{-g} + \frac{d_g - \Delta_{-g}}{G}\,k$.
+
+\emph{Proof.} Each of the $G$ independent draws selects family $g$ with probability $1/G$, so $K_g \sim \operatorname{Binomial}(G, 1/G)$. Conditional on $K_g = k$, the remaining $G - k$ draws are independent and uniform over $\{1,\dots,G\}\setminus\{g\}$, so each has conditional expectation $\Delta_{-g}$. By linearity of expectation,
+\[
+  \mathbb{E}_*\!\left[\Delta^* \mid K_g = k\right]
+  = \frac{1}{G}\Bigl(k\,d_g + (G - k)\,\Delta_{-g}\Bigr)
+  = \Delta_{-g} + \frac{d_g - \Delta_{-g}}{G}\,k. \tag*{$\square$}
+\]
 
 \bibliographystyle{unsrtnat}
 \bibliography{references}
