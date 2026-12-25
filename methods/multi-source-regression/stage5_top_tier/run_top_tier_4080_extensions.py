@@ -5,7 +5,7 @@
       (covering the headline M1 - B4 contrast AND B4 - B3) on the IDENTICAL Track 1 outer test set I,
       with BOTH Original (unpurged) AND mandatory 9-seed Matched_removal (equal non-overlapping
       training-size control) arms to obtain the exact decomposition:
-          B_purge = B_matched (pure anti-leakage) + B_size (training-size shrinkage).
+          B_purge = B_matched (incremental overlap-targeted removal effect) + B_size (training-size shrinkage).
   - Extension B (135 GPU jobs, ~30 min):
       Benchmark B (siRBench, 4,098 unmodified records) Frozen Zero-Shot Transfer &
       Strictly Separate 5-Fold Cross-Fitted L1 Recalibration (SAP §§12-13):
@@ -13,7 +13,7 @@
           AND reports exact max|diff| vs. prior 450-run OOF MAE (never claiming unverified "exact").
         - Computes strict cross-panel 15-mer overlap exclusion count prominently alongside Table B1.
         - Scores all 45 frozen fits separately before averaging; separates Table B1 (strict zero-shot:
-          within-stratum A_h, Kendall tau_b, Recall@10%, NDCG@10%, raw MAE as reference) from
+          within-stratum A_h, Kendall tau_b, raw MAE as reference) from
           Table B2 (strictly separate 5-fold cross-fitted L1 shift-only & affine recalibration).
 
 All runs are 100% resumable and import exact feature/model logic from train_cmsirnadb_modgnn_protocol.py.
@@ -438,11 +438,11 @@ def run_extension_a(records, tensors, ctors, device, seeds, epochs, batch_size,
     summary = {}
     md = ["# Extension A (Gold Standard) — 3-Arm Neural Controlled Audit Intervention (`Original` / `Matched` / `Purged`)\n"]
     md.append(f"- Fixed common outer test set: $N={len(all_idx)}$, $G={len(fams)}$ families, {len(seeds)} prime seeds.")
-    md.append("- Exact decomposition: $\\mathcal B_{\\mathrm{purge}} = \\Delta_{\\mathrm{purged}} - \\Delta_{\\mathrm{original}} = \\mathcal B_{\\mathrm{matched}} + \\mathcal B_{\\mathrm{size}}$, where $\\mathcal B_{\\mathrm{matched}} = \\Delta_{\\mathrm{purged}} - \\Delta_{\\mathrm{matched}}$ isolates pure anti-leakage at identical training size.\n")
+    md.append("- Exact decomposition: $\\mathcal B_{\\mathrm{purge}} = \\Delta_{\\mathrm{purged}} - \\Delta_{\\mathrm{original}} = \\mathcal B_{\\mathrm{matched}} + \\mathcal B_{\\mathrm{size}}$, where $\\mathcal B_{\\mathrm{matched}} = \\Delta_{\\mathrm{purged}} - \\Delta_{\\mathrm{matched}}$.\n")
 
     for cname, ma, mb in contrasts_a:
         md.append(f"## Contrast: `{cname}` (`{ma} − {mb}`)\n")
-        md.append("| Metric | `Original` $\\Delta_0$ | `Matched` $\\Delta_m$ | `Purged` $\\Delta_1$ | $\\mathcal B_{\\mathrm{purge}}$ (Total) | $\\mathcal B_{\\mathrm{matched}}$ (Pure Anti-Leakage, 95% CI) | $\\mathcal B_{\\mathrm{size}}$ |")
+        md.append("| Metric | `Original` $\\Delta_0$ | `Matched` $\\Delta_m$ | `Purged` $\\Delta_1$ | $\\mathcal B_{\\mathrm{purge}}$ (Total) | $\\mathcal B_{\\mathrm{matched}}$ (95% CI) | $\\mathcal B_{\\mathrm{size}}$ |")
         md.append("|---|---:|---:|---:|---:|---|---:|")
         v0 = eval_contrast(arm_preds["original"], ma, mb)
         vm = eval_contrast(arm_preds["matched"], ma, mb)
@@ -524,7 +524,7 @@ def load_sirbench_records(path: Path, proto):
 
         col_as = pick(["antisense", "guide", "sirna_seq", "sirna", "seq_as", "sequence"])
         col_ss = pick(["sense", "passenger", "seq_ss"])
-        col_y = pick(["efficacy", "inhibition", "knockdown", "activity", "label", "target_val", "y"])
+        col_y = pick(["efficiency", "efficacy", "inhibition", "knockdown", "activity", "label", "target_val", "y"])
         col_st = pick(["dataset", "source", "study", "gene", "cell_line", "stratum", "group"])
         if not (col_as and col_y):
             raise ValueError(f"Unrecognized siRBench columns in {path}: {fns}")
@@ -570,10 +570,10 @@ def pairwise_concordance_and_tau(y: np.ndarray, p: np.ndarray) -> Tuple[Optional
         dy = y[i + 1:] - y[i]
         dp = p[i + 1:] - p[i]
         ne_y = dy != 0
+        # Outcome-only ties exclude joint ties (dy == 0 and dp == 0) per Kendall's tau-b
+        ty += int(np.sum((~ne_y) & (dp != 0)))
         if not np.any(ne_y):
-            ty += int(n - 1 - i)
             continue
-        ty += int(np.sum(~ne_y))
         dy_v = dy[ne_y]
         dp_v = dp[ne_y]
         tp += int(np.sum(dp_v == 0))
@@ -597,9 +597,9 @@ def midpoint_median(arr: np.ndarray) -> float:
 
 def fit_l1_affine_nonneg(p: np.ndarray, y: np.ndarray) -> Tuple[float, float]:
     try:
-        from sap_evaluator.transfer import fit_affine_recalibration  # type: ignore
-        a, b = fit_affine_recalibration(p, y)
-        return float(a), float(b)
+        from sap_evaluator.transfer import fit_l1_affine  # type: ignore
+        res = fit_l1_affine(y, p)
+        return float(res.intercept), float(res.slope)
     except Exception:
         pass
     cand_b = {0.0}
