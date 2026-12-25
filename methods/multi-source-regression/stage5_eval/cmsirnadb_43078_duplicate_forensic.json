@@ -1,0 +1,259 @@
+{
+  "stratified": [
+    {
+      "key_definition": "K1_exact_antisense",
+      "total_corpus_rows": 43078,
+      "eligible_rows": 43076,
+      "cross_patent_source_pairs": 77,
+      "participating_patents": 61,
+      "unique_duplicate_keys": 262,
+      "cross_patent_row_pairs": 50010,
+      "participating_rows": 4721,
+      "participating_rows_pct": 10.96
+    },
+    {
+      "key_definition": "K2_antisense_plus_inhib_r2",
+      "total_corpus_rows": 43078,
+      "eligible_rows": 43076,
+      "cross_patent_source_pairs": 11,
+      "participating_patents": 20,
+      "unique_duplicate_keys": 158,
+      "cross_patent_row_pairs": 164,
+      "participating_rows": 322,
+      "participating_rows_pct": 0.75
+    },
+    {
+      "key_definition": "K3_duplex_seq_plus_inhib_r2",
+      "total_corpus_rows": 43078,
+      "eligible_rows": 43076,
+      "cross_patent_source_pairs": 7,
+      "participating_patents": 13,
+      "unique_duplicate_keys": 148,
+      "cross_patent_row_pairs": 152,
+      "participating_rows": 300,
+      "participating_rows_pct": 0.7
+    },
+    {
+      "key_definition": "K4_duplex_mod_conc_inhib_r2",
+      "total_corpus_rows": 43078,
+      "eligible_rows": 43076,
+      "cross_patent_source_pairs": 2,
+      "participating_patents": 4,
+      "unique_duplicate_keys": 138,
+      "cross_patent_row_pairs": 138,
+      "participating_rows": 276,
+      "participating_rows_pct": 0.64
+    }
+  ],
+  "pair_forensics": [
+    {
+      "pair": "CN116940681A <-> WO2023109935A1",
+      "p1_total_rows": 375,
+      "p2_total_rows": 180,
+      "p1_genes": [
+        "HSD17B13"
+      ],
+      "p2_genes": [
+        "HSD17B13"
+      ],
+      "p1_titles": [
+        "靶向第13型17β-羟基类固醇脱氢酶的siRNA和siRNA缀合物"
+      ],
+      "p2_titles": [
+        "Dsrna, and preparation method therefor and use thereof"
+      ],
+      "p1_short_or_empty_aseq_rows": 0,
+      "p2_short_or_empty_aseq_rows": 0,
+      "shared_y_values_among_short_or_empty_aseq": 0,
+      "shared_unique_clean_aseq_ge15": 4,
+      "shared_unique_clean_aseq_plus_y_r2_keys": 72,
+      "participating_rows_clean_aseq_ge15": 313,
+      "participating_rows_clean_aseq_plus_y_r2": 144,
+      "shared_raw_string_aseq_including_empty": 4,
+      "shared_raw_string_aseq_plus_y_r2_including_empty": 72,
+      "shared_full_duplex_mod_conc_y_keys": 68,
+      "p1_conc_top5": [
+        [
+          "10_nM",
+          51
+        ],
+        [
+          "0.001_nM",
+          37
+        ],
+        [
+          "1_nM",
+          21
+        ],
+        [
+          "0.1_nM",
+          21
+        ],
+        [
+          "0.01_nM",
+          21
+        ]
+      ],
+      "p2_conc_top5": [
+        [
+          "10_nM",
+          13
+        ],
+        [
+          "2_nM",
+          9
+        ],
+        [
+          "0.4_nM",
+          9
+        ],
+        [
+          "0.08_nM",
+          9
+        ],
+        [
+          "0.016_nM",
+          9
+        ]
+      ]
+    },
+    {
+      "pair": "WO2023088427A1 <-> WO2023138663A1",
+      "p1_total_rows": 780,
+      "p2_total_rows": 168,
+      "p1_genes": [
+        "AGT"
+      ],
+      "p2_genes": [
+        "AGT"
+      ],
+      "p1_titles": [
+        "靶向血管紧张素原的siRNA及其医药用途"
+      ],
+      "p2_titles": [
+        "一种dsRNA、其应用及制备方法"
+      ],
+      "p1_short_or_empty_aseq_rows": 0,
+      "p2_short_or_empty_aseq_rows": 0,
+      "shared_y_values_among_short_or_empty_aseq": 0,
+      "shared_unique_clean_aseq_ge15": 7,
+      "shared_unique_clean_aseq_plus_y_r2_keys": 71,
+      "participating_rows_clean_aseq_ge15": 459,
+      "participating_rows_clean_aseq_plus_y_r2": 145,
+      "shared_raw_string_aseq_including_empty": 7,
+      "shared_raw_string_aseq_plus_y_r2_including_empty": 71,
+      "shared_full_duplex_mod_conc_y_keys": 70,
+      "p1_conc_top5": [
+        [
+          "10_nM",
+          77
+        ],
+        [
+          "2_nM",
+          77
+        ],
+        [
+          "0.4_nM",
+          77
+        ],
+        [
+          "0.08_nM",
+          77
+        ],
+        [
+          "0.016_nM",
+          77
+        ]
+      ],
+      "p2_conc_top5": [
+        [
+          "10_nM",
+          24
+        ],
+        [
+          "2_nM",
+          24
+        ],
+        [
+          "0.4_nM",
+          24
+        ],
+        [
+          "0.08_nM",
+          24
+        ],
+        [
+          "0.016_nM",
+          24
+        ]
+      ]
+    },
+    {
+      "pair": "CN115176007A <-> WO2022256395A1",
+      "p1_total_rows": 4592,
+      "p2_total_rows": 2083,
+      "p1_genes": [
+        "PNPLA3"
+      ],
+      "p2_genes": [
+        "PNPLA3"
+      ],
+      "p1_titles": [
+        "含类PATATIN磷脂酶结构域3(PNPLA3)iRNA组合物及其使用方法"
+      ],
+      "p2_titles": [
+        "Patatin-like phospholipase domain containing 3 (pnpla3) irna compositions and me"
+      ],
+      "p1_short_or_empty_aseq_rows": 0,
+      "p2_short_or_empty_aseq_rows": 0,
+      "shared_y_values_among_short_or_empty_aseq": 0,
+      "shared_unique_clean_aseq_ge15": 89,
+      "shared_unique_clean_aseq_plus_y_r2_keys": 1,
+      "participating_rows_clean_aseq_ge15": 1842,
+      "participating_rows_clean_aseq_plus_y_r2": 2,
+      "shared_raw_string_aseq_including_empty": 73,
+      "shared_raw_string_aseq_plus_y_r2_including_empty": 1,
+      "shared_full_duplex_mod_conc_y_keys": 0,
+      "p1_conc_top5": [
+        [
+          "10_nM",
+          1169
+        ],
+        [
+          "1_nM",
+          1165
+        ],
+        [
+          "0.1_nM",
+          990
+        ],
+        [
+          "50_nM",
+          868
+        ],
+        [
+          "500_nM",
+          180
+        ]
+      ],
+      "p2_conc_top5": [
+        [
+          "10_nM",
+          691
+        ],
+        [
+          "1_nM",
+          691
+        ],
+        [
+          "50_nM",
+          688
+        ],
+        [
+          "10_mg/kg",
+          13
+        ]
+      ]
+    }
+  ]
+}

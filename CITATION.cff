@@ -1,0 +1,10 @@
+cff-version: 1.2.0
+message: "If you use this audit protocol, software packages, or reproducibility artifacts, please cite this work."
+title: "When Do Benchmark Rankings Survive Scrutiny? Identifiability, Leakage, and Estimand Sensitivity in Multi-Source siRNA Potency Prediction"
+type: software
+authors:
+  - family-names: "Liu"
+    given-names: "Bowen"
+    affiliation: "School of Mathematics, South China University of Technology"
+repository-code: "https://github.com/MatFaye/lab"
+license: MIT

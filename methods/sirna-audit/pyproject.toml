@@ -1,0 +1,61 @@
+[build-system]
+requires = ["setuptools>=64"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "sirna-audit"
+dynamic = ["version"]
+description = "Zero-dependency four-pillar pre-modeling data-contract and multi-granularity audit CLI for multi-source, multi-dose siRNA benchmarks."
+readme = "README.md"
+requires-python = ">=3.10"
+license = { text = "MIT" }
+authors = [{ name = "SRP HBV-siRNA Research Group" }]
+dependencies = []
+keywords = ["sirna", "data-audit", "data-leakage", "bootstrap", "union-find", "regression", "ml"]
+classifiers = [
+    "Development Status :: 4 - Beta",
+    "Intended Audience :: Science/Research",
+    "License :: OSI Approved :: MIT License",
+    "Operating System :: OS Independent",
+    "Programming Language :: Python :: 3",
+    "Programming Language :: Python :: 3 :: Only",
+    "Programming Language :: Python :: 3.10",
+    "Programming Language :: Python :: 3.11",
+    "Programming Language :: Python :: 3.12",
+    "Programming Language :: Python :: 3.13",
+    "Topic :: Scientific/Engineering",
+    "Typing :: Typed",
+]
+
+[project.optional-dependencies]
+test = ["pytest>=7.0"]
+
+[project.scripts]
+sirna-audit = "sirna_audit.cli:main"
+
+[tool.setuptools]
+packages = ["sirna_audit"]
+
+[tool.setuptools.dynamic]
+version = { attr = "sirna_audit.__version__" }
+
+[tool.setuptools.package-data]
+sirna_audit = ["py.typed"]
+
+[tool.pytest.ini_options]
+minversion = "7.0"
+testpaths = ["tests"]
+pythonpath = ["."]
+addopts = "-ra"
+
+[tool.mypy]
+python_version = "3.10"
+strict = true
+files = ["sirna_audit"]
+
+[tool.ruff]
+line-length = 100
+target-version = "py310"
+
+[tool.ruff.lint]
+select = ["E", "F", "W", "B", "UP", "SIM", "C4", "RUF", "I"]

@@ -1,0 +1,5 @@
+key_definition,total_corpus_rows,eligible_rows,cross_patent_source_pairs,participating_patents,unique_duplicate_keys,cross_patent_row_pairs,participating_rows,participating_rows_pct
+K1_exact_antisense,43078,43076,77,61,262,50010,4721,10.96
+K2_antisense_plus_inhib_r2,43078,43076,11,20,158,164,322,0.75
+K3_duplex_seq_plus_inhib_r2,43078,43076,7,13,148,152,300,0.7
+K4_duplex_mod_conc_inhib_r2,43078,43076,2,4,138,138,276,0.64

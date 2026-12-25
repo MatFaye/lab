@@ -1,0 +1,67 @@
+[build-system]
+requires = ["setuptools>=64"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "sap-evaluator"
+dynamic = ["version"]
+description = "Reference evaluator for the ASTRA 6.3 pre-unblinding statistical analysis plan (v1.0, 2026-12-24)."
+requires-python = ">=3.10"
+dependencies = ["numpy>=1.24"]
+keywords = [
+    "statistical-analysis-plan",
+    "grouped-cross-validation",
+    "equivalence-testing",
+    "bootstrap",
+    "data-leakage",
+    "regression",
+]
+classifiers = [
+    "Development Status :: 4 - Beta",
+    "Intended Audience :: Science/Research",
+    "Operating System :: OS Independent",
+    "Programming Language :: Python :: 3",
+    "Programming Language :: Python :: 3 :: Only",
+    "Programming Language :: Python :: 3.10",
+    "Programming Language :: Python :: 3.11",
+    "Programming Language :: Python :: 3.12",
+    "Programming Language :: Python :: 3.13",
+    "Topic :: Scientific/Engineering",
+    "Typing :: Typed",
+]
+
+[project.scripts]
+sap-eval = "sap_evaluator.cli:main"
+
+[project.optional-dependencies]
+parquet = ["pyarrow>=12"]
+test = ["pytest>=7.0"]
+typecheck = ["mypy>=1.8"]
+
+[tool.setuptools.packages.find]
+where = ["src"]
+
+[tool.setuptools.dynamic]
+version = { attr = "sap_evaluator.__version__" }
+
+[tool.setuptools.package-data]
+sap_evaluator = ["py.typed"]
+
+[tool.pytest.ini_options]
+minversion = "7.0"
+testpaths = ["tests"]
+pythonpath = ["src"]
+addopts = "-ra"
+
+[tool.mypy]
+python_version = "3.10"
+strict = true
+mypy_path = "src"
+files = ["src/sap_evaluator", "tests"]
+
+[tool.ruff]
+line-length = 100
+target-version = "py310"
+
+[tool.ruff.lint]
+select = ["E", "F", "W", "B", "UP", "SIM", "C4", "RUF", "I"]

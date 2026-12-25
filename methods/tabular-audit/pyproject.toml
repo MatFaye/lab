@@ -1,0 +1,57 @@
+[build-system]
+requires = ["setuptools>=64"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "tabular-audit"
+dynamic = ["version"]
+description = "Zero-dependency audits for multi-source tabular regression datasets before ML modeling."
+requires-python = ">=3.10"
+dependencies = []
+keywords = ["data-audit", "data-leakage", "bootstrap", "union-find", "regression", "ml"]
+classifiers = [
+    "Development Status :: 4 - Beta",
+    "Intended Audience :: Science/Research",
+    "Operating System :: OS Independent",
+    "Programming Language :: Python :: 3",
+    "Programming Language :: Python :: 3 :: Only",
+    "Programming Language :: Python :: 3.10",
+    "Programming Language :: Python :: 3.11",
+    "Programming Language :: Python :: 3.12",
+    "Programming Language :: Python :: 3.13",
+    "Topic :: Scientific/Engineering",
+    "Typing :: Typed",
+]
+
+[project.optional-dependencies]
+test = ["pytest>=7.0"]
+
+[project.scripts]
+tabular-audit = "tabular_audit.cli:main"
+
+[tool.setuptools]
+packages = ["tabular_audit"]
+
+[tool.setuptools.dynamic]
+version = { attr = "tabular_audit.__version__" }
+
+[tool.setuptools.package-data]
+tabular_audit = ["py.typed"]
+
+[tool.pytest.ini_options]
+minversion = "7.0"
+testpaths = ["tests"]
+pythonpath = ["."]
+addopts = "-ra"
+
+[tool.mypy]
+python_version = "3.10"
+strict = true
+files = ["tabular_audit"]
+
+[tool.ruff]
+line-length = 100
+target-version = "py310"
+
+[tool.ruff.lint]
+select = ["E", "F", "W", "B", "UP", "SIM", "C4", "RUF", "I"]

@@ -1,0 +1,391 @@
+"""Reconcile the v4 TeX with archived estimates without running any training.
+
+Run from any directory. Supply --csv PATH to save the full-precision ledger,
+--tex PATH to inspect a revised source and --strict to fail on any difference.
+Use --strict for release checks. The default also prints the discrepancy ledger.
+"""
+
+from __future__ import annotations
+
+import argparse
+from decimal import Decimal, ROUND_HALF_UP
+import json
+from pathlib import Path
+import re
+
+import numpy as np
+import pandas as pd
+from scipy.stats import t
+
+ROOT = Path(__file__).resolve().parents[1]
+E = ROOT / "stage5_eval"
+U = E / "unblinded_out"
+X = ROOT / "stage5_top_tier" / "outputs"
+TEX = ROOT / "manuscript" / "main.tex"
+SAP = "sap_unblinded_analysis.json"
+PKG = "sap_eval_crosscheck/sap_report.json"
+B = "ext_b_sirbench_results.json"
+A = "ext_a_neural_audit_results.json"
+
+
+def read(path):
+    return json.loads(path.read_text(encoding="utf-8"))
+
+
+def numbers(cell):
+    text = cell.replace(r"\infty", "inf").replace("{,}", ",")
+    return re.findall(r"NA|inf|[-+]?\d+(?:,\d{3})*(?:\.\d+)?", text)
+
+
+def triple(interval):
+    return [interval[k] for k in ("mean_difference", "lower", "upper")]
+
+
+def reconcile(tex=TEX):
+    """Parse data rows by LaTeX table label. Check the numeric fields in order."""
+    src = Path(tex).read_text(encoding="utf-8").splitlines()
+    rows = []
+    report = read(U / PKG)["report"]
+    tr1 = read(U / SAP)["tracks"]["s5_leave_family"]
+    models = {k[:2]: v for k, v in tr1["models"].items()}
+    primary = report["confirmatory"]["analyses"]
+    secondary = report["secondary"]
+    t2 = secondary[1]["analyses"]
+    q = t.ppf(0.9875, 8)
+
+    def table(label):
+        (pos,) = [
+            i for i, line in enumerate(src) if r"\label{tab:" + label + "}" in line
+        ]
+        end = next(i for i in range(pos, len(src)) if r"\end{tabular" in src[i])
+        return [i for i in range(pos, end) if "&" in src[i]][1:]
+
+    def add(tab, idx, model, field, value, token, source, scope="core"):
+        token = token.replace(",", "")
+        if token in {"NA", "inf"}:
+            ref = str(value)
+            passed = token == ref
+        else:
+            printed = Decimal(token)
+            ref = Decimal(str(value)).quantize(
+                Decimal(1).scaleb(printed.as_tuple().exponent), rounding=ROUND_HALF_UP
+            )
+            passed = printed == ref
+        rows.append(
+            dict(
+                scope=scope,
+                table=tab,
+                tex_line=idx + 1,
+                row=model,
+                field=field,
+                printed=token,
+                source_value=value,
+                rounded=str(ref),
+                result="match" if passed else "check",
+                source=source,
+            )
+        )
+
+    def row(tab, idx, model, fields, values, source, start=1, stop=None, scope="core"):
+        tokens = numbers(" ".join(src[idx].split("&")[start:stop]))
+        assert len(tokens) == len(values) == len(fields.split()), (tab, idx + 1, tokens)
+        for field, val, token in zip(fields.split(), values, tokens):
+            add(tab, idx, model, field, val, token, source, scope)
+
+    cap = "model_capacity_and_architecture_table.csv"
+    for idx, m in zip(
+        table("capacity"), pd.read_csv(E / cap).itertuples(), strict=True
+    ):
+        assert m.sap_id in src[idx]
+        row(
+            "1",
+            idx,
+            m.sap_id,
+            "nominal active masked",
+            [m.nominal_params, m.active_params, m.masked_zero_grad_params],
+            cap,
+            2,
+            5,
+        )
+
+    mc = "pnpla3_resistance_and_cycle_mc.csv"
+    sim = pd.read_csv(E / mc, keep_default_na=False)
+    designs = sim[sim.bridge_total_obs.isin([0, 18])].groupby("design", sort=False)
+    for idx, (design, sub) in zip(table("pnpla3"), designs, strict=True):
+        assert design.split("_q")[0] in src[idx].replace("\\", "")
+        h = sub.iloc[0]
+        vals = [
+            h.q_cycle_rank,
+            h.delta_q,
+            h.prec_mean_anchor_var_pp2,
+            h.prec_max_pair_var_pp2,
+            h.bridge_mean_leverage_h,
+        ]
+        for f in sub.itertuples():
+            vals.extend(
+                [
+                    f.source_offset_mae_pp,
+                    f.source_offset_mcse_pp,
+                    f.bridge_cell_mean_abs_resid_pp,
+                ]
+            )
+        row(
+            "2",
+            idx,
+            design,
+            "q dq anchor max_pair h mae0 se0 res0 mae3 se3 res3 mae6 se6 res6",
+            vals,
+            mc,
+        )
+
+    dup = "cmsirnadb_43078_duplicate_forensic.json"
+    dups = read(E / dup)
+    k1, k4, control = table("dups")
+    for idx, j in [(k1, 0), (k4, 3)]:
+        f = dups["stratified"][j]
+        row(
+            "3",
+            idx,
+            "K" + str(j + 1),
+            "patent_pairs keys rows pct",
+            [
+                f[k]
+                for k in [
+                    "cross_patent_source_pairs",
+                    "unique_duplicate_keys",
+                    "participating_rows",
+                    "participating_rows_pct",
+                ]
+            ],
+            dup,
+            2,
+            5,
+        )
+    counts = re.findall(r"\((\d+)\)", src[k4].split("&")[-1])
+    counts += re.findall(r"=([0-9]+)", src[control].split("&")[1])
+    for i, (token, f) in enumerate(zip(counts, dups["pair_forensics"], strict=True)):
+        add(
+            "3",
+            k4 if i < 2 else control,
+            f["pair"],
+            "K4",
+            f["shared_full_duplex_mod_conc_y_keys"],
+            token,
+            dup,
+        )
+    row(
+        "3",
+        control,
+        "PNPLA3",
+        "K1",
+        [dups["pair_forensics"][2]["shared_unique_clean_aseq_ge15"]],
+        dup,
+        3,
+        4,
+    )
+
+    arms = table("audit_3arm")
+    exp = "exp1_controlled_audit_intervention"
+    ridge = read(E / (exp + ".json"))
+    seeds = pd.read_csv(E / (exp + "_seeds.csv"))
+    for idx, name in zip(arms[:3], ("macro", "row", "medae"), strict=True):
+        key = "delta_" + name + "_b2_minus_b1"
+        matched = seeds.loc[seeds.arm == "Matched_removal_row", key]
+        m, sd = matched.mean(), matched.std()
+        o, p = ridge["arm_original"][key], ridge["arm_purged"][key]
+        row(
+            "4",
+            idx,
+            "B2-B1 " + name,
+            "orig match sd_m purged total increment sd_inc control",
+            [o, m, sd, p, p - o, p - m, sd, m - o],
+            exp + ".json + _seeds.csv",
+            2,
+        )
+
+    neural = read(X / A)
+    for i, name in enumerate(["M1_minus_B4", "B4_minus_B3", "M1_minus_B3"]):
+        for j, metric in enumerate(["macro", "row_w", "medae"]):
+            idx = arms[3 + 3 * i + j]
+            assert name.replace("_minus_", "$-$") in src[idx]
+            d = neural[name][metric]
+            vals = [
+                d[arm][k]
+                for arm in ("original", "matched", "purged")
+                for k in ("mean", "sd")
+            ]
+            v = d["B_matched"]
+            np.testing.assert_allclose(
+                v["ci95"], v["mean"] + np.array([-1, 1]) * q * v["sd"] / 3
+            )
+            vals.extend(
+                [d["B_purge"]["mean"], v["mean"], *v["ci95"], d["B_size"]["mean"]]
+            )
+            row(
+                "4",
+                idx,
+                name + " " + metric,
+                "orig sd_o match sd_m purged sd_p total increment lo hi control",
+                vals,
+                A,
+                2,
+            )
+
+    five = ["B3", "B4", "M3", "M2", "M1"]
+    for idx, name in zip(table("all5_ranks"), five, strict=True):
+        assert name in src[idx].split("&")[0]
+        vals = []
+        for key in [
+            "primary_mae_mean",
+            "row_weighted_mae_mean",
+            "cluster_macro_mae_mean",
+        ]:
+            score = models[name][key]
+            vals.extend([score, 1 + sum(models[m][key] < score for m in five)])
+        row(
+            "5",
+            idx,
+            name,
+            "family rank_f row rank_r cluster rank_c",
+            vals,
+            SAP,
+            scope="new",
+        )
+
+    gate3 = table("gate3")
+    for i, comp in enumerate(["B4", "M3", "B3", "M2"]):
+        idx = gate3[i]
+        name = "M1_minus_" + comp
+        assert comp in src[idx].split("&")[0]
+        f = tr1["contrasts"][name]
+        vals = [
+            f[k]
+            for k in (
+                "mean_diff_pp",
+                "simultaneous_95_ci_lo_pp",
+                "simultaneous_95_ci_hi_pp",
+            )
+        ]
+        seeds = np.array(list(f["per_seed_diffs_pp"].values()))
+        half = q * seeds.std(ddof=1) / 3
+        np.testing.assert_allclose(
+            vals, seeds.mean() + np.array([0, -half, half]), atol=1e-9
+        )
+        bs = f["sensitivity_20k_boot_95_ci"]
+        widths = [np.diff(bs[n])[0] for n in ("seed_only", "group_only", "crossed")]
+        fields = "mean lo hi"
+        if i < 3:
+            fields += " row"
+            vals.append(f["row_weighted_mean_diff_pp"])
+        if i == 0:
+            fields += " cluster lo_c hi_c"
+            vals.extend(triple(primary[0]["by_weighting"][1]["interval"]))
+        if i < 3:
+            fields += " MedAE"
+            vals.append(models["M1"]["medae_mean"] - models[comp]["medae_mean"])
+        if i < 2:
+            fields += " seed_width family_width ratio crossed_width"
+            vals.extend([widths[0], widths[1], widths[1] / widths[0], widths[2]])
+        if i == 2:
+            fields += " crossed_lo crossed_hi"
+            vals.extend(bs["crossed"])
+        row(
+            "6",
+            idx,
+            name,
+            fields,
+            vals,
+            SAP + (" + " + PKG if i == 0 else ""),
+            stop=5 if i == 3 else None,
+        )
+    det = "diagnostics_summary.json"
+    ridge = read(U / det)["covariance_identity"]["B2_minus_B1_deterministic"]
+    for field, col in [("macro", 1), ("row_w", 2), ("cov_over_nbar", 5)]:
+        (token,) = re.findall(r"[-+]\d\.\d{4}", src[gate3[4]].split("&")[col])
+        add("6", gate3[4], "B2-B1", field, ridge[field], token, det)
+
+    ext = read(X / B)["models"]
+    (capidx,) = [
+        i for i, s in enumerate(src) if "target median MAE" in s and r"\caption" in s
+    ]
+    caption = src[capidx]
+    med = re.search(r"target median MAE.*?(\d+\.\d+)", caption)[1]
+    ensembles = re.findall(
+        r"(\d+\.\d+)",
+        caption.split("ensemble affine reference")[1].split("All-rows")[0],
+    )
+    assert len(ensembles) == 3
+    for idx, model, ens in zip(
+        table("extb"), ("M2", "M1", "B4"), ensembles, strict=True
+    ):
+        assert model in src[idx].split("&")[0]
+        (f,) = [
+            v["15mer_disjoint_strict"] for k, v in ext.items() if k.startswith(model)
+        ]
+        keys = (
+            "zero_shot_Ah_mean zero_shot_Ah_sd zero_shot_tau_b_mean perfit_raw_mae_mean "
+            "perfit_raw_mae_sd perfit_shift_mae_mean perfit_shift_mae_sd perfit_affine_mae_mean "
+            "perfit_affine_mae_sd perfit_G_calibration_mean perfit_G_predictive_mean"
+        ).split()
+        tokens = numbers(" ".join(src[idx].split("&")[1:]))
+        for key, token in zip(keys, tokens, strict=True):
+            extra = key in {"perfit_shift_mae_sd", "perfit_affine_mae_sd"}
+            add("7", idx, model, key, f[key], token, B, "new" if extra else "core")
+        add(
+            "7",
+            capidx,
+            model,
+            "supervised_median_mae",
+            f["supervised_median_mae"],
+            med,
+            B,
+        )
+        add(
+            "7",
+            capidx,
+            model,
+            "ensemble_affine",
+            f["supervised_affine_mae"],
+            ens,
+            B,
+            "new",
+        )
+
+    for j, idx in enumerate(table("track2_s1")):
+        f = t2[[0, 2][j]]
+        first = triple(f["contrast"]["interval"])
+        ref = primary[0] if j == 0 else secondary[0]["analyses"][0]
+        (omit,) = [w for w in f["leave_one_family_out"] if w["deleted"] == "FAM_10"]
+        vals = [
+            *(first[:1] if j == 0 else first),
+            *triple(omit),
+            *triple(ref["contrast"]["interval"]),
+        ]
+        row(
+            "S1",
+            idx,
+            f["contrast"]["comparator"],
+            "T2 " + ("lo hi " if j else "") + "del10 lo_del hi_del T1 lo_ref hi_ref",
+            vals,
+            PKG,
+        )
+    return pd.DataFrame(rows)
+
+
+if __name__ == "__main__":
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--tex", type=Path, default=TEX)
+    parser.add_argument("--csv", type=Path)
+    parser.add_argument("--strict", action="store_true")
+    args = parser.parse_args()
+    ledger = reconcile(args.tex)
+    if args.csv:
+        ledger.to_csv(args.csv, index=False)
+    print(ledger.groupby(["scope", "table", "result"]).size().to_string())
+    flags = ledger[ledger.result != "match"]
+    print(flags.to_string(index=False) if len(flags) else "No differences.")
+    if ledger.scope.value_counts().to_dict() != {"core": 300, "new": 39}:
+        raise SystemExit("Table layout changed. Review field coverage.")
+    if args.strict and not flags.empty:
+        raise SystemExit("Numerical discrepancies. See ledger.")
+    print(f"{len(ledger) - len(flags)}/{len(ledger)} numerical entries matched")

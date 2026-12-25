@@ -1,0 +1,35 @@
+# Local execution and notebook state
+.venv/
+__pycache__/
+*.py[cod]
+.pytest_cache/
+.mypy_cache/
+.ipynb_checkpoints/
+.DS_Store
+# Weights and materialized data stay outside the reviewer snapshot.
+*.pt
+*.pth
+*.ckpt
+*.safetensors
+*.npz
+*.npy
+*.pkl
+*.parquet
+sirbench_cache/
+raw_data/
+data_cache/
+cache/
+ext_b_checkpoints/
+preds_sap.csv
+splits_sap.csv
+reviewer/build/
+# TeX build (named release PDFs are tracked)
+*.aux
+*.bbl
+*.blg
+*.fdb_latexmk
+*.fls
+*.log
+*.out
+*.synctex.gz
+manuscript/main.pdf
