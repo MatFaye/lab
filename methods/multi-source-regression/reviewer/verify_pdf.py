@@ -33,7 +33,7 @@ from tempfile import TemporaryDirectory
 ROOT = Path(__file__).resolve().parents[1]
 SOURCE = ROOT / "manuscript"
 RELEASE = SOURCE / "When_Do_Benchmark_Rankings_Survive_Scrutiny_v6_FINAL.pdf"
-DIGEST = "db5b790f838bf11529f6666992e8a5efa566df30175e7de44c72f16a6181232e"
+DIGEST = "980b6cf00d90e8cb16ec8b3682da3f3eae5bd77a28b0922a528ca40fc902244b"
 V120 = ROOT / "stage5_eval" / "v120_out" / "v120_cpu_diagnostics_and_a2.json"
 GRAPHS = ROOT / "stage5_eval" / "cmsirnadb_13genes_cycle_rank.csv"
 FTEST = ROOT / "stage5_eval" / "v120_out" / "pnpla3_ftest_rejection_rates.json"
@@ -74,11 +74,9 @@ def expected_claims():
     grid = {r["tau2"].split()[0]: r for r in a2["grid"]}
     er, dl, ef = grid["0"], grid[f"{a2['dl_b4']:g}"], grid["inf"]
     claims = []
-    names = {"Family_Macro_MAE": "Family-Macro", "Row_Weighted_MAE": "Row-Weighted",
-             "MedAE": "MedAE"}
-    for key, f in d["ridge_20seed_t19"].items():
-        claims.append(f"{names[key]} ${f['B_matched_mean']:+.4f}$ "
-                      f"$[{f['ci95_lo']:+.4f}, {f['ci95_hi']:+.4f}]$")
+    f_fm = d["ridge_20seed_t19"]["Family_Macro_MAE"]
+    claims.append(f"Family-Macro 20-seed $t_{{19}}$ 95\\% CI ${f_fm['B_matched_mean']:+.4f}$ "
+                  f"$[{f_fm['ci95_lo']:+.4f}, {f_fm['ci95_hi']:+.4f}]$")
     claims.append(f"$t_{{19,0.975}} = {d['ridge_20seed_t19']['MedAE']['t19_975']:.6f}$")
     claims += [rf"$\hat\tau^2_{{\mathrm{{DL}}}} = {a2['dl_b4']:.6f}$ for \texttt{{M1$-$B4}} "
                rf"and ${a2['dl_m3']:.6f}$ for \texttt{{M1$-$M3}}",
@@ -87,7 +85,7 @@ def expected_claims():
                rf"${ef['Lambda_10']:.2f}\times \to {dl['Lambda_10']:.2f}\times$",
                rf"${dl['Lambda_10']:.2f}\times$ rather than the ${ef['Lambda_10']:.2f}\times$",
                rf"${ef['s_FAM10_pct']:.4f}\%$ to ${dl['s_FAM10_pct']:.4f}\%$",
-               rf"a single-row family weighted ${ef['Lambda_10']:.0f}\times$ its row share"]
+               rf"(\texttt{{FAM\_10}}, weighted ${ef['Lambda_10']:.0f}\times$ its row share)"]
     for key, name in (("B4", "M1$-$B4"), ("M3", "M1$-$M3")):
         w_ef, w_dl = ef[f"FamBootW_{key}"], dl[f"FamBootW_{key}"]
         claims.append(rf"${100 * (1 - w_dl / w_ef):.1f}\%$ for \texttt{{{name}}} "
@@ -97,9 +95,6 @@ def expected_claims():
             raise SystemExit(f"{name}: the DL interval no longer includes zero")
         claims.append(rf"${dl[f'M1_{key}']:+.4f}\text{{ pp}}$ ($[{lo:+.4f}, {hi:+.4f}]$) "
                       rf"for \texttt{{{name}}}")
-    cuts = sorted(100 * (1 - dl[f"FamBootW_{k}"] / ef[f"FamBootW_{k}"]) for k in ("B4", "M3"))
-    claims.append(rf"cuts that leverage to ${dl['Lambda_10']:.1f}\times$ and narrows "
-                  rf"family-bootstrap widths by {cuts[0]:.0f}--{cuts[1]:.0f}\%")  # abstract
     clears = {}
     for key in ("B4", "M3"):
         pts = [k for k, r in grid.items() if r[f"M1_{key}_t8_lo"] > 0.50]

@@ -45,7 +45,7 @@ When covariates $X \in \mathbb{R}^{N \times p}$ are jointly modeled,
 $$y = D\theta + X\gamma + \varepsilon,$$
 bipartite connectivity ($K=1$) is **necessary but not sufficient** for estimability of source/condition contrasts.
 
-**Proposition 1 (Joint Identifiability Boundary).** A linear contrast $a^\top \theta$ is unbiasedly estimable under $y = D\theta + X\gamma + \varepsilon$ if and only if
+**Joint Feature-Absorption Boundary (named identity; demoted from Proposition 1 in `main.tex`).** A linear contrast $a^\top \theta$ is unbiasedly estimable under $y = D\theta + X\gamma + \varepsilon$ if and only if
 $$(a^\top, \mathbf{0}_p^\top)^\top \perp \ker([D \; X]).$$
 In particular, if a source indicator lies in $\operatorname{col}(X)$, source offsets are absorbed into $X\gamma$ and become non-identifiable even when $G_{\mathrm{sc}}$ is connected.
 
@@ -106,7 +106,7 @@ Scale-free zero-shot metrics (within-stratum pairwise concordance $A_h$, Kendall
 
 ---
 
-## 5. v1.2.0 Additions (mirror `manuscript/main.tex` Theorems 3–4, Corollary 1, Proposition 3)
+## 5. v1.2.0+ Additions (mirror `manuscript/main.tex` Theorems 3–4, Corollary 1, Proposition 1)
 Notation as in §0 and §1.3, with $V = |I| + |J|$ and the global gauge direction $v = (\mathbf{1}_I^\top, -\mathbf{1}_J^\top)^\top \in \ker(D)$. Because $(Bz)_e = z_i - z_j$ vanishes on every cell exactly when $z$ is constant on each component, $\dim\ker(B) = K$ (and $\dim\ker(D) = K$ by Theorem 1). By contrast, $\ker(B^\top)$ is the cycle space, of dimension $q$. Complete proofs: Supplementary Notes S2.8–S2.10.
 
 ### 5.1 Minimum Anchor Budget (Pillar I)
@@ -131,7 +131,7 @@ $$Q_W = I_E - W^{1/2} B L^+ B^\top W^{1/2}.$$
 ### 5.3 Leverage-Bounded Empirical-Bayes Weighting (Pillar III)
 For $\tau^2 \in [0, \infty]$ let $w_g(\tau) = (n_g^{-1} + \tau^2)^{-1}$, $s_g(\tau) = w_g(\tau)/\sum_h w_h(\tau)$, and $\Lambda_g(\tau) = s_g(\tau)/(n_g/N)$, so that $\Lambda_g(\infty) = \bar n/n_g$ as in §3.3. Let $n_{\mathrm{H}} = G/\sum_h n_h^{-1}$ and $n_{\mathrm{S}} = \sum_h n_h^2/N$ be the harmonic and size-biased mean family sizes ($n_{\mathrm{H}} \le \bar n \le n_{\mathrm{S}}$).
 
-**Proposition 3 (Leverage-Bounded EB Weighting Interpolation).** Suppose the $n_g$ are not all equal.
+**Proposition 1 (Leverage-Bounded EB Weighting Interpolation; formerly Proposition 3 in the submitted Proposal).** Suppose the $n_g$ are not all equal.
 1. *Endpoints.* $s_g$ is continuous on $[0, \infty]$ with $s_g(0) = n_g/N$ (Equal-Row) and $s_g(\infty) = 1/G$ (Equal-Family).
 2. *Exact derivative.*
    $$\frac{ds_g}{d\tau^2} = s_g\,w_g\,\bar w\,\bigl(n_g^{-1} - n_*(\tau)^{-1}\bigr), \qquad \bar w = \sum_h s_h w_h, \qquad n_*(\tau) = \frac{\sum_h w_h^2}{\sum_h w_h^2\, n_h^{-1}},$$
@@ -139,6 +139,6 @@ For $\tau^2 \in [0, \infty]$ let $w_g(\tau) = (n_g^{-1} + \tau^2)^{-1}$, $s_g(\t
 3. *Exact trichotomy.* If $n_g \le n_{\mathrm{H}}$ (in particular the smallest family), $s_g$ increases strictly from $n_g/N$ to $1/G$. If $n_g \ge n_{\mathrm{S}}$ (in particular the largest family), $s_g$ decreases strictly from $n_g/N$ to $1/G$. In both cases $s_g(\tau) \le \max(n_g/N, 1/G)$. If $n_{\mathrm{H}} < n_g < n_{\mathrm{S}}$, $s_g$ is strictly unimodal and its interior maximum exceeds $\max(n_g/N, 1/G)$, so no universal share bound of that form holds.
 4. *Bounded singleton leverage.* For $n_g = 1$, $\Lambda_g(\tau) = N s_g(\tau)$ increases strictly from $1$ to $\bar n$, so $\Lambda_g(\tau) < \bar n$ for every finite $\tau^2$.
 
-Proposition 3 bounds shares and leverage only; it implies nothing about bootstrap interval widths.
+Proposition 1 bounds shares and leverage only; it implies nothing about bootstrap interval widths.
 
-*Post hoc curve on Benchmark A (`stage5_eval/v120_out/v120_cpu_diagnostics_and_a2.json`)*: DerSimonian–Laird $\hat\tau^2_{\mathrm{DL}} = 0.051497$ (`M1 − B4`) and $0.093414$ (`M1 − M3`). At $\hat\tau^2_{\mathrm{DL}}$, $\Lambda_{10} = 42.48\times$ (vs. $691.96\times$ at Equal-Family), and 20,000-draw family-bootstrap widths narrow by $52.2\%$ ($3.403 \to 1.627$ pp) and $43.8\%$ ($2.719 \to 1.529$ pp). Both simultaneous $t_8$ intervals then include zero ($[-0.1559, +0.6715]$ and $[-0.1513, +0.6352]$). These reductions are observed results rather than consequences of Proposition 3, and the locked Equal-Family verdict of §3.1 is unchanged.
+*Post hoc curve on Benchmark A (`stage5_eval/v120_out/v120_cpu_diagnostics_and_a2.json`)*: DerSimonian–Laird $\hat\tau^2_{\mathrm{DL}} = 0.051497$ (`M1 − B4`) and $0.093414$ (`M1 − M3`). At $\hat\tau^2_{\mathrm{DL}}$, $\Lambda_{10} = 42.48\times$ (vs. $691.96\times$ at Equal-Family), and 20,000-draw family-bootstrap widths narrow by $52.2\%$ ($3.403 \to 1.627$ pp) and $43.8\%$ ($2.719 \to 1.529$ pp). Both simultaneous $t_8$ intervals then include zero ($[-0.1559, +0.6715]$ and $[-0.1513, +0.6352]$). These reductions are observed results rather than consequences of Proposition 1, and the locked Equal-Family verdict of §3.1 is unchanged.
