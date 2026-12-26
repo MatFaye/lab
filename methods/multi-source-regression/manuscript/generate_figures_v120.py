@@ -249,7 +249,7 @@ def figure4(outdir: Path) -> None:
     ax_b.set_yticks(ys, [t[0] for t in targets])
     ax_b.set_ylim(-0.6, len(targets) - 0.4)
     ax_b.set_xlabel(r"M1$-$B4 contrast (pp; $<0$ favours M1)")
-    ax_b.set_title("B  Same 450 fits, five targets")
+    ax_b.set_title("B  Same 90 Track 1 fits, five targets")
     ax_b.grid(axis="y", visible=False)
     value_axis(ax_b, ys, [f"{t[1]:+.3f}" for t in targets], [t[4] for t in targets])
     save(fig, outdir, "fig4_estimand_and_4intervals.pdf")
