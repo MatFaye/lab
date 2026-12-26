@@ -77,14 +77,18 @@ def load_sirbench_explicit(path: Path, proto) -> List[dict]:
         rd = csv.DictReader(f)
         fns = [c.strip() for c in (rd.fieldnames or [])]
         low = {c.lower(): c for c in fns}
-        if "efficiency" not in low:
-            raise ValueError(f"Expected explicit column 'efficiency' in Zenodo v4 CSV; found {fns}")
-        col_y = low["efficiency"]
+        if "efficiency" in low:
+            col_y = low["efficiency"]
+        elif "efficacy" in low:
+            col_y = low["efficacy"]
+        else:
+            raise ValueError(f"Expected explicit column 'efficiency' or 'efficacy' in Zenodo v4 CSV; found {fns}")
         col_as = next((low[k] for k in ("antisense", "guide", "sirna_seq", "sirna", "seq_as", "sequence") if k in low), None)
         col_ss = next((low[k] for k in ("sense", "passenger", "seq_ss") if k in low), None)
         col_st = next((low[k] for k in ("dataset", "source", "study", "stratum") if k in low), None)
         if not (col_as and col_st):
             raise ValueError(f"Missing antisense/stratum columns in {fns}")
+        print(f"[siRBench Explicit Columns] response={col_y!r}, antisense={col_as!r}, stratum={col_st!r}", flush=True)
         raw_vals, parsed = [], []
         for idx, r in enumerate(rd):
             aseq = proto.clean_seq(r.get(col_as) or "")
@@ -270,7 +274,9 @@ def main() -> None:
             ab_np[i, rel, u, v] = 1.0
         deg = ab_np[i].sum(axis=-1, keepdims=True)
         ab_np[i] = np.where(deg > 0, ab_np[i] / np.maximum(deg, 1.0), 0.0)
-        tab_b_np[i] = np.asarray(proto.build_seq_mod_vector(r["as_chem"], r["ss_chem"], 0.0), dtype=np.float32)
+        dummy_row = {"Antisense_seqence": r["antisense"], "Sense_seqence": r["sense"]}
+        _, sm_vec = proto.extract_tabular_features(dummy_row, r["as_chem"], r["ss_chem"], 0.0)
+        tab_b_np[i] = np.asarray(sm_vec, dtype=np.float32)
 
     Xb_t = torch.from_numpy(Xb_np).to(device)
     mb_t = torch.from_numpy(mb_np).to(device)
