@@ -9,7 +9,7 @@ description = "Zero-dependency four-pillar pre-modeling data-contract and multi-
 readme = "README.md"
 requires-python = ">=3.10"
 license = { text = "MIT" }
-authors = [{ name = "SRP HBV-siRNA Research Group" }]
+authors = [{ name = "Bowen Liu" }, { name = "Deyou Tang" }]
 dependencies = []
 keywords = ["sirna", "data-audit", "data-leakage", "bootstrap", "union-find", "regression", "ml"]
 classifiers = [

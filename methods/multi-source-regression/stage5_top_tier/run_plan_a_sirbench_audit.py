@@ -11,10 +11,10 @@ siRBench Version 4 (DOI 10.5281/zenodo.23457018):
   3. Writes the inventory & sample schemas JSON so the exact row-level column mapping can be
      audited directly with sap-eval (zero model training).
 
-Usage (4080 Windows PowerShell):
-    python methods\\multi-source-regression\\stage5_top_tier\\run_plan_a_sirbench_audit.py ^
-        --record-id 23457018 ^
-        --work-dir C:\\Users\\Fay\\lab\\.cache\\sirbench_zenodo_v4
+Usage:
+    python3 methods/multi-source-regression/stage5_top_tier/run_plan_a_sirbench_audit.py \
+        --record-id 23457018 \
+        --work-dir /path/to/sirbench_zenodo_v4
 """
 from __future__ import annotations
 

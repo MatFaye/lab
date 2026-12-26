@@ -12,10 +12,10 @@ Strictly post hoc exploratory (outside locked pre-unblinding SAP):
      (N_B = 4,094 strictly 15-mer-disjoint rows) with scale-free concordance (A_h, tau_b) and
      cluster-blocked 5-fold cross-fitted L1 affine recalibration.
 
-Usage (4080 Windows PowerShell):
-    python methods\\multi-source-regression\\stage5_top_tier\\run_plan_b_gbdt_control.py ^
-        --cache-dir C:\\Users\\Fay\\srp-hbv-gnn\\.cache\\cmsirnadb ^
-        --sirbench-csv C:\\Users\\Fay\\math\\methods\\multi-source-regression\\stage5_top_tier\\outputs\\sirbench_cache\\siRBench_zenodo_v4_4098.csv
+Usage:
+    python methods/multi-source-regression/stage5_top_tier/run_plan_b_gbdt_control.py \
+        --cache-dir /path/to/cmsirnadb_cache \
+        --sirbench-csv /path/to/siRBench_zenodo_v4_4098.csv
 """
 from __future__ import annotations
 

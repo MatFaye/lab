@@ -15,7 +15,7 @@ Zero-tuning, portable reproduction script (no hard-coded machine paths):
 Usage:
     python3 methods/multi-source-regression/stage5_top_tier/run_ext_b_m3_exploratory.py \
         --cache-dir /tmp/cmsirnadb_cache \
-        --sirbench-csv /Users/fanylee/Downloads/sirbench_v4_records_features.csv
+        --sirbench-csv /path/to/sirbench_v4_records_features.csv
 """
 from __future__ import annotations
 

@@ -39,12 +39,11 @@ Usage:
 
   # 1. Pure-CPU forensic audit only (no GPU required, ~15s):
   python3 methods/multi-source-regression/stage5_top_tier/run_ae2_posthoc_sensitivity_4080.py \
-      --cache-dir C:\\Users\\Fay\\srp-hbv-gnn\\.cache\\cmsirnadb --audit-only
+      --cache-dir /path/to/cmsirnadb_cache --audit-only
 
-  # 2. Full RTX 4080 CUDA sensitivity run (Arm A + Arm B, resumable, ~7-8 min):
-  python methods\\multi-source-regression\\stage5_top_tier\\run_ae2_posthoc_sensitivity_4080.py ^
-      --cache-dir C:\\Users\\Fay\\srp-hbv-gnn\\.cache\\cmsirnadb ^
-      --sirbench-csv methods\\multi-source-regression\\stage5_top_tier\\outputs\\sirbench_cache\\siRBench_zenodo_v4_4098.csv
+  # 2. Full RTX 4080 CUDA sensitivity run (Arm A + Arm B, resumable, ~12-15 min with --workers 5):
+  python3 methods/multi-source-regression/stage5_top_tier/run_ae2_posthoc_sensitivity_4080.py \
+      --cache-dir /path/to/cmsirnadb_cache
 """
 from __future__ import annotations
 
