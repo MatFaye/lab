@@ -1,0 +1,115 @@
+{
+  "record_id": "23457018",
+  "status": "complete",
+  "meta_n_rows": 4098,
+  "meta_n_datasets": 11,
+  "meta_n_clusters_15mer": 1993,
+  "common_test_n_ids": 3051,
+  "test_common_estimands": {
+    "Ridge_Base": {
+      "n_matched": 0
+    },
+    "TabPFN_Base": {
+      "n_matched": 0
+    }
+  },
+  "test_common_rankings": {
+    "equal_row_mae_pp": [],
+    "equal_dataset_mae_pp": [],
+    "equal_cluster_mae_pp": [],
+    "row_medae_pp": [],
+    "within_dataset_Ah": []
+  },
+  "test_all_available": {
+    "Ridge_Base": {
+      "n_matched": 0
+    },
+    "TabPFN_Base": {
+      "n_matched": 0
+    }
+  },
+  "hela_holdout_estimands": {
+    "Ridge_Base": {
+      "n_matched": 0
+    },
+    "TabPFN_Base": {
+      "n_matched": 0
+    }
+  },
+  "diagnostics": [
+    {
+      "zip": "siRBench-gnn4sirna.zip",
+      "n_csv": 0,
+      "sample_entries": [],
+      "submodels": []
+    },
+    {
+      "zip": "siRBench-attsioff.zip",
+      "n_csv": 0,
+      "sample_entries": [],
+      "submodels": []
+    },
+    {
+      "zip": "siRBench-sirnadiscovery.zip",
+      "n_csv": 0,
+      "sample_entries": [],
+      "submodels": []
+    },
+    {
+      "zip": "siRBench-oligoformer.zip",
+      "n_csv": 0,
+      "sample_entries": [],
+      "submodels": []
+    },
+    {
+      "zip": "siRBench-ensirna.zip",
+      "n_csv": 0,
+      "sample_entries": [],
+      "submodels": []
+    },
+    {
+      "zip": "siRBench-feature-study.zip",
+      "n_csv": 432,
+      "sample_entries": [
+        "siRBench_feature_study/runs/base/fold_0/seed_0/hela_predictions.csv",
+        "siRBench_feature_study/runs/base/fold_0/seed_0/hela_ridge_predictions.csv",
+        "siRBench_feature_study/runs/base/fold_0/seed_0/test_predictions.csv",
+        "siRBench_feature_study/runs/base/fold_0/seed_0/test_ridge_predictions.csv",
+        "siRBench_feature_study/runs/base/fold_0/seed_0/validation_predictions.csv",
+        "siRBench_feature_study/runs/base/fold_0/seed_1/hela_predictions.csv",
+        "siRBench_feature_study/runs/base/fold_0/seed_1/test_predictions.csv",
+        "siRBench_feature_study/runs/base/fold_0/seed_1/validation_predictions.csv",
+        "siRBench_feature_study/runs/base/fold_0/seed_2/hela_predictions.csv",
+        "siRBench_feature_study/runs/base/fold_0/seed_2/test_predictions.csv",
+        "siRBench_feature_study/runs/base/fold_0/seed_2/validation_predictions.csv",
+        "siRBench_feature_study/runs/base/fold_1/seed_0/hela_predictions.csv",
+        "siRBench_feature_study/runs/base/fold_1/seed_0/hela_ridge_predictions.csv",
+        "siRBench_feature_study/runs/base/fold_1/seed_0/test_predictions.csv",
+        "siRBench_feature_study/runs/base/fold_1/seed_0/test_ridge_predictions.csv"
+      ],
+      "submodels": [
+        {
+          "key": "TabPFN_Base__hela",
+          "n_unique_records": 1047,
+          "n_files": 15
+        },
+        {
+          "key": "Ridge_Base__hela",
+          "n_unique_records": 1047,
+          "n_files": 5
+        },
+        {
+          "key": "TabPFN_Base__test",
+          "n_unique_records": 3051,
+          "n_files": 15
+        },
+        {
+          "key": "Ridge_Base__test",
+          "n_unique_records": 3051,
+          "n_files": 5
+        }
+      ]
+    }
+  ],
+  "runtime_sec": 415.17
+}
