@@ -33,7 +33,7 @@ from tempfile import TemporaryDirectory
 ROOT = Path(__file__).resolve().parents[1]
 SOURCE = ROOT / "manuscript"
 RELEASE = SOURCE / "When_Do_Benchmark_Rankings_Survive_Scrutiny_v6_FINAL.pdf"
-DIGEST = "1edf3c0e93806851581eabddc8db7738b4ae8e42a7f317800b309c532af86301"
+DIGEST = "8332c2000bd22c09d7d464ffebc8c21da089ace3b23ce70677bfcf5b76e0d1ea"
 V120 = ROOT / "stage5_eval" / "v120_out" / "v120_cpu_diagnostics_and_a2.json"
 GRAPHS = ROOT / "stage5_eval" / "cmsirnadb_13genes_cycle_rank.csv"
 FTEST = ROOT / "stage5_eval" / "v120_out" / "pnpla3_ftest_rejection_rates.json"
@@ -174,6 +174,7 @@ def expected_claims():
         rf"from $+1.14$ to ${aa_b4['mean_delta_pp']:+.2f}\text{{ pp}}$ (sim.\ 95\% CI $[{aa_b4['sim95_ci_lo']:+.2f},{aa_b4['sim95_ci_hi']:+.2f}]$, inconclusive) for \texttt{{M1$-$B4}}",
         rf"from $+1.08$ to ${aa_m3['mean_delta_pp']:+.2f}\text{{ pp}}$ ($[{aa_m3['sim95_ci_lo']:+.2f},{aa_m3['sim95_ci_hi']:+.2f}]$) for \texttt{{M1$-$M3}}",
         rf"\texttt{{M1$-$M2}} shifts to ${aa_m2['mean_delta_pp']:+.2f}\text{{ pp}}$ ($[{aa_m2['sim95_ci_lo']:+.2f},{aa_m2['sim95_ci_hi']:+.2f}]$)",
+        rf"Equal-Cluster flip ($-0.51 \to {aa['M1_minus_B4']['equal_cluster']['mean_delta_pp']:+.2f}\text{{ pp}}$",
         rf"(\texttt{{M1$-$B4}} ${ab_b4['mean_delta_pp']:+.2f}$, \texttt{{M1$-$M3}} ${ab_m3['mean_delta_pp']:+.2f}\text{{ pp}}$; \texttt{{LOFO}} ${ab_b4_lofo:+.2f}$/${ab_m3_lofo:+.2f}\text{{ pp}}$)",
     ]
     return claims
