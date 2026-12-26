@@ -3,7 +3,7 @@
 Public code, statistical analysis plan, mathematical compendium, and reproducibility artifacts for:
 
 > **When Do Benchmark Rankings Survive Scrutiny? Identifiability, Leakage, and Estimand Sensitivity in Multi-Source siRNA Potency Prediction**  
-> Bowen Liu — School of Mathematics, South China University of Technology
+> Bowen Liu (School of Mathematics, South China University of Technology) & Deyou Tang\* (School of Software Engineering, South China University of Technology; Corresponding author: `dytang@scut.edu.cn`)
 
 All experiments rely exclusively on two public benchmarks: `CMsiRNAdb` (He et al., *BMC Bioinformatics*, 2026) and the authoritative Zenodo v4 release of `siRBench` (`doi:10.5281/zenodo.23457018`, $N = 4{,}098$).
 

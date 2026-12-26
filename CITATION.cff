@@ -9,5 +9,9 @@ authors:
   - family-names: "Liu"
     given-names: "Bowen"
     affiliation: "School of Mathematics, South China University of Technology"
+  - family-names: "Tang"
+    given-names: "Deyou"
+    affiliation: "School of Software Engineering, South China University of Technology"
+    email: "dytang@scut.edu.cn"
 repository-code: "https://github.com/MatFaye/lab"
 license: MIT
