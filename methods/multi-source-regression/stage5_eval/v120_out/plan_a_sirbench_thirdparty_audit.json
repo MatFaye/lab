@@ -1,0 +1,336 @@
+{
+  "status": "gate_check_complete",
+  "archive_files": [
+    {
+      "key": "siRBench-feature-study.zip",
+      "size_mb": 551.91,
+      "url": "https://zenodo.org/api/records/23457018/files/siRBench-feature-study.zip/content"
+    },
+    {
+      "key": "siRBench-gnn4sirna.zip",
+      "size_mb": 8.73,
+      "url": "https://zenodo.org/api/records/23457018/files/siRBench-gnn4sirna.zip/content"
+    },
+    {
+      "key": "siRBench-oligoformer.zip",
+      "size_mb": 191.07,
+      "url": "https://zenodo.org/api/records/23457018/files/siRBench-oligoformer.zip/content"
+    },
+    {
+      "key": "siRBench-tabpfn-foundation.zip",
+      "size_mb": 876.05,
+      "url": "https://zenodo.org/api/records/23457018/files/siRBench-tabpfn-foundation.zip/content"
+    },
+    {
+      "key": "siRBench-data.zip",
+      "size_mb": 37.9,
+      "url": "https://zenodo.org/api/records/23457018/files/siRBench-data.zip/content"
+    },
+    {
+      "key": "siRBench-sirnabert.zip",
+      "size_mb": 11791.84,
+      "url": "https://zenodo.org/api/records/23457018/files/siRBench-sirnabert.zip/content"
+    },
+    {
+      "key": "siRBench-attsioff.zip",
+      "size_mb": 97.76,
+      "url": "https://zenodo.org/api/records/23457018/files/siRBench-attsioff.zip/content"
+    },
+    {
+      "key": "siRBench-agentomics.zip",
+      "size_mb": 138.66,
+      "url": "https://zenodo.org/api/records/23457018/files/siRBench-agentomics.zip/content"
+    },
+    {
+      "key": "siRBench-sirnadiscovery.zip",
+      "size_mb": 162.89,
+      "url": "https://zenodo.org/api/records/23457018/files/siRBench-sirnadiscovery.zip/content"
+    },
+    {
+      "key": "siRBench-code.zip",
+      "size_mb": 0.34,
+      "url": "https://zenodo.org/api/records/23457018/files/siRBench-code.zip/content"
+    },
+    {
+      "key": "siRBench-ensirna.zip",
+      "size_mb": 512.07,
+      "url": "https://zenodo.org/api/records/23457018/files/siRBench-ensirna.zip/content"
+    },
+    {
+      "key": "siRBench-tabpfn-grouped.zip",
+      "size_mb": 13216.31,
+      "url": "https://zenodo.org/api/records/23457018/files/siRBench-tabpfn-grouped.zip/content"
+    },
+    {
+      "key": "siRBench-tabpfn-random.zip",
+      "size_mb": 13229.48,
+      "url": "https://zenodo.org/api/records/23457018/files/siRBench-tabpfn-random.zip/content"
+    },
+    {
+      "key": "SHA256SUMS.txt",
+      "size_mb": 0.0,
+      "url": "https://zenodo.org/api/records/23457018/files/SHA256SUMS.txt/content"
+    }
+  ],
+  "runtime_sec": 210.43,
+  "inspection": {
+    "zip_path": "C:\\Users\\Fay\\lab\\.cache\\sirbench_zenodo_v4\\siRBench-feature-study.zip",
+    "prediction_files": [
+      "siRBench_feature_study/code/benchmark/predictors/tools/ensirna/rosetta-image-manifest.json",
+      "siRBench_feature_study/code/benchmark/predictors/tools/sirnadiscovery/params.json",
+      "siRBench_feature_study/report/key_results.json",
+      "siRBench_feature_study/runs/base/fold_0/seed_0/hela_predictions.csv",
+      "siRBench_feature_study/runs/base/fold_0/seed_0/hela_ridge_predictions.csv",
+      "siRBench_feature_study/runs/base/fold_0/seed_0/test_predictions.csv",
+      "siRBench_feature_study/runs/base/fold_0/seed_0/test_ridge_predictions.csv",
+      "siRBench_feature_study/runs/base/fold_0/seed_0/validation_predictions.csv",
+      "siRBench_feature_study/runs/base/fold_0/seed_1/hela_predictions.csv",
+      "siRBench_feature_study/runs/base/fold_0/seed_1/test_predictions.csv",
+      "siRBench_feature_study/runs/base/fold_0/seed_1/validation_predictions.csv",
+      "siRBench_feature_study/runs/base/fold_0/seed_2/hela_predictions.csv",
+      "siRBench_feature_study/runs/base/fold_0/seed_2/test_predictions.csv",
+      "siRBench_feature_study/runs/base/fold_0/seed_2/validation_predictions.csv",
+      "siRBench_feature_study/runs/base/fold_1/seed_0/hela_predictions.csv",
+      "siRBench_feature_study/runs/base/fold_1/seed_0/hela_ridge_predictions.csv",
+      "siRBench_feature_study/runs/base/fold_1/seed_0/test_predictions.csv",
+      "siRBench_feature_study/runs/base/fold_1/seed_0/test_ridge_predictions.csv",
+      "siRBench_feature_study/runs/base/fold_1/seed_0/validation_predictions.csv",
+      "siRBench_feature_study/runs/base/fold_1/seed_1/hela_predictions.csv",
+      "siRBench_feature_study/runs/base/fold_1/seed_1/test_predictions.csv",
+      "siRBench_feature_study/runs/base/fold_1/seed_1/validation_predictions.csv",
+      "siRBench_feature_study/runs/base/fold_1/seed_2/hela_predictions.csv",
+      "siRBench_feature_study/runs/base/fold_1/seed_2/test_predictions.csv",
+      "siRBench_feature_study/runs/base/fold_1/seed_2/validation_predictions.csv",
+      "siRBench_feature_study/runs/base/fold_2/seed_0/hela_predictions.csv",
+      "siRBench_feature_study/runs/base/fold_2/seed_0/hela_ridge_predictions.csv",
+      "siRBench_feature_study/runs/base/fold_2/seed_0/test_predictions.csv",
+      "siRBench_feature_study/runs/base/fold_2/seed_0/test_ridge_predictions.csv",
+      "siRBench_feature_study/runs/base/fold_2/seed_0/validation_predictions.csv",
+      "siRBench_feature_study/runs/base/fold_2/seed_1/hela_predictions.csv",
+      "siRBench_feature_study/runs/base/fold_2/seed_1/test_predictions.csv",
+      "siRBench_feature_study/runs/base/fold_2/seed_1/validation_predictions.csv",
+      "siRBench_feature_study/runs/base/fold_2/seed_2/hela_predictions.csv",
+      "siRBench_feature_study/runs/base/fold_2/seed_2/test_predictions.csv",
+      "siRBench_feature_study/runs/base/fold_2/seed_2/validation_predictions.csv",
+      "siRBench_feature_study/runs/base/fold_3/seed_0/hela_predictions.csv",
+      "siRBench_feature_study/runs/base/fold_3/seed_0/hela_ridge_predictions.csv",
+      "siRBench_feature_study/runs/base/fold_3/seed_0/test_predictions.csv",
+      "siRBench_feature_study/runs/base/fold_3/seed_0/test_ridge_predictions.csv",
+      "siRBench_feature_study/runs/base/fold_3/seed_0/validation_predictions.csv",
+      "siRBench_feature_study/runs/base/fold_3/seed_1/hela_predictions.csv",
+      "siRBench_feature_study/runs/base/fold_3/seed_1/test_predictions.csv",
+      "siRBench_feature_study/runs/base/fold_3/seed_1/validation_predictions.csv",
+      "siRBench_feature_study/runs/base/fold_3/seed_2/hela_predictions.csv",
+      "siRBench_feature_study/runs/base/fold_3/seed_2/test_predictions.csv",
+      "siRBench_feature_study/runs/base/fold_3/seed_2/validation_predictions.csv",
+      "siRBench_feature_study/runs/base/fold_4/seed_0/hela_predictions.csv",
+      "siRBench_feature_study/runs/base/fold_4/seed_0/hela_ridge_predictions.csv",
+      "siRBench_feature_study/runs/base/fold_4/seed_0/test_predictions.csv",
+      "siRBench_feature_study/runs/base/fold_4/seed_0/test_ridge_predictions.csv",
+      "siRBench_feature_study/runs/base/fold_4/seed_0/validation_predictions.csv",
+      "siRBench_feature_study/runs/base/fold_4/seed_1/hela_predictions.csv",
+      "siRBench_feature_study/runs/base/fold_4/seed_1/test_predictions.csv",
+      "siRBench_feature_study/runs/base/fold_4/seed_1/validation_predictions.csv",
+      "siRBench_feature_study/runs/base/fold_4/seed_2/hela_predictions.csv",
+      "siRBench_feature_study/runs/base/fold_4/seed_2/test_predictions.csv",
+      "siRBench_feature_study/runs/base/fold_4/seed_2/validation_predictions.csv",
+      "siRBench_feature_study/runs/base_ago2/fold_0/seed_0/hela_predictions.csv",
+      "siRBench_feature_study/runs/base_ago2/fold_0/seed_0/hela_ridge_predictions.csv",
+      "siRBench_feature_study/runs/base_ago2/fold_0/seed_0/test_predictions.csv",
+      "siRBench_feature_study/runs/base_ago2/fold_0/seed_0/test_ridge_predictions.csv",
+      "siRBench_feature_study/runs/base_ago2/fold_0/seed_0/validation_predictions.csv",
+      "siRBench_feature_study/runs/base_ago2/fold_0/seed_1/hela_predictions.csv",
+      "siRBench_feature_study/runs/base_ago2/fold_0/seed_1/test_predictions.csv",
+      "siRBench_feature_study/runs/base_ago2/fold_0/seed_1/validation_predictions.csv",
+      "siRBench_feature_study/runs/base_ago2/fold_0/seed_2/hela_predictions.csv",
+      "siRBench_feature_study/runs/base_ago2/fold_0/seed_2/test_predictions.csv",
+      "siRBench_feature_study/runs/base_ago2/fold_0/seed_2/validation_predictions.csv",
+      "siRBench_feature_study/runs/base_ago2/fold_1/seed_0/hela_predictions.csv",
+      "siRBench_feature_study/runs/base_ago2/fold_1/seed_0/hela_ridge_predictions.csv",
+      "siRBench_feature_study/runs/base_ago2/fold_1/seed_0/test_predictions.csv",
+      "siRBench_feature_study/runs/base_ago2/fold_1/seed_0/test_ridge_predictions.csv",
+      "siRBench_feature_study/runs/base_ago2/fold_1/seed_0/validation_predictions.csv",
+      "siRBench_feature_study/runs/base_ago2/fold_1/seed_1/hela_predictions.csv",
+      "siRBench_feature_study/runs/base_ago2/fold_1/seed_1/test_predictions.csv",
+      "siRBench_feature_study/runs/base_ago2/fold_1/seed_1/validation_predictions.csv",
+      "siRBench_feature_study/runs/base_ago2/fold_1/seed_2/hela_predictions.csv",
+      "siRBench_feature_study/runs/base_ago2/fold_1/seed_2/test_predictions.csv",
+      "siRBench_feature_study/runs/base_ago2/fold_1/seed_2/validation_predictions.csv",
+      "siRBench_feature_study/runs/base_ago2/fold_2/seed_0/hela_predictions.csv",
+      "siRBench_feature_study/runs/base_ago2/fold_2/seed_0/hela_ridge_predictions.csv",
+      "siRBench_feature_study/runs/base_ago2/fold_2/seed_0/test_predictions.csv",
+      "siRBench_feature_study/runs/base_ago2/fold_2/seed_0/test_ridge_predictions.csv",
+      "siRBench_feature_study/runs/base_ago2/fold_2/seed_0/validation_predictions.csv",
+      "siRBench_feature_study/runs/base_ago2/fold_2/seed_1/hela_predictions.csv",
+      "siRBench_feature_study/runs/base_ago2/fold_2/seed_1/test_predictions.csv",
+      "siRBench_feature_study/runs/base_ago2/fold_2/seed_1/validation_predictions.csv",
+      "siRBench_feature_study/runs/base_ago2/fold_2/seed_2/hela_predictions.csv",
+      "siRBench_feature_study/runs/base_ago2/fold_2/seed_2/test_predictions.csv",
+      "siRBench_feature_study/runs/base_ago2/fold_2/seed_2/validation_predictions.csv",
+      "siRBench_feature_study/runs/base_ago2/fold_3/seed_0/hela_predictions.csv",
+      "siRBench_feature_study/runs/base_ago2/fold_3/seed_0/hela_ridge_predictions.csv",
+      "siRBench_feature_study/runs/base_ago2/fold_3/seed_0/test_predictions.csv",
+      "siRBench_feature_study/runs/base_ago2/fold_3/seed_0/test_ridge_predictions.csv",
+      "siRBench_feature_study/runs/base_ago2/fold_3/seed_0/validation_predictions.csv",
+      "siRBench_feature_study/runs/base_ago2/fold_3/seed_1/hela_predictions.csv",
+      "siRBench_feature_study/runs/base_ago2/fold_3/seed_1/test_predictions.csv",
+      "siRBench_feature_study/runs/base_ago2/fold_3/seed_1/validation_predictions.csv",
+      "siRBench_feature_study/runs/base_ago2/fold_3/seed_2/hela_predictions.csv"
+    ],
+    "sample_schemas": {
+      "siRBench_feature_study/runs/base/fold_0/seed_0/hela_predictions.csv": {
+        "columns": [
+          "record_id",
+          "label",
+          "pred_label"
+        ],
+        "head2": [
+          {
+            "record_id": "sb_0077584e84bb0d1cd914",
+            "label": 0.38,
+            "pred_label": 0.4195099472999573
+          },
+          {
+            "record_id": "sb_009d1f35df9e2965acf9",
+            "label": 0.77,
+            "pred_label": 0.5686324238777161
+          }
+        ]
+      },
+      "siRBench_feature_study/runs/base/fold_0/seed_0/hela_ridge_predictions.csv": {
+        "columns": [
+          "record_id",
+          "label",
+          "pred_label"
+        ],
+        "head2": [
+          {
+            "record_id": "sb_0077584e84bb0d1cd914",
+            "label": 0.38,
+            "pred_label": 0.43521520821824844
+          },
+          {
+            "record_id": "sb_009d1f35df9e2965acf9",
+            "label": 0.77,
+            "pred_label": 0.5344102611608301
+          }
+        ]
+      },
+      "siRBench_feature_study/runs/base/fold_0/seed_0/test_predictions.csv": {
+        "columns": [
+          "record_id",
+          "label",
+          "pred_label"
+        ],
+        "head2": [
+          {
+            "record_id": "sb_00019417b90a6d38307e",
+            "label": 0.42,
+            "pred_label": 0.48860466480255127
+          },
+          {
+            "record_id": "sb_0039d33eaa61d70fc918",
+            "label": 0.48,
+            "pred_label": 0.6225483417510986
+          }
+        ]
+      },
+      "siRBench_feature_study/runs/base/fold_0/seed_0/test_ridge_predictions.csv": {
+        "columns": [
+          "record_id",
+          "label",
+          "pred_label"
+        ],
+        "head2": [
+          {
+            "record_id": "sb_00019417b90a6d38307e",
+            "label": 0.42,
+            "pred_label": 0.520786770154128
+          },
+          {
+            "record_id": "sb_0039d33eaa61d70fc918",
+            "label": 0.48,
+            "pred_label": 0.6349824659296314
+          }
+        ]
+      },
+      "siRBench_feature_study/runs/base/fold_0/seed_0/validation_predictions.csv": {
+        "columns": [
+          "record_id",
+          "label",
+          "pred_label"
+        ],
+        "head2": [
+          {
+            "record_id": "sb_00771052e188655c41c7",
+            "label": 0.82,
+            "pred_label": 0.6424589157104492
+          },
+          {
+            "record_id": "sb_0079c06472577f54b8f7",
+            "label": 0.56,
+            "pred_label": 0.42048296332359314
+          }
+        ]
+      },
+      "siRBench_feature_study/runs/base/fold_0/seed_1/hela_predictions.csv": {
+        "columns": [
+          "record_id",
+          "label",
+          "pred_label"
+        ],
+        "head2": [
+          {
+            "record_id": "sb_0077584e84bb0d1cd914",
+            "label": 0.38,
+            "pred_label": 0.414559006690979
+          },
+          {
+            "record_id": "sb_009d1f35df9e2965acf9",
+            "label": 0.77,
+            "pred_label": 0.5622349977493286
+          }
+        ]
+      },
+      "siRBench_feature_study/runs/base/fold_0/seed_1/test_predictions.csv": {
+        "columns": [
+          "record_id",
+          "label",
+          "pred_label"
+        ],
+        "head2": [
+          {
+            "record_id": "sb_00019417b90a6d38307e",
+            "label": 0.42,
+            "pred_label": 0.49234092235565186
+          },
+          {
+            "record_id": "sb_0039d33eaa61d70fc918",
+            "label": 0.48,
+            "pred_label": 0.6096102595329285
+          }
+        ]
+      },
+      "siRBench_feature_study/runs/base/fold_0/seed_1/validation_predictions.csv": {
+        "columns": [
+          "record_id",
+          "label",
+          "pred_label"
+        ],
+        "head2": [
+          {
+            "record_id": "sb_00771052e188655c41c7",
+            "label": 0.82,
+            "pred_label": 0.6466563940048218
+          },
+          {
+            "record_id": "sb_0079c06472577f54b8f7",
+            "label": 0.56,
+            "pred_label": 0.42221176624298096
+          }
+        ]
+      }
+    },
+    "total_entries": 1094
+  }
+}
