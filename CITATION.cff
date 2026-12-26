@@ -2,9 +2,9 @@ cff-version: 1.2.0
 message: "If you use this audit protocol, software packages, or reproducibility artifacts, please cite this work."
 title: "When Do Benchmark Rankings Survive Scrutiny? Identifiability, Leakage, and Estimand Sensitivity in Multi-Source siRNA Potency Prediction"
 type: software
-version: "1.2.1"
-date-released: "2026-12-25"
-doi: "10.5281/zenodo.25638618"
+version: "1.2.2"
+date-released: "2026-12-26"
+doi: "10.5281/zenodo.25652557"
 authors:
   - family-names: "Liu"
     given-names: "Bowen"
