@@ -472,6 +472,7 @@ def run_forensic_audit(cache_dir: Path, proto):
     wc_improved_ge2 = 0
     fam10_before_after = {}
     fam06_improved = 0
+    fam_wc_improved_ge2 = collections.Counter()
     records_v2_chem = []
 
     for r in records:
@@ -499,6 +500,7 @@ def run_forensic_audit(cache_dir: Path, proto):
             wc_new_lt15 += 1
         if new_wc - old_wc >= 2:
             wc_improved_ge2 += 1
+            fam_wc_improved_ge2[r["source_family_id"]] += 1
             if r["source_family_id"] == "FAM_06":
                 fam06_improved += 1
         if r["source_family_id"] == "FAM_10":
@@ -536,6 +538,7 @@ def run_forensic_audit(cache_dir: Path, proto):
             "rows_wc_improved_ge2": wc_improved_ge2,
             "rows_wc_improved_ge2_pct": round(100.0 * wc_improved_ge2 / len(records), 2),
             "fam06_rows_wc_improved_ge2": fam06_improved,
+            "per_family_wc_improved_ge2": dict(fam_wc_improved_ge2.most_common()),
             "fam10_before_after": fam10_before_after,
         },
     }
