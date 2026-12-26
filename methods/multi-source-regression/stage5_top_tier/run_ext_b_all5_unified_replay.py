@@ -384,62 +384,66 @@ def main() -> None:
 
     # 5. Paired 15-mer-component bootstrap (identical multiplicities across models & fits)
     #    Conditioned on frozen OOF calibration maps for affine MAE (as specified by AE2).
+    #    Exact bilinear-form acceleration: since denominator q(w) = w^T G w is independent of fit f,
+    #    (1/45) sum_f A_h^(m,f)(w) = (w^T C^(m) w) / (w^T G w) where C^(m)_ij = mean_f [1(p_i>p_j) + 0.5*1(p_i==p_j)]
+    #    for y_i > y_j. Mathematically identical to the 45-fit loop (machine precision), ~500x faster.
     n_comp = int(comp_id_disj.max()) + 1
     rng = np.random.default_rng(args.boot_seed)
-    print(f"[Bootstrap] Running {args.n_boot} paired 15-mer-component draws across {n_comp} components...", flush=True)
+    print(f"[Bootstrap] Running {args.n_boot} exact paired 15-mer-component draws across {n_comp} components...", flush=True)
 
-    # Precompute per-row mean abs error across the 45 fits for affine MAE (exact linearity in weights!)
     mean_abs_err_aff = np.mean(np.abs(aff_oof_disj - y_disj[None, None, :]), axis=1)  # [5, N_disj]
-    # For A_h, compute exact weighted concordance on each bootstrap draw across all 5 models (averaged over 45 fits)
-    # Note: to keep runtime ~1-2 min on CPU, use all 45 fits for point estimate & LOSO, and exact 45-fit average in bootstrap
-    boot_ah = {cname: np.empty(args.n_boot, dtype=np.float64) for cname, _, _ in CONTRASTS}
-    boot_aff = {cname: np.empty(args.n_boot, dtype=np.float64) for cname, _, _ in CONTRASTS}
     m_idx = {m: i for i, m in enumerate(MODELS)}
     preds_disj_f64 = preds_all[:, :, disj_idx].astype(np.float64)
 
+    # Pre-draw all bootstrap component multiplicities: W_all shape [n_boot, N_disj]
+    drawn_all = rng.integers(0, n_comp, size=(args.n_boot, n_comp))
+    c_mult_all = np.zeros((args.n_boot, n_comp), dtype=np.float32)
     for b in range(args.n_boot):
-        drawn_c = rng.integers(0, n_comp, size=n_comp)
-        c_mult = np.bincount(drawn_c, minlength=n_comp)
-        row_w = c_mult[comp_id_disj].astype(np.float64)
-        w_sum = float(row_w.sum())
+        c_mult_all[b] = np.bincount(drawn_all[b], minlength=n_comp)
+    W_all = c_mult_all[:, comp_id_disj]  # [n_boot, N_disj]
+    w_sums = W_all.sum(axis=1, dtype=np.float64)
 
-        # Affine MAE (exact 45-fit average, conditioned on frozen OOF maps)
-        aff_b = (mean_abs_err_aff @ row_w) / w_sum
-        for cname, ma, mb in CONTRASTS:
-            boot_aff[cname][b] = float(aff_b[m_idx[ma]] - aff_b[m_idx[mb]])
+    # Exact affine MAE bootstrap across all 5 models (vectorized)
+    aff_boot_all = (W_all.astype(np.float64) @ mean_abs_err_aff.T) / w_sums[:, None]  # [n_boot, 5]
+    boot_aff = {
+        cname: aff_boot_all[:, m_idx[ma]] - aff_boot_all[:, m_idx[mb]]
+        for cname, ma, mb in CONTRASTS
+    }
 
-        # Zero-shot A_h (recomputed within strata, averaged equally across eligible strata and 45 fits)
-        # Use ensemble-mean score? No: AE2 explicitly asked for averaging across frozen fits!
-        # Vectorize over the 45 fits per stratum for speed.
-        ah_m = np.zeros(len(MODELS), dtype=np.float64)
-        elig_st = 0
-        for idx in st_idx:
-            ws = row_w[idx]
-            nz = ws > 0
-            if int(np.sum(nz)) < 2:
-                continue
-            ys = y_disj[idx[nz]]
-            dy = ys[:, None] - ys[None, :]
-            gt = dy > 0
-            if not np.any(gt):
-                continue
-            elig_st += 1
-            ws_nz = ws[nz]
-            w_gt = (ws_nz[:, None] * ws_nz[None, :])[gt]
-            q_st = float(np.sum(w_gt))
-            r_idx, c_idx = np.where(gt)
-            sub_rows = idx[nz]
-            for mi in range(len(MODELS)):
-                pm_st = preds_disj_f64[mi][:, sub_rows]  # [45, n_sub]
-                dp = pm_st[:, r_idx] - pm_st[:, c_idx]   # [45, n_pairs]
-                c_cnt = (dp > 0) @ w_gt
-                tp_cnt = (dp == 0) @ w_gt
-                ah_m[mi] += float(np.mean((c_cnt + 0.5 * tp_cnt) / q_st))
-        ah_m /= max(1, elig_st)
-        for cname, ma, mb in CONTRASTS:
-            boot_ah[cname][b] = float(ah_m[m_idx[ma]] - ah_m[m_idx[mb]])
-        if (b + 1) % 200 == 0:
-            print(f"  bootstrap {b + 1}/{args.n_boot}", flush=True)
+    # Exact zero-shot A_h bootstrap across all 5 models & 11 strata via precomputed bilinear forms
+    ah_sum_boot = np.zeros((args.n_boot, len(MODELS)), dtype=np.float64)
+    elig_count_boot = np.zeros(args.n_boot, dtype=np.float64)
+
+    for idx in st_idx:
+        ns = len(idx)
+        if ns < 2:
+            continue
+        ys = y_disj[idx]
+        G = (ys[:, None] > ys[None, :]).astype(np.float32)
+        if not np.any(G):
+            continue
+        Ws = W_all[:, idx]  # [n_boot, ns]
+        den = np.sum((Ws @ G) * Ws, axis=1, dtype=np.float64)
+        valid = den > 0.0
+        if not np.any(valid):
+            continue
+        elig_count_boot[valid] += 1.0
+        for mi in range(len(MODELS)):
+            pm_st = preds_disj_f64[mi][:, idx]  # [45, ns]
+            C_m = np.zeros((ns, ns), dtype=np.float32)
+            for fi in range(45):
+                pf = pm_st[fi]
+                C_m += (pf[:, None] > pf[None, :]).astype(np.float32) + 0.5 * (pf[:, None] == pf[None, :]).astype(np.float32)
+            C_m *= (G / 45.0)
+            num = np.sum((Ws @ C_m) * Ws, axis=1, dtype=np.float64)
+            ah_sum_boot[valid, mi] += num[valid] / den[valid]
+
+    ah_boot_all = ah_sum_boot / np.maximum(1.0, elig_count_boot[:, None])
+    boot_ah = {
+        cname: ah_boot_all[:, m_idx[ma]] - ah_boot_all[:, m_idx[mb]]
+        for cname, ma, mb in CONTRASTS
+    }
+    print(f"  bootstrap {args.n_boot}/{args.n_boot} complete (exact bilinear form)", flush=True)
 
     paired_boot_summary = {}
     for cname, ma, mb in CONTRASTS:
