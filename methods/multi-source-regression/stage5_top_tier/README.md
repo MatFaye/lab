@@ -25,7 +25,7 @@ All five architectures are defined in `train_cmsirnadb_modgnn_protocol.py` and `
 ```bash
 python3 methods/multi-source-regression/stage5_top_tier/train_cmsirnadb_modgnn_protocol.py \
   --cache-dir /path/to/cmsirnadb_tsv_dir \
-  --out-dir /path/to/gate3_runs
+  --run-dir /path/to/gate3_runs
 ```
 
 ### B. Extension A (270-Fit Neural 3-Arm Audit) & Extension B (135-Fit SAP §12 `siRBench` Transfer)
@@ -35,11 +35,19 @@ python3 methods/multi-source-regression/stage5_top_tier/run_top_tier_4080_extens
   --cache-dir /path/to/cmsirnadb_tsv_dir \
   --existing-run-dir /path/to/gate3_runs \
   --sirbench-csv /path/to/records_features.csv \
-  --out-dir methods/multi-source-regression/stage5_top_tier/outputs \
+  --out-dir /path/to/ext_outputs \
   --run-ext-a --run-ext-b
 ```
 
-### C. Post Hoc Exploratory `B3` & `M3` Transfer to Zenodo v4 `siRBench` (Outside SAP §12)
+### C. Unified 5-Model `siRBench` Replay & Grouped Paired Uncertainty (Recommended)
+Trains (or resumes) all 225 Track 1 checkpoints (`M2`, `M1`, `B4`, `B3`, `M3`), scores them with the exact `sap_evaluator.transfer.fit_l1_affine` solver (no approximate fallback), archives per-row prediction vectors + 15-mer component IDs + calibration folds, and computes paired 15-mer-component bootstrap CIs (`M2-M1`, `M2-B3`, `M2-B4`) plus 11-stratum leave-one-source-out sensitivity:
+```bash
+python3 methods/multi-source-regression/stage5_top_tier/run_ext_b_all5_unified_replay.py \
+  --cache-dir /path/to/cmsirnadb_tsv_dir \
+  --sirbench-csv /path/to/records_features.csv
+```
+
+### D. Standalone Post Hoc Exploratory `B3` & `M3` Runners (Outside SAP §12)
 Both scripts auto-select `cuda:0`, Apple Silicon `mps`, or `cpu`, save isolated resumable checkpoints in the system temp directory, verify Benchmark A zero-tuning fidelity, and write their JSON outputs into `stage5_eval/v120_out/`:
 
 ```bash

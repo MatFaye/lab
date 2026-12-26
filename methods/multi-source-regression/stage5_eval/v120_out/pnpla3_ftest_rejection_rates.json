@@ -236,5 +236,205 @@
       "df_within": 794,
       "critical_F": 1.842612
     }
-  ]
+  ],
+  "gls_batch_aware_sensitivity": {
+    "description": "Post-hoc simulation sensitivity using exact known Gaussian cell-mean variances V_e = 36/n_e (original cells) and V_e = 64/n_e (batched bridging cells); T_GLS = min_phi sum_e (ybar_e - b_e^T phi)^2 / V_e ~ chi^2_q under H0.",
+    "alpha": 0.05,
+    "designs": [
+      {
+        "design": "Unbridged_q8_0obs",
+        "bridge_cells": 0,
+        "rates": {
+          "all_cell_eta": {
+            "0": {
+              "rejections": 10,
+              "rate": 0.05,
+              "mcse": 0.015411035007422441
+            },
+            "3": {
+              "rejections": 199,
+              "rate": 0.995,
+              "mcse": 0.004987484335815003
+            },
+            "6": {
+              "rejections": 200,
+              "rate": 1.0,
+              "mcse": 0.0
+            }
+          },
+          "bridge_only_eta": null
+        },
+        "q": 8,
+        "critical_chi2": 15.507313
+      },
+      {
+        "design": "Span_Hub_q8_1c6b_18obs",
+        "bridge_cells": 1,
+        "rates": {
+          "all_cell_eta": {
+            "0": {
+              "rejections": 9,
+              "rate": 0.045,
+              "mcse": 0.014658615214269049
+            },
+            "3": {
+              "rejections": 195,
+              "rate": 0.975,
+              "mcse": 0.011039701082909813
+            },
+            "6": {
+              "rejections": 200,
+              "rate": 1.0,
+              "mcse": 0.0
+            }
+          },
+          "bridge_only_eta": {
+            "0": {
+              "rejections": 9,
+              "rate": 0.045,
+              "mcse": 0.014658615214269049
+            },
+            "3": {
+              "rejections": 6,
+              "rate": 0.03,
+              "mcse": 0.012062338081814818
+            },
+            "6": {
+              "rejections": 6,
+              "rate": 0.03,
+              "mcse": 0.012062338081814818
+            }
+          }
+        },
+        "q": 8,
+        "critical_chi2": 15.507313
+      },
+      {
+        "design": "Span_Periph_q8_1c6b_18obs",
+        "bridge_cells": 1,
+        "rates": {
+          "all_cell_eta": {
+            "0": {
+              "rejections": 9,
+              "rate": 0.045,
+              "mcse": 0.014658615214269049
+            },
+            "3": {
+              "rejections": 195,
+              "rate": 0.975,
+              "mcse": 0.011039701082909813
+            },
+            "6": {
+              "rejections": 200,
+              "rate": 1.0,
+              "mcse": 0.0
+            }
+          },
+          "bridge_only_eta": {
+            "0": {
+              "rejections": 9,
+              "rate": 0.045,
+              "mcse": 0.014658615214269049
+            },
+            "3": {
+              "rejections": 6,
+              "rate": 0.03,
+              "mcse": 0.012062338081814818
+            },
+            "6": {
+              "rejections": 6,
+              "rate": 0.03,
+              "mcse": 0.012062338081814818
+            }
+          }
+        },
+        "q": 8,
+        "critical_chi2": 15.507313
+      },
+      {
+        "design": "CyclePlus1_q9_2c3b_18obs",
+        "bridge_cells": 2,
+        "rates": {
+          "all_cell_eta": {
+            "0": {
+              "rejections": 9,
+              "rate": 0.045,
+              "mcse": 0.014658615214269049
+            },
+            "3": {
+              "rejections": 194,
+              "rate": 0.97,
+              "mcse": 0.012062338081814825
+            },
+            "6": {
+              "rejections": 200,
+              "rate": 1.0,
+              "mcse": 0.0
+            }
+          },
+          "bridge_only_eta": {
+            "0": {
+              "rejections": 9,
+              "rate": 0.045,
+              "mcse": 0.014658615214269049
+            },
+            "3": {
+              "rejections": 20,
+              "rate": 0.1,
+              "mcse": 0.021213203435596427
+            },
+            "6": {
+              "rejections": 58,
+              "rate": 0.29,
+              "mcse": 0.03208582241426889
+            }
+          }
+        },
+        "q": 9,
+        "critical_chi2": 16.918978
+      },
+      {
+        "design": "CyclePlus2_q10_3c2b_18obs",
+        "bridge_cells": 3,
+        "rates": {
+          "all_cell_eta": {
+            "0": {
+              "rejections": 8,
+              "rate": 0.04,
+              "mcse": 0.013856406460551017
+            },
+            "3": {
+              "rejections": 198,
+              "rate": 0.99,
+              "mcse": 0.007035623639735147
+            },
+            "6": {
+              "rejections": 200,
+              "rate": 1.0,
+              "mcse": 0.0
+            }
+          },
+          "bridge_only_eta": {
+            "0": {
+              "rejections": 8,
+              "rate": 0.04,
+              "mcse": 0.013856406460551017
+            },
+            "3": {
+              "rejections": 23,
+              "rate": 0.115,
+              "mcse": 0.022558257911461158
+            },
+            "6": {
+              "rejections": 80,
+              "rate": 0.4,
+              "mcse": 0.034641016151377546
+            }
+          }
+        },
+        "q": 10,
+        "critical_chi2": 18.307038
+      }
+    ]
+  }
 }

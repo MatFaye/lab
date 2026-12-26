@@ -171,15 +171,15 @@ def figure3(outdir: Path) -> None:
         ax.set_yticks(ys, [e[0] for e in entries])
         ax.set_ylim(-0.7, 8.3)
         ax.set_xlabel(r"Incremental overlap-removal shift $\mathcal{B}_{\mathrm{matched}}$ "
-                      "(pp, 95% CI)")
+                      r"(pp; Ridge 95% $t_{19}$, neural 97.5% $t_8$)")
         ax.grid(axis="y", visible=False)
         value_axis(ax, ys, [f"{e[1]:+.2f}" for e in entries], [e[4] for e in entries])
         handles = [Line2D([], [], color=OI["orange"], marker="o", ms=4, lw=1.0,
-                          label=r"Ridge (20 seeds, $t_{19}$ CI)"),
+                          label=r"Ridge (95% $t_{19}$ CI)"),
                    Line2D([], [], color=OI["blue"], marker="o", ms=4, lw=1.0,
-                          label="neural, CI excludes 0"),
+                          label=r"neural (97.5% $t_8$, $\neq 0$)"),
                    Line2D([], [], color=OI["grey"], marker="o", ms=4, lw=1.0,
-                          label="neural, CI spans 0")]
+                          label=r"neural (97.5% $t_8$, spans 0)")]
         fig.legend(handles=handles, loc="outside lower center", ncol=3, handlelength=1.6,
                    columnspacing=1.4)
         save(fig, outdir, "fig3_gate2_overlap_shift.pdf")

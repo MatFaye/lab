@@ -32,7 +32,7 @@ from tempfile import TemporaryDirectory
 ROOT = Path(__file__).resolve().parents[1]
 SOURCE = ROOT / "manuscript"
 RELEASE = SOURCE / "When_Do_Benchmark_Rankings_Survive_Scrutiny_v6_FINAL.pdf"
-DIGEST = "30486cda74b8d7df9734740a3775d747ad7350696c25a0251ed7b33b53c0b4f1"
+DIGEST = "c165d108c4943a4b18f3c4d518243249cf74fadf3c04d0c91b3b04c41748349c"
 V120 = ROOT / "stage5_eval" / "v120_out" / "v120_cpu_diagnostics_and_a2.json"
 GRAPHS = ROOT / "stage5_eval" / "cmsirnadb_13genes_cycle_rank.csv"
 FTEST = ROOT / "stage5_eval" / "v120_out" / "pnpla3_ftest_rejection_rates.json"
@@ -139,21 +139,21 @@ def expected_claims():
                rf"the other {WORDS[len(k3)]} ({tt(k3)}) have $K=3$",
                rf"so {WORDS[total]} targeted anchor observations",
                rf"for {q0_names}, where $q=0$"]
-    b3 = json.loads(B3_EXT.read_text(encoding="utf-8"))
-    ba, d3 = b3["benchmark_a_repro"], b3["15mer_disjoint_strict"]
+    gls = {g["design"].split("_q")[0]: g["rates"] for g in fw["gls_batch_aware_sensitivity"]["designs"]}
+    gls_min = min(r["all_cell_eta"]["0"]["rate"] for r in gls.values())
+    gls_max = max(r["all_cell_eta"]["0"]["rate"] for r in gls.values())
     claims += [
-        rf"Equal-Family MAE ${ba['equal_family_mae_mean']:.3f}\pm{ba['equal_family_mae_sd']:.3f}\text{{ pp}}$",
-        rf"raw MAE (${d3['perfit_raw_mae_mean']:.2f}\pm{d3['perfit_raw_mae_sd']:.2f}\text{{ pp}}$)",
-        rf"shift-only MAE (${d3['perfit_shift_mae_mean']:.2f}\pm{d3['perfit_shift_mae_sd']:.2f}\text{{ pp}}$)",
-        rf"vs.\ ${d3['perfit_affine_mae_mean']:.2f}\pm{d3['perfit_affine_mae_sd']:.2f}\text{{ pp}}$; ensemble $14.37$ vs.\ ${d3['supervised_affine_mae']:.2f}\text{{ pp}}$",
+        rf"calibrated null size across all five designs (${gls_min:.3f}$--${gls_max:.3f}$)",
+        rf"(${gls['CyclePlus2']['bridge_only_eta']['6']['rate']:.3f}$ vs.\ ${gls['CyclePlus1']['bridge_only_eta']['6']['rate']:.3f}$)",
     ]
+    b3 = json.loads(B3_EXT.read_text(encoding="utf-8"))
+    d3 = b3["15mer_disjoint_strict"]
     m3 = json.loads(M3_EXT.read_text(encoding="utf-8"))
-    ma, dm = m3["benchmark_a_repro"], m3["15mer_disjoint_strict"]
+    dm = m3["15mer_disjoint_strict"]
     claims += [
-        rf"Equal-Family MAE ${ma['equal_family_mae_mean']:.4f}\pm{ma['equal_family_mae_sd']:.4f}\text{{ pp}}$",
-        rf"$A_h = {dm['zero_shot_Ah_mean']:.4f}\pm{dm['zero_shot_Ah_sd']:.4f}$",
-        rf"raw ${dm['perfit_raw_mae_mean']:.2f}\pm{dm['perfit_raw_mae_sd']:.2f}$",
-        rf"affine ${dm['perfit_affine_mae_mean']:.2f}\pm{dm['perfit_affine_mae_sd']:.2f}\text{{ pp}}$, ensemble ${dm['supervised_affine_mae']:.2f}\text{{ pp}}$",
+        rf"$A_h = 0.6256$ vs.\ ${d3['zero_shot_Ah_mean']:.4f}$",
+        rf"affine recalibrated MAE ($15.11$ vs.\ ${d3['perfit_affine_mae_mean']:.2f}\text{{ pp}}$)",
+        rf"(${dm['zero_shot_Ah_mean']:.4f}$ vs.\ $0.5699$; affine ${dm['perfit_affine_mae_mean']:.2f}$ vs.\ $15.95\text{{ pp}}$)",
     ]
     return claims
 

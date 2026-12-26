@@ -33,7 +33,110 @@ from pathlib import Path
 from tempfile import TemporaryDirectory
 
 import numpy as np
-from scipy.stats import f as f_dist
+try:
+    from scipy.stats import chi2 as chi2_dist
+    from scipy.stats import f as f_dist
+except ImportError:  # pragma: no cover - pure-Python fallback when scipy is absent
+    chi2_dist = None
+    f_dist = None
+
+
+def _reg_lower_gamma(a: float, x: float) -> float:
+    if x <= 0.0:
+        return 0.0
+    if x < a + 1.0:
+        ap, s, term = a, 1.0 / a, 1.0 / a
+        for _ in range(400):
+            ap += 1.0
+            term *= x / ap
+            s += term
+            if abs(term) < abs(s) * 1e-15:
+                break
+        return s * math.exp(-x + a * math.log(x) - math.lgamma(a))
+    b, c, d = x + 1.0 - a, 1e30, 1.0 / (x + 1.0 - a)
+    h = d
+    for i in range(1, 400):
+        an = -i * (i - a)
+        b += 2.0
+        d = an * d + b
+        if abs(d) < 1e-30:
+            d = 1e-30
+        c = b + an / c
+        if abs(c) < 1e-30:
+            c = 1e-30
+        d = 1.0 / d
+        del_v = d * c
+        h *= del_v
+        if abs(del_v - 1.0) < 1e-15:
+            break
+    return 1.0 - math.exp(-x + a * math.log(x) - math.lgamma(a)) * h
+
+
+def _betacf(a: float, b: float, x: float) -> float:
+    qab, qap, qam = a + b, a + 1.0, a - 1.0
+    c, d = 1.0, 1.0 - qab * x / qap
+    if abs(d) < 1e-30:
+        d = 1e-30
+    d = 1.0 / d
+    h = d
+    for m in range(1, 400):
+        m2 = 2 * m
+        aa = m * (b - m) * x / ((qam + m2) * (a + m2))
+        d = 1.0 + aa * d
+        c = 1.0 + aa / c
+        d = 1.0 / (d if abs(d) >= 1e-30 else 1e-30)
+        h *= d * (c if abs(c) >= 1e-30 else 1e-30)
+        aa = -(a + m) * (qab + m) * x / ((a + m2) * (qap + m2))
+        d = 1.0 + aa * d
+        c = 1.0 + aa / c
+        d = 1.0 / (d if abs(d) >= 1e-30 else 1e-30)
+        del_v = d * (c if abs(c) >= 1e-30 else 1e-30)
+        h *= del_v
+        if abs(del_v - 1.0) < 1e-15:
+            break
+    return h
+
+
+def _reg_inc_beta(a: float, b: float, x: float) -> float:
+    if x <= 0.0:
+        return 0.0
+    if x >= 1.0:
+        return 1.0
+    bt = math.exp(math.lgamma(a + b) - math.lgamma(a) - math.lgamma(b)
+                  + a * math.log(x) + b * math.log(1.0 - x))
+    if x < (a + 1.0) / (a + b + 2.0):
+        return bt * _betacf(a, b, x) / a
+    return 1.0 - bt * _betacf(b, a, 1.0 - x) / b
+
+
+def _chi2_ppf(prob: float, df: int) -> float:
+    if chi2_dist is not None:
+        return float(chi2_dist.ppf(prob, df))
+    lo, hi = 0.0, max(50.0, df * 5.0)
+    while _reg_lower_gamma(df / 2.0, hi / 2.0) < prob:
+        hi *= 2.0
+    for _ in range(100):
+        mid = 0.5 * (lo + hi)
+        if _reg_lower_gamma(df / 2.0, mid / 2.0) < prob:
+            lo = mid
+        else:
+            hi = mid
+    return 0.5 * (lo + hi)
+
+
+def _f_ppf(prob: float, d1: int, d2: int) -> float:
+    if f_dist is not None:
+        return float(f_dist.ppf(prob, d1, d2))
+    lo, hi = 0.0, 10.0
+    while _reg_inc_beta(d1 / 2.0, d2 / 2.0, (d1 * hi) / (d1 * hi + d2)) < prob:
+        hi *= 2.0
+    for _ in range(100):
+        mid = 0.5 * (lo + hi)
+        if _reg_inc_beta(d1 / 2.0, d2 / 2.0, (d1 * mid) / (d1 * mid + d2)) < prob:
+            lo = mid
+        else:
+            hi = mid
+    return 0.5 * (lo + hi)
 
 ROOT = Path(__file__).resolve().parents[1]
 EXP2 = ROOT / "stage5_eval" / "run_exp2_graph_resistance_and_s0s2_support.py"
@@ -80,6 +183,38 @@ def f_statistic(obs, n_src: int, n_dose: int):
     q = len(cells) - np.linalg.matrix_rank(A)
     df2 = int(n.sum()) - len(cells)
     return (rss / q) / (within / df2), int(q), df2, int(n.sum()), len(cells)
+
+
+
+
+def gls_chi2_statistic(obs, n_src: int, n_dose: int, bridge_cells):
+    """Post-hoc batch-aware GLS statistic T_GLS ~ chi^2_q under the known simulation null.
+
+    Original cells have i.i.d. variance SIGMA_OBS^2 = 36 -> V_e = 36 / n_e.
+    Bridging cells have b_batches batches of REPS_PER_BATCH=3 with SIGMA_BATCH=4, SIGMA_REP=4
+    -> Var(ybar_e) = (16 + 16/3) / b_batches = 64 / n_e.
+    """
+    bset = set(bridge_cells)
+    groups = collections.defaultdict(list)
+    for s, d, y in obs:
+        groups[(s, d)].append(y)
+    cells = sorted(groups)
+    n = np.array([len(groups[c]) for c in cells], dtype=float)
+    ybar = np.array([np.mean(groups[c]) for c in cells])
+    var_e = np.array([
+        ((SIGMA_BATCH ** 2 * REPS_PER_BATCH + SIGMA_REP ** 2) if c in bset else (SIGMA_OBS ** 2)) / ne
+        for c, ne in zip(cells, n)
+    ], dtype=float)
+    inv_sd = 1.0 / np.sqrt(var_e)
+    B = np.zeros((len(cells), n_src + n_dose))
+    for e, (s, d) in enumerate(cells):
+        B[e, s], B[e, n_src + d] = 1.0, -1.0
+    A = inv_sd[:, None] * B
+    z = inv_sd * ybar
+    coef, *_ = np.linalg.lstsq(A, z, rcond=None)
+    t_gls = float(((z - A @ coef) ** 2).sum())
+    q = len(cells) - np.linalg.matrix_rank(A)
+    return t_gls, int(q)
 
 
 def setup(raw_rows, mod):
@@ -226,7 +361,7 @@ def main() -> None:
                         raise SystemExit(f"Regenerator does not reproduce {name} sigma={sigma}")
                 _, _, q, df2, n_obs, n_cells = stats[0]
                 assert all(s[2:] == (q, df2, n_obs, n_cells) for s in stats)
-                crit = float(f_dist.ppf(1 - ALPHA, q, df2))
+                crit = _f_ppf(1 - ALPHA, q, df2)
                 k = sum(s[1] > crit for s in stats)
                 rates[f"{sigma:g}"] = {"rejections": int(k), "rate": k / N_REP,
                                        "mcse": math.sqrt((k / N_REP) * (1 - k / N_REP) / N_REP)}
@@ -240,6 +375,34 @@ def main() -> None:
               + ("  bridge-only eta: " + " / ".join(f"{r_br[k]['rate']:.3f}" for k in ("3", "6"))
                  if r_br else ""))
     print("step 3  regenerator reproduced every captured all-cell data set (SHA-256)")
+
+    # Step 4 (post-hoc simulation sensitivity): exact batch-aware GLS chi-square test
+    gls_designs = []
+    for name in TABLE3:
+        b_cells, b_batches = bridges[name]
+        g_entry = {"design": name, "bridge_cells": len(b_cells), "rates": {}}
+        for eta_on in ("all", "bridge"):
+            if eta_on == "bridge" and not b_cells:
+                g_entry["rates"]["bridge_only_eta"] = None
+                continue
+            rates = {}
+            for sigma in SIGMAS:
+                g_stats = [gls_chi2_statistic(o, n_src, n_dose, b_cells)
+                           for o in simulate(counts, n_src, n_dose, b_cells, b_batches, sigma, eta_on)]
+                q_g = g_stats[0][1]
+                crit_g = _chi2_ppf(1 - ALPHA, q_g)
+                k = sum(t_val > crit_g for t_val, _ in g_stats)
+                rates[f"{sigma:g}"] = {"rejections": int(k), "rate": k / N_REP,
+                                       "mcse": math.sqrt((k / N_REP) * (1 - k / N_REP) / N_REP)}
+            g_entry.update(q=q_g, critical_chi2=round(crit_g, 6))
+            g_entry["rates"]["all_cell_eta" if eta_on == "all" else "bridge_only_eta"] = rates
+        gls_designs.append(g_entry)
+        ga = g_entry["rates"]["all_cell_eta"]
+        gb = g_entry["rates"]["bridge_only_eta"]
+        print(f"[GLS] {name:28s} q={g_entry['q']:2d}  size={ga['0']['rate']:.3f}  all: "
+              + " / ".join(f"{ga[k]['rate']:.3f}" for k in ("3", "6"))
+              + ("  bridge: " + " / ".join(f"{gb[k]['rate']:.3f}" for k in ("3", "6"))
+                 if gb else ""))
 
     out = {
         "description": "Empirical alpha = 0.05 rejection rates of the weighted cycle-space F test "
@@ -265,6 +428,13 @@ def main() -> None:
                            "(SD 6 pp), so Theorem 4 holds only approximately in designs with "
                            "bridging cells; rates are empirical.",
         "designs": designs,
+        "gls_batch_aware_sensitivity": {
+            "description": "Post-hoc simulation sensitivity using exact known Gaussian cell-mean variances "
+                           "V_e = 36/n_e (original cells) and V_e = 64/n_e (batched bridging cells); "
+                           "T_GLS = min_phi sum_e (ybar_e - b_e^T phi)^2 / V_e ~ chi^2_q under H0.",
+            "alpha": ALPHA,
+            "designs": gls_designs,
+        },
     }
     args.out.write_text(json.dumps(out, indent=2) + "\n", encoding="utf-8")
     print("wrote", args.out)
