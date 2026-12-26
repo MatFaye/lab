@@ -116,7 +116,7 @@ def main():
     seeds = proto.FRESH_PRIME_SEEDS
 
     # Exact 72-d tabular features matching B3_MLP_SeqMod
-    X_all = np.asarray([r["tab_sm"] for r in records], dtype=np.float32)
+    X_all = np.asarray([r["seq_mod_vec"] for r in records], dtype=np.float32)
     y_all = np.asarray([r["y"] for r in records], dtype=np.float64)
 
     # Load siRBench disjoint panel
@@ -162,9 +162,9 @@ def main():
 
     # Benchmark A metrics across 9 seeds
     fams = sorted({r["source_family_id"] for r in records})
-    clusters = sorted({r["cluster_15mer_id"] for r in records})
+    clusters = sorted({r["kmer15_cluster"] for r in records})
     fam_idx = {g: np.array([i for i, r in enumerate(records) if r["source_family_id"] == g]) for g in fams}
-    clu_idx = {c: np.array([i for i, r in enumerate(records) if r["cluster_15mer_id"] == c]) for c in clusters}
+    clu_idx = {c: np.array([i for i, r in enumerate(records) if r["kmer15_cluster"] == c]) for c in clusters}
     fams_no10 = [g for g in fams if g != "FAM_10"]
 
     ef_s, er_s, ec_s, med_s, ef_no10_s = [], [], [], [], []
