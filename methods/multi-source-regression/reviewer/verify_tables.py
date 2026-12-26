@@ -498,6 +498,40 @@ def reconcile(tex=TEX):
             ext_uni_file,
             scope="v122",
         )
+
+    # Supplementary Table S7: Post-hoc representation (Arm A) and ukey-mean (Arm B) sensitivity
+    ae2_file = "v120_out/ae2_posthoc_sensitivity_4080.json"
+    AE2 = read(E / ae2_file)
+    assert AE2["status"] == "complete" and AE2["forensic_census"]["n_roster"] == 31138
+    s7_specs = [
+        ("arm_a_repr_fix_locked_y", "M1_minus_B4", "Arm~A: \\texttt{M1 $-$ B4}"),
+        ("arm_a_repr_fix_locked_y", "M1_minus_M3", "Arm~A: \\texttt{M1 $-$ M3}"),
+        ("arm_a_repr_fix_locked_y", "M1_minus_M2", "Arm~A: \\texttt{M1 $-$ M2}"),
+        ("arm_b_repr_fix_ukey_mean_y", "M1_minus_B4", "Arm~B: \\texttt{M1 $-$ B4}"),
+        ("arm_b_repr_fix_ukey_mean_y", "M1_minus_M3", "Arm~B: \\texttt{M1 $-$ M3}"),
+    ]
+    for idx, (arm_k, ckey, marker) in zip(table("ae2_posthoc"), s7_specs, strict=True):
+        assert marker in src[idx], (idx + 1, marker, src[idx])
+        c = AE2["arms"][arm_k]["contrasts"][ckey]
+        ef = c["equal_family"]
+        vals = [
+            ef["mean_delta_pp"], ef["sim95_ci_lo"], ef["sim95_ci_hi"],
+            c["lofo_no_fam10"]["mean_delta_pp"],
+            c["fam10_only"]["mean_delta_pp"],
+            c["fam06_only"]["mean_delta_pp"],
+            c["equal_row"]["mean_delta_pp"],
+            c["equal_cluster"]["mean_delta_pp"],
+            c["eb_tau051"]["mean_delta_pp"],
+        ]
+        row(
+            "S7",
+            idx,
+            f"{arm_k}:{ckey}",
+            "ef ef_lo ef_hi lofo_no10 fam10 fam06 er ec eb",
+            vals,
+            ae2_file,
+            scope="v126",
+        )
     return pd.DataFrame(rows)
 
 
@@ -513,7 +547,7 @@ if __name__ == "__main__":
     print(ledger.groupby(["scope", "table", "result"]).size().to_string())
     flags = ledger[ledger.result != "match"]
     print(flags.to_string(index=False) if len(flags) else "No differences.")
-    if ledger.scope.value_counts().to_dict() != {"core": 300, "new": 39, "v120": 223, "v122": 70}:
+    if ledger.scope.value_counts().to_dict() != {"core": 300, "new": 39, "v120": 223, "v122": 70, "v126": 45}:
         raise SystemExit("Table layout changed. Review field coverage.")
     if args.strict and not flags.empty:
         raise SystemExit("Numerical discrepancies. See ledger.")

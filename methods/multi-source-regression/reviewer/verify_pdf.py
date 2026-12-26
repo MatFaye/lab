@@ -33,11 +33,12 @@ from tempfile import TemporaryDirectory
 ROOT = Path(__file__).resolve().parents[1]
 SOURCE = ROOT / "manuscript"
 RELEASE = SOURCE / "When_Do_Benchmark_Rankings_Survive_Scrutiny_v6_FINAL.pdf"
-DIGEST = "515506e26d89e6becf5b39d0ffeb8c3a9e51b9b3b78ed8b681e27127e55ebd8c"
+DIGEST = "1edf3c0e93806851581eabddc8db7738b4ae8e42a7f317800b309c532af86301"
 V120 = ROOT / "stage5_eval" / "v120_out" / "v120_cpu_diagnostics_and_a2.json"
 GRAPHS = ROOT / "stage5_eval" / "cmsirnadb_13genes_cycle_rank.csv"
 FTEST = ROOT / "stage5_eval" / "v120_out" / "pnpla3_ftest_rejection_rates.json"
 EXT_UNI = ROOT / "stage5_eval" / "v120_out" / "ext_b_all5_unified_replay.json"
+AE2 = ROOT / "stage5_eval" / "v120_out" / "ae2_posthoc_sensitivity_4080.json"
 FIGURES = ["fig2_gate1_pnpla3_bridging.pdf", "fig3_gate2_overlap_shift.pdf",
            "fig4_estimand_and_4intervals.pdf", "fig5_sirbench_external_validity.pdf",
            "fig6_eb_specification_curve.pdf"]
@@ -156,6 +157,25 @@ def expected_claims():
         rf"(${bc_b3['Ah_diff_point']:+.4f}$ $[{bc_b3['Ah_boot_ci95'][0]:+.4f}, {bc_b3['Ah_boot_ci95'][1]:+.4f}]$)",
         rf"(${bc_b3['affine_mae_diff_point_pp']:+.3f}\text{{ pp}}$ $[{bc_b3['affine_mae_boot_ci95_pp'][0]:+.3f}, {bc_b3['affine_mae_boot_ci95_pp'][1]:+.3f}]$)",
     ]
+    ae2 = json.loads(AE2.read_text(encoding="utf-8"))
+    rc = ae2["forensic_census"]["representation_fix_census"]
+    aa = ae2["arms"]["arm_a_repr_fix_locked_y"]["contrasts"]
+    ab = ae2["arms"]["arm_b_repr_fix_ukey_mean_y"]["contrasts"]
+    aa_b4 = aa["M1_minus_B4"]["equal_family"]
+    aa_m3 = aa["M1_minus_M3"]["equal_family"]
+    aa_m2 = aa["M1_minus_M2"]["equal_family"]
+    ab_b4 = ab["M1_minus_B4"]["equal_family"]
+    ab_m3 = ab["M1_minus_M3"]["equal_family"]
+    ab_b4_lofo = ab["M1_minus_B4"]["lofo_no_fam10"]["mean_delta_pp"]
+    ab_m3_lofo = ab["M1_minus_M3"]["lofo_no_fam10"]["mean_delta_pp"]
+    claims += [
+        rf"$1{{,}}882/31{{,}}138$ (${rc['rows_wc_improved_ge2_pct']:.2f}\%$)",
+        rf"from $1{{,}}917$ to ${rc['new_wc_lt15_rows']}$",
+        rf"from $+1.14$ to ${aa_b4['mean_delta_pp']:+.2f}\text{{ pp}}$ (sim.\ 95\% CI $[{aa_b4['sim95_ci_lo']:+.2f},{aa_b4['sim95_ci_hi']:+.2f}]$, inconclusive) for \texttt{{M1$-$B4}}",
+        rf"from $+1.08$ to ${aa_m3['mean_delta_pp']:+.2f}\text{{ pp}}$ ($[{aa_m3['sim95_ci_lo']:+.2f},{aa_m3['sim95_ci_hi']:+.2f}]$) for \texttt{{M1$-$M3}}",
+        rf"\texttt{{M1$-$M2}} shifts to ${aa_m2['mean_delta_pp']:+.2f}\text{{ pp}}$ ($[{aa_m2['sim95_ci_lo']:+.2f},{aa_m2['sim95_ci_hi']:+.2f}]$)",
+        rf"(\texttt{{M1$-$B4}} ${ab_b4['mean_delta_pp']:+.2f}$, \texttt{{M1$-$M3}} ${ab_m3['mean_delta_pp']:+.2f}\text{{ pp}}$; \texttt{{LOFO}} ${ab_b4_lofo:+.2f}$/${ab_m3_lofo:+.2f}\text{{ pp}}$)",
+    ]
     return claims
 
 
@@ -163,8 +183,8 @@ def verify_claims(tex):
     text = re.sub(r"\s+", " ", tex)
     missing = [c for c in expected_claims() if c not in text]
     if missing:
-        raise SystemExit("v1.2.2 claims missing from main.tex:\n  " + "\n  ".join(missing))
-    print(f"claims  {len(expected_claims())} v1.2.2 prose values recomputed and found in main.tex")
+        raise SystemExit("v1.2.6 claims missing from main.tex:\n  " + "\n  ".join(missing))
+    print(f"claims  {len(expected_claims())} v1.2.6 prose values recomputed and found in main.tex")
 
 
 def main():

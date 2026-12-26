@@ -16,14 +16,14 @@ Python >= 3.10, CPU only. From the repository root:
 ```bash
 git clone https://github.com/MatFaye/lab.git && cd lab
 pip install -r requirements.txt
-make verify      # 632/632 numerical entries matched
+make verify      # 677/677 numerical entries matched
 make test        # 190 + 63 + 52 = 305 passed
 make figures     # regenerate vector Figures 2-6 from archived outputs
 make verify-pdf  # verify release PDF SHA-256, vector figures, prose claims, and clean rebuild
 make all         # run verify + test + verify-pdf in one command
 ```
 
-- `make verify` runs [`verify_tables.py`](methods/multi-source-regression/reviewer/verify_tables.py) `--strict`, reconciling all 632 numeric table entries in `manuscript/main.tex` against the archived outputs.
+- `make verify` runs [`verify_tables.py`](methods/multi-source-regression/reviewer/verify_tables.py) `--strict`, reconciling all 677 numeric table entries in `manuscript/main.tex` against the archived outputs.
 - `make test` runs the unit tests of `sap_evaluator`, `tabular-audit`, and `sirna-audit`.
 - `make figures` runs [`generate_figures_v120.py`](methods/multi-source-regression/manuscript/generate_figures_v120.py) to regenerate all vector publication figures (Figures 2–6).
 - `make verify-pdf` runs [`verify_pdf.py`](methods/multi-source-regression/reviewer/verify_pdf.py) to check the release PDF digest, vector-only embedding, recomputed prose claims, and a clean 4-pass `pdflatex`/`bibtex` rebuild.
