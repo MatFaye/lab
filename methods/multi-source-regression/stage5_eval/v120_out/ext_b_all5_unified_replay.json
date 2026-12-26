@@ -150,200 +150,200 @@
   "leave_one_stratum_out_disjoint": {
     "Huesken": {
       "M2_minus_M1": {
-        "Ah_diff": 0.02017,
-        "affine_mae_diff_pp": -0.307
+        "Ah_diff": 0.020171745434162447,
+        "affine_mae_diff_pp": -0.30701475029724534
       },
       "M2_minus_B3": {
-        "Ah_diff": 0.00808,
-        "affine_mae_diff_pp": -0.029
+        "Ah_diff": 0.008080027491949693,
+        "affine_mae_diff_pp": -0.02904666924792565
       },
       "M2_minus_B4": {
-        "Ah_diff": 0.05394,
-        "affine_mae_diff_pp": -1.0196
+        "Ah_diff": 0.05393973646385186,
+        "affine_mae_diff_pp": -1.0196143772215365
       },
       "M1_minus_B4": {
-        "Ah_diff": 0.03377,
-        "affine_mae_diff_pp": -0.7126
+        "Ah_diff": 0.033767991029689415,
+        "affine_mae_diff_pp": -0.7125996269242911
       }
     },
     "Shabalina": {
       "M2_minus_M1": {
-        "Ah_diff": 0.02424,
-        "affine_mae_diff_pp": -0.4778
+        "Ah_diff": 0.02424145828262103,
+        "affine_mae_diff_pp": -0.4777893185575639
       },
       "M2_minus_B3": {
-        "Ah_diff": 0.01169,
-        "affine_mae_diff_pp": -0.3175
+        "Ah_diff": 0.011693779836423834,
+        "affine_mae_diff_pp": -0.31745945576253476
       },
       "M2_minus_B4": {
-        "Ah_diff": 0.05936,
-        "affine_mae_diff_pp": -0.8886
+        "Ah_diff": 0.059359737275933244,
+        "affine_mae_diff_pp": -0.888638952826426
       },
       "M1_minus_B4": {
-        "Ah_diff": 0.03512,
-        "affine_mae_diff_pp": -0.4108
+        "Ah_diff": 0.03511827899331221,
+        "affine_mae_diff_pp": -0.4108496342688621
       }
     },
     "Simone": {
       "M2_minus_M1": {
-        "Ah_diff": 0.02375,
-        "affine_mae_diff_pp": -0.3456
+        "Ah_diff": 0.023745663121204852,
+        "affine_mae_diff_pp": -0.34560915130230185
       },
       "M2_minus_B3": {
-        "Ah_diff": 0.0103,
-        "affine_mae_diff_pp": -0.2074
+        "Ah_diff": 0.010302595698314265,
+        "affine_mae_diff_pp": -0.2074451360504721
       },
       "M2_minus_B4": {
-        "Ah_diff": 0.05958,
-        "affine_mae_diff_pp": -0.6814
+        "Ah_diff": 0.05957867841078246,
+        "affine_mae_diff_pp": -0.6813884757916497
       },
       "M1_minus_B4": {
-        "Ah_diff": 0.03583,
-        "affine_mae_diff_pp": -0.3358
+        "Ah_diff": 0.03583301528957761,
+        "affine_mae_diff_pp": -0.3357793244893479
       }
     },
     "Takayuki": {
       "M2_minus_M1": {
-        "Ah_diff": 0.02369,
-        "affine_mae_diff_pp": -0.4956
+        "Ah_diff": 0.02368634485038834,
+        "affine_mae_diff_pp": -0.495646091776889
       },
       "M2_minus_B3": {
-        "Ah_diff": 0.01113,
-        "affine_mae_diff_pp": -0.327
+        "Ah_diff": 0.011132092118638304,
+        "affine_mae_diff_pp": -0.32701934046914793
       },
       "M2_minus_B4": {
-        "Ah_diff": 0.05725,
-        "affine_mae_diff_pp": -0.8619
+        "Ah_diff": 0.057248182414767035,
+        "affine_mae_diff_pp": -0.8619221727428137
       },
       "M1_minus_B4": {
-        "Ah_diff": 0.03356,
-        "affine_mae_diff_pp": -0.3663
+        "Ah_diff": 0.033561837564378694,
+        "affine_mae_diff_pp": -0.3662760809659247
       }
     },
     "amarz": {
       "M2_minus_M1": {
-        "Ah_diff": 0.0229,
-        "affine_mae_diff_pp": -0.4281
+        "Ah_diff": 0.02290057290621339,
+        "affine_mae_diff_pp": -0.4281038369763426
       },
       "M2_minus_B3": {
-        "Ah_diff": 0.01066,
-        "affine_mae_diff_pp": -0.2649
+        "Ah_diff": 0.010658572297820856,
+        "affine_mae_diff_pp": -0.2648718450825296
       },
       "M2_minus_B4": {
-        "Ah_diff": 0.05419,
-        "affine_mae_diff_pp": -0.8258
+        "Ah_diff": 0.05419009273009778,
+        "affine_mae_diff_pp": -0.8257653129780227
       },
       "M1_minus_B4": {
-        "Ah_diff": 0.03129,
-        "affine_mae_diff_pp": -0.3977
+        "Ah_diff": 0.03128951982388439,
+        "affine_mae_diff_pp": -0.3976614760016801
       }
     },
     "harborth": {
       "M2_minus_M1": {
-        "Ah_diff": 0.02144,
-        "affine_mae_diff_pp": -0.4581
+        "Ah_diff": 0.021436818067961716,
+        "affine_mae_diff_pp": -0.458140932783099
       },
       "M2_minus_B3": {
-        "Ah_diff": 0.00841,
-        "affine_mae_diff_pp": -0.2845
+        "Ah_diff": 0.008413992914986235,
+        "affine_mae_diff_pp": -0.2845351481703613
       },
       "M2_minus_B4": {
-        "Ah_diff": 0.05348,
-        "affine_mae_diff_pp": -0.8533
+        "Ah_diff": 0.05347599877036591,
+        "affine_mae_diff_pp": -0.8533355108832907
       },
       "M1_minus_B4": {
-        "Ah_diff": 0.03204,
-        "affine_mae_diff_pp": -0.3952
+        "Ah_diff": 0.03203918070240419,
+        "affine_mae_diff_pp": -0.39519457810019176
       }
     },
     "hsieh": {
       "M2_minus_M1": {
-        "Ah_diff": 0.01734,
-        "affine_mae_diff_pp": -0.4093
+        "Ah_diff": 0.017343886002060938,
+        "affine_mae_diff_pp": -0.4092711164097729
       },
       "M2_minus_B3": {
-        "Ah_diff": 0.00565,
-        "affine_mae_diff_pp": -0.2499
+        "Ah_diff": 0.00564511802722345,
+        "affine_mae_diff_pp": -0.24992072361476758
       },
       "M2_minus_B4": {
-        "Ah_diff": 0.05034,
-        "affine_mae_diff_pp": -0.8133
+        "Ah_diff": 0.050338221372235536,
+        "affine_mae_diff_pp": -0.8133147260726226
       },
       "M1_minus_B4": {
-        "Ah_diff": 0.03299,
-        "affine_mae_diff_pp": -0.404
+        "Ah_diff": 0.0329943353701746,
+        "affine_mae_diff_pp": -0.4040436096628497
       }
     },
     "khvorova": {
       "M2_minus_M1": {
-        "Ah_diff": 0.02677,
-        "affine_mae_diff_pp": -0.4335
+        "Ah_diff": 0.026771309576950064,
+        "affine_mae_diff_pp": -0.4335158379353725
       },
       "M2_minus_B3": {
-        "Ah_diff": 0.01817,
-        "affine_mae_diff_pp": -0.2727
+        "Ah_diff": 0.018165613404862002,
+        "affine_mae_diff_pp": -0.2726972888361061
       },
       "M2_minus_B4": {
-        "Ah_diff": 0.06187,
-        "affine_mae_diff_pp": -0.8382
+        "Ah_diff": 0.06186807400807892,
+        "affine_mae_diff_pp": -0.8381678114288249
       },
       "M1_minus_B4": {
-        "Ah_diff": 0.0351,
-        "affine_mae_diff_pp": -0.4047
+        "Ah_diff": 0.03509676443112886,
+        "affine_mae_diff_pp": -0.4046519734934524
       }
     },
     "reynolds": {
       "M2_minus_M1": {
-        "Ah_diff": 0.02313,
-        "affine_mae_diff_pp": -0.4683
+        "Ah_diff": 0.02312948621620814,
+        "affine_mae_diff_pp": -0.46826905547448483
       },
       "M2_minus_B3": {
-        "Ah_diff": 0.00995,
-        "affine_mae_diff_pp": -0.3119
+        "Ah_diff": 0.009954663760594284,
+        "affine_mae_diff_pp": -0.3119463576373871
       },
       "M2_minus_B4": {
-        "Ah_diff": 0.05665,
-        "affine_mae_diff_pp": -0.8472
+        "Ah_diff": 0.05664872096428564,
+        "affine_mae_diff_pp": -0.8472251037330629
       },
       "M1_minus_B4": {
-        "Ah_diff": 0.03352,
-        "affine_mae_diff_pp": -0.379
+        "Ah_diff": 0.0335192347480775,
+        "affine_mae_diff_pp": -0.3789560482585781
       }
     },
     "ui-tei": {
       "M2_minus_M1": {
-        "Ah_diff": 0.01967,
-        "affine_mae_diff_pp": -0.407
+        "Ah_diff": 0.019667644438313925,
+        "affine_mae_diff_pp": -0.40702241076446555
       },
       "M2_minus_B3": {
-        "Ah_diff": 0.00621,
-        "affine_mae_diff_pp": -0.2595
+        "Ah_diff": 0.006209764646348703,
+        "affine_mae_diff_pp": -0.2594507315137182
       },
       "M2_minus_B4": {
-        "Ah_diff": 0.0512,
-        "affine_mae_diff_pp": -0.7953
+        "Ah_diff": 0.05119853631106408,
+        "affine_mae_diff_pp": -0.7953208117129105
       },
       "M1_minus_B4": {
-        "Ah_diff": 0.03153,
-        "affine_mae_diff_pp": -0.3883
+        "Ah_diff": 0.031530891872750155,
+        "affine_mae_diff_pp": -0.3882984009484449
       }
     },
     "vickers": {
       "M2_minus_M1": {
-        "Ah_diff": 0.01971,
-        "affine_mae_diff_pp": -0.4275
+        "Ah_diff": 0.01970974196498909,
+        "affine_mae_diff_pp": -0.4275395282036225
       },
       "M2_minus_B3": {
-        "Ah_diff": 0.0079,
-        "affine_mae_diff_pp": -0.2622
+        "Ah_diff": 0.007895640347183375,
+        "affine_mae_diff_pp": -0.26216437131221326
       },
       "M2_minus_B4": {
-        "Ah_diff": 0.05546,
-        "affine_mae_diff_pp": -0.8351
+        "Ah_diff": 0.05546235598692151,
+        "affine_mae_diff_pp": -0.8351257445238076
       },
       "M1_minus_B4": {
-        "Ah_diff": 0.03575,
-        "affine_mae_diff_pp": -0.4076
+        "Ah_diff": 0.035752614021932416,
+        "affine_mae_diff_pp": -0.4075862163201851
       }
     }
   },

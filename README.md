@@ -16,14 +16,14 @@ Python >= 3.10, CPU only. From the repository root:
 ```bash
 git clone https://github.com/MatFaye/lab.git && cd lab
 pip install -r requirements.txt
-make verify      # 562/562 numerical entries matched
+make verify      # 632/632 numerical entries matched
 make test        # 190 + 63 + 52 = 305 passed
 make figures     # regenerate vector Figures 2-6 from archived outputs
 make verify-pdf  # verify release PDF SHA-256, vector figures, prose claims, and clean rebuild
 make all         # run verify + test + verify-pdf in one command
 ```
 
-- `make verify` runs [`verify_tables.py`](methods/multi-source-regression/reviewer/verify_tables.py) `--strict`, reconciling all 562 numeric table entries in `manuscript/main.tex` against the archived outputs.
+- `make verify` runs [`verify_tables.py`](methods/multi-source-regression/reviewer/verify_tables.py) `--strict`, reconciling all 632 numeric table entries in `manuscript/main.tex` against the archived outputs.
 - `make test` runs the unit tests of `sap_evaluator`, `tabular-audit`, and `sirna-audit`.
 - `make figures` runs [`generate_figures_v120.py`](methods/multi-source-regression/manuscript/generate_figures_v120.py) to regenerate all vector publication figures (Figures 2–6).
 - `make verify-pdf` runs [`verify_pdf.py`](methods/multi-source-regression/reviewer/verify_pdf.py) to check the release PDF digest, vector-only embedding, recomputed prose claims, and a clean 4-pass `pdflatex`/`bibtex` rebuild.
@@ -57,7 +57,7 @@ Four executed walkthrough notebooks, one per gate plus external validity:
 - [`verify_tables.py`](methods/multi-source-regression/reviewer/verify_tables.py) — Strict table verifier behind `make verify`.
 
 ### 4. Empirical Outputs & Execution Scripts (`methods/multi-source-regression/stage5_eval/` & `stage5_top_tier/`)
-- `stage5_eval/v120_out/` — v1.2.0 outputs: 20-seed Ridge $t_{19}$ intervals, nine paired Track 1 seed contrasts, empirical-Bayes specification curve (`compute_v120_cpu_diagnostics_and_a2.py`), Theorem 4 weighted cycle-space $F_W$ rejection rates (`compute_pnpla3_ftest_power.py`), and the post hoc exploratory `B3_MLP_SeqMod` and `M3_ModGNN_NoCrossEdge` transfers to Zenodo v4 `siRBench` (`ext_b_b3_exploratory.json`, `ext_b_m3_exploratory.json`).
+- `stage5_eval/v120_out/` — v1.2.2 outputs include the unified five-model replay and Table S5 estimates (`ext_b_all5_unified_replay.json`) and archived vectors (`ext_b_all5_sirbench_vectors.npz`). Earlier outputs include 20-seed Ridge $t_{19}$ intervals, nine paired Track 1 seed contrasts, empirical-Bayes specification curve (`compute_v120_cpu_diagnostics_and_a2.py`), Theorem 4 weighted cycle-space $F_W$ rejection rates (`compute_pnpla3_ftest_power.py`), and the post hoc exploratory `B3_MLP_SeqMod` and `M3_ModGNN_NoCrossEdge` transfers to Zenodo v4 `siRBench` (`ext_b_b3_exploratory.json`, `ext_b_m3_exploratory.json`).
 - `stage5_eval/unblinded_out/` — Locked Track 1 & Track 2 SAP summaries, machine-verifiable $G_{\mathrm{FC}}$ split certificates, 4-interval bootstrap diagnostics, and replay exports.
 - `stage5_eval/` — Controlled 3-arm Ridge audit intervention (`exp1`), 13-target graph resistance & `S0 -> S2` contamination audit (`exp2`), model capacity table, and stratified `K1–K4` duplicate forensics; `test_track2_support.py` adds 10 Track 2 regression tests (outside `make test`; needs `matplotlib`).
 - `stage5_top_tier/` — RTX 4080 neural 3-arm audit (`Extension A`), `siRBench` frozen zero-shot + 5-fold L1 recalibration (`Extension B`), and the portable post hoc `B3` / `M3` transfer runners (`run_ext_b_b3_exploratory.py`, `run_ext_b_m3_exploratory.py`).

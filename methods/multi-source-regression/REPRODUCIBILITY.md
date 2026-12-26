@@ -1,6 +1,8 @@
-# Reproducibility Guide (v1.2.1)
+# Reproducibility Guide (v1.2.2)
 
-Every table entry (562/562), prose claim (34/34), vector figure (Figures 2–6), unit test (305/305), and executed reviewer notebook (01–04) in the manuscript can be verified on CPU in under one minute from this repository with zero private inputs.
+The CPU checks cover 632/632 table entries, 34/34 selected prose claims, the vector figures and 305/305 unit tests. The four reviewer notebooks run separately on CPU.
+
+The [v1.2.2 Zenodo archive](https://doi.org/10.5281/zenodo.25652557) contains the original release. The corrections on `main` retain that DOI.
 
 ---
 
@@ -14,7 +16,7 @@ make all
 ```
 
 `make all` executes:
-1. `make verify` — `methods/multi-source-regression/reviewer/verify_tables.py --strict` (**562/562 numerical entries matched** against archived outputs).
+1. `make verify` — `methods/multi-source-regression/reviewer/verify_tables.py --strict` (**632/632 numerical entries matched** against archived outputs).
 2. `make test` — `pytest -q` across all three reusable packages: `sap_evaluator` (190 tests), `tabular-audit` (63 tests), and `sirna-audit` (52 tests) (**305/305 passed**).
 3. `make figures` — `methods/multi-source-regression/manuscript/generate_figures_v120.py` (regenerates vector PDF Figures 2–6 from archived outputs; Figure 1 is native TikZ in `main.tex`).
 4. `make verify-pdf` — `methods/multi-source-regression/reviewer/verify_pdf.py` (checks release PDF SHA-256, vector-only figures with embedded fonts, 34 recomputed v1.2.x prose claims, and a clean 4-pass `pdflatex`/`bibtex` rebuild with 0 errors and 0 overfull boxes).
@@ -29,8 +31,8 @@ Open `methods/multi-source-regression/reviewer/` in JupyterLab and run **Restart
 |---|---|---|
 | 1 | [`01_Gate1_Identifiability_and_PNPLA3_Bridging.ipynb`](reviewer/01_Gate1_Identifiability_and_PNPLA3_Bridging.ipynb) | Tables 2–3 (incl. Theorem 4 $F_W$ rejection rates), Figure 2 |
 | 2 | [`02_Gate2_Leakage_and_3Arm_Audit.ipynb`](reviewer/02_Gate2_Leakage_and_3Arm_Audit.ipynb) | Tables 4–5, Figure 3 (S0/S2 contamination, K1–K4 duplicates, 3-arm audit) |
-| 3 | [`03_Gate3_Locked_SAP_Estimands_and_FAM10.ipynb`](reviewer/03_Gate3_Locked_SAP_Estimands_and_FAM10.ipynb) | Tables 1, 6–8, S1–S3, Figures 4 & 6 (450 fits, LOFO, EB curve, 562/562 reconciliation) |
-| 4 | [`04_External_Validity_siRBench_ZenodoV4.ipynb`](reviewer/04_External_Validity_siRBench_ZenodoV4.ipynb) | Table 9, Figure 5 (all 5/5 models on Zenodo v4 `siRBench`: SAP §12 `M2`/`M1`/`B4` + post hoc `B3`/`M3`) |
+| 3 | [`03_Gate3_Locked_SAP_Estimands_and_FAM10.ipynb`](reviewer/03_Gate3_Locked_SAP_Estimands_and_FAM10.ipynb) | Tables 1, 6–8, S1–S3, Figures 4 & 6 (450 fits, LOFO, EB curve, 632/632 reconciliation) |
+| 4 | [`04_External_Validity_siRBench_ZenodoV4.ipynb`](reviewer/04_External_Validity_siRBench_ZenodoV4.ipynb) | Section 7 covers Table 9, Table S5 and Figure 5 (all 5/5 models on Zenodo v4 `siRBench`: SAP §12 `M2`/`M1`/`B4` + post hoc `B3`/`M3`) |
 
 ---
 

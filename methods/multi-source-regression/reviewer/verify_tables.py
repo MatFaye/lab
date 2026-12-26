@@ -462,7 +462,19 @@ def reconcile(tex=TEX):
     # Supplementary Table S5: paired 15-mer-component bootstrap + 11-stratum LOSO on siRBench
     boot = ext_uni["paired_15mer_component_bootstrap"]["contrasts"]
     loso = ext_uni["leave_one_stratum_out_disjoint"]
-    assert len(loso) == 11
+    assert len(loso) == 11 and set(loso) == set(ext_uni["strata_names"])
+    # Check the double-rounding case before formatting S5. Removing hsieh
+    # subtracts one equally weighted stratum from the full concordance sum.
+    with np.load((E / ext_uni_file).with_name(ext_uni["vectors_archive"])) as vec:
+        dropped = vec["stratum_id_disj"] == list(vec["strata_names"]).index("hsieh")
+        y = vec["y_all"][vec["disjoint_mask"]][dropped]
+        i, j = np.where(y[:, None] > y[None, :])
+        scores = vec["preds_all"][:, :, vec["disjoint_mask"]][:, :, dropped]
+        wins = (scores[:, :, i] > scores[:, :, j]) + 0.5 * (scores[:, :, i] == scores[:, :, j])
+        ah = dict(zip(vec["model_names"], wins.mean(axis=(1, 2)), strict=True))
+    delta = ah["M2_ModGNN_NoMod"] - ah["B3_MLP_SeqMod"]
+    expected = (len(loso) * boot["M2_minus_B3"]["Ah_diff_point"] - delta) / (len(loso) - 1)
+    np.testing.assert_allclose(loso["hsieh"]["M2_minus_B3"]["Ah_diff"], expected, rtol=0, atol=1e-12)
     for idx, ckey in zip(
         table("extb_boot"),
         ("M2_minus_M1", "M2_minus_B3", "M2_minus_B4", "M1_minus_B4"),

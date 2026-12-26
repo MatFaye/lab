@@ -1,4 +1,4 @@
-"""Verify the archived v1.2.0 PDF, its vector figures, a clean rebuild and the v1.2.0 claims.
+"""Verify the pinned PDF, its vector figures, a clean rebuild and the v1.2.2 claims.
 
 Run python reviewer/verify_pdf.py from multi-source-regression/. An optional
 --pdf FILE checks an additional copy against the archived release digest.
@@ -9,9 +9,10 @@ Checks, in order:
   1. The release PDF matches its pinned SHA-256.
   2. Figures 2-6 are vector PDFs (no raster images) with every font embedded;
      Figure 1 is native TikZ inside main.tex.
-  3. Every number that v1.2.0 adds to the prose of main.tex is recomputed from
+  3. Selected numerical claims in main.tex are recomputed from
      stage5_eval/v120_out/v120_cpu_diagnostics_and_a2.json,
-     stage5_eval/v120_out/pnpla3_ftest_rejection_rates.json and
+     stage5_eval/v120_out/pnpla3_ftest_rejection_rates.json,
+     stage5_eval/v120_out/ext_b_all5_unified_replay.json and
      stage5_eval/cmsirnadb_13genes_cycle_rank.csv and must appear verbatim.
      (Table cells are reconciled separately by verify_tables.py.)
   4. A clean pdflatex/bibtex build has no errors, overfull boxes or undefined
@@ -32,7 +33,7 @@ from tempfile import TemporaryDirectory
 ROOT = Path(__file__).resolve().parents[1]
 SOURCE = ROOT / "manuscript"
 RELEASE = SOURCE / "When_Do_Benchmark_Rankings_Survive_Scrutiny_v6_FINAL.pdf"
-DIGEST = "a319b9dddd61e340ccf65ea90aff93c51a6fb2a82a71a74bdca762f8ee1612bb"
+DIGEST = "7b1b2a7dab768bcf911a798fc0bef29dfc7e28cfe6270e1f68f24bebb6433991"
 V120 = ROOT / "stage5_eval" / "v120_out" / "v120_cpu_diagnostics_and_a2.json"
 GRAPHS = ROOT / "stage5_eval" / "cmsirnadb_13genes_cycle_rank.csv"
 FTEST = ROOT / "stage5_eval" / "v120_out" / "pnpla3_ftest_rejection_rates.json"
@@ -67,7 +68,7 @@ def verify_figures(figures):
 
 
 def expected_claims():
-    """Every v1.2.0 prose number, rebuilt from the archived JSON and CSV."""
+    """Rebuild the checked prose values from the archived JSON and CSV."""
     d = json.loads(V120.read_text(encoding="utf-8"))
     a2 = d["a2_eb_spec_curve"]
     grid = {r["tau2"].split()[0]: r for r in a2["grid"]}
@@ -149,7 +150,11 @@ def expected_claims():
     d3 = uni["models_disjoint"]["B3_MLP_SeqMod"]
     dm = uni["models_disjoint"]["M3_ModGNN_NoCrossEdge"]
     bc_b3 = uni["paired_15mer_component_bootstrap"]["contrasts"]["M2_minus_B3"]
+    bc_m1 = uni["paired_15mer_component_bootstrap"]["contrasts"]["M2_minus_M1"]
     claims += [
+        rf"The \texttt{{M2}}--\texttt{{M1}} concordance difference was ${bc_m1['Ah_diff_point']:+.4f}$ "
+        rf"(exploratory paired component-bootstrap 95\% CI $[{bc_m1['Ah_boot_ci95'][0]:+.4f}, {bc_m1['Ah_boot_ci95'][1]:+.4f}]$), "
+        r"conditional on the frozen fits and observed target panel.",
         rf"$A_h = 0.6256$ vs.\ ${d3['zero_shot_Ah_mean']:.4f}$",
         rf"affine recalibrated MAE ($15.11$ vs.\ ${d3['perfit_affine_mae_mean']:.2f}\text{{ pp}}$)",
         rf"(${dm['zero_shot_Ah_mean']:.4f}$ vs.\ $0.5699$; affine ${dm['perfit_affine_mae_mean']:.2f}$ vs.\ $15.95\text{{ pp}}$)",
@@ -163,8 +168,8 @@ def verify_claims(tex):
     text = re.sub(r"\s+", " ", tex)
     missing = [c for c in expected_claims() if c not in text]
     if missing:
-        raise SystemExit("v1.2.0 claims missing from main.tex:\n  " + "\n  ".join(missing))
-    print(f"claims  {len(expected_claims())} v1.2.0 prose values recomputed and found in main.tex")
+        raise SystemExit("v1.2.2 claims missing from main.tex:\n  " + "\n  ".join(missing))
+    print(f"claims  {len(expected_claims())} v1.2.2 prose values recomputed and found in main.tex")
 
 
 def main():

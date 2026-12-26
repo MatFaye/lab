@@ -477,8 +477,8 @@ def main() -> None:
             st_aff_m[mname] = float(np.mean(mean_abs_err_aff[mi, keep_mask]))
         loso[st_name] = {
             cname: {
-                "Ah_diff": round(st_ah_m[ma] - st_ah_m[mb], 5),
-                "affine_mae_diff_pp": round(st_aff_m[ma] - st_aff_m[mb], 4),
+                "Ah_diff": st_ah_m[ma] - st_ah_m[mb],
+                "affine_mae_diff_pp": st_aff_m[ma] - st_aff_m[mb],
             }
             for cname, ma, mb in CONTRASTS
         }
