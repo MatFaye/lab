@@ -304,11 +304,9 @@ def reconcile(tex=TEX):
         (token,) = re.findall(r"[-+]\d\.\d{4}", src[gate3[4]].split("&")[col])
         add("6", gate3[4], "B2-B1", field, ridge[field], token, det)
 
-    ext = read(X / B)["models"]
-    b3_file = "v120_out/ext_b_b3_exploratory.json"
-    m3_file = "v120_out/ext_b_m3_exploratory.json"
-    b3_ext = read(E / b3_file)
-    m3_ext = read(E / m3_file)
+    ext_uni_file = "v120_out/ext_b_all5_unified_replay.json"
+    ext_uni = read(E / ext_uni_file)
+    ext_models = ext_uni["models_disjoint"]
     (capidx,) = [
         i for i, s in enumerate(src) if "target median MAE" in s and r"\caption" in s
     ]
@@ -319,21 +317,19 @@ def reconcile(tex=TEX):
         caption.split("ensemble affine reference")[1].split(").")[0],
     )
     assert len(ensembles) == 5
-    for idx, model, ens in zip(
-        table("extb"), ("M2", "M1", "B4", "B3", "M3"), ensembles, strict=True
+    full_names = [
+        ("M2", "M2_ModGNN_NoMod"),
+        ("M1", "M1_ModGNN_Full"),
+        ("B4", "B4_Pos1D_SeqMod"),
+        ("B3", "B3_MLP_SeqMod"),
+        ("M3", "M3_ModGNN_NoCrossEdge"),
+    ]
+    for idx, (model, full_key), ens in zip(
+        table("extb"), full_names, ensembles, strict=True
     ):
         assert model in src[idx].split("&")[0]
-        if model == "B3":
-            f = b3_ext["15mer_disjoint_strict"]
-            src_name = b3_file
-        elif model == "M3":
-            f = m3_ext["15mer_disjoint_strict"]
-            src_name = m3_file
-        else:
-            (f,) = [
-                v["15mer_disjoint_strict"] for k, v in ext.items() if k.startswith(model)
-            ]
-            src_name = B
+        f = ext_models[full_key]
+        src_name = ext_uni_file
         keys = (
             "zero_shot_Ah_mean zero_shot_Ah_sd zero_shot_tau_b_mean perfit_raw_mae_mean "
             "perfit_raw_mae_sd perfit_shift_mae_mean perfit_shift_mae_sd perfit_affine_mae_mean "
@@ -353,7 +349,7 @@ def reconcile(tex=TEX):
                 capidx,
                 model,
                 "supervised_median_mae",
-                f["supervised_median_mae"],
+                ext_uni["target_median_mae_disjoint_pp"],
                 med,
                 src_name,
             )
@@ -362,7 +358,7 @@ def reconcile(tex=TEX):
             capidx,
             model,
             "ensemble_affine",
-            f["supervised_affine_mae"],
+            f["ensemble_affine_mae"],
             ens,
             src_name,
             "v120" if posthoc else "new",
@@ -454,6 +450,42 @@ def reconcile(tex=TEX):
         vals = [f["df_within"], a["0"]["rate"], a["3"]["rate"], a["6"]["rate"]]
         vals += [b["3"]["rate"], b["6"]["rate"]] if b else ["NA", "NA"]
         row("FW", idx, f["design"], "df size all3 all6 br3 br6", vals, fw, scope="v120")
+
+    # Supplementary Table S4: batch-aware GLS chi^2_q sensitivity on PNPLA3
+    for idx, f in zip(table("pnpla3_gls"), FW["gls_batch_aware_sensitivity"]["designs"], strict=True):
+        assert f["design"].split("_q")[0] in src[idx].replace("\\", "")
+        a, b = f["rates"]["all_cell_eta"], f["rates"]["bridge_only_eta"]
+        vals = [f["q"], a["0"]["rate"], a["3"]["rate"], a["6"]["rate"]]
+        vals += [b["3"]["rate"], b["6"]["rate"]] if b else ["NA", "NA"]
+        row("S4", idx, f["design"], "q size all3 all6 br3 br6", vals, fw, scope="v122")
+
+    # Supplementary Table S5: paired 15-mer-component bootstrap + 11-stratum LOSO on siRBench
+    boot = ext_uni["paired_15mer_component_bootstrap"]["contrasts"]
+    loso = ext_uni["leave_one_stratum_out_disjoint"]
+    assert len(loso) == 11
+    for idx, ckey in zip(
+        table("extb_boot"),
+        ("M2_minus_M1", "M2_minus_B3", "M2_minus_B4", "M1_minus_B4"),
+        strict=True,
+    ):
+        assert ckey.replace("_minus_", " $-$ ") in src[idx]
+        bc = boot[ckey]
+        ah_loso = [v[ckey]["Ah_diff"] for v in loso.values()]
+        aff_loso = [v[ckey]["affine_mae_diff_pp"] for v in loso.values()]
+        assert all(x > 0 for x in ah_loso) and all(x < 0 for x in aff_loso)
+        vals = [
+            bc["Ah_diff_point"], *bc["Ah_boot_ci95"], min(ah_loso), max(ah_loso),
+            bc["affine_mae_diff_point_pp"], *bc["affine_mae_boot_ci95_pp"], min(aff_loso), max(aff_loso),
+        ]
+        row(
+            "S5",
+            idx,
+            ckey,
+            "ah ah_lo ah_hi loso_ah_lo loso_ah_hi aff aff_lo aff_hi loso_aff_lo loso_aff_hi",
+            vals,
+            ext_uni_file,
+            scope="v122",
+        )
     return pd.DataFrame(rows)
 
 
@@ -469,7 +501,7 @@ if __name__ == "__main__":
     print(ledger.groupby(["scope", "table", "result"]).size().to_string())
     flags = ledger[ledger.result != "match"]
     print(flags.to_string(index=False) if len(flags) else "No differences.")
-    if ledger.scope.value_counts().to_dict() != {"core": 300, "new": 39, "v120": 223}:
+    if ledger.scope.value_counts().to_dict() != {"core": 300, "new": 39, "v120": 223, "v122": 70}:
         raise SystemExit("Table layout changed. Review field coverage.")
     if args.strict and not flags.empty:
         raise SystemExit("Numerical discrepancies. See ledger.")

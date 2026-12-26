@@ -32,12 +32,11 @@ from tempfile import TemporaryDirectory
 ROOT = Path(__file__).resolve().parents[1]
 SOURCE = ROOT / "manuscript"
 RELEASE = SOURCE / "When_Do_Benchmark_Rankings_Survive_Scrutiny_v6_FINAL.pdf"
-DIGEST = "c165d108c4943a4b18f3c4d518243249cf74fadf3c04d0c91b3b04c41748349c"
+DIGEST = "a1356feba7e7fa6734c9253a13146f5082c4721caa90bcf09faa66a1b741e5df"
 V120 = ROOT / "stage5_eval" / "v120_out" / "v120_cpu_diagnostics_and_a2.json"
 GRAPHS = ROOT / "stage5_eval" / "cmsirnadb_13genes_cycle_rank.csv"
 FTEST = ROOT / "stage5_eval" / "v120_out" / "pnpla3_ftest_rejection_rates.json"
-B3_EXT = ROOT / "stage5_eval" / "v120_out" / "ext_b_b3_exploratory.json"
-M3_EXT = ROOT / "stage5_eval" / "v120_out" / "ext_b_m3_exploratory.json"
+EXT_UNI = ROOT / "stage5_eval" / "v120_out" / "ext_b_all5_unified_replay.json"
 FIGURES = ["fig2_gate1_pnpla3_bridging.pdf", "fig3_gate2_overlap_shift.pdf",
            "fig4_estimand_and_4intervals.pdf", "fig5_sirbench_external_validity.pdf",
            "fig6_eb_specification_curve.pdf"]
@@ -146,14 +145,16 @@ def expected_claims():
         rf"calibrated null size across all five designs (${gls_min:.3f}$--${gls_max:.3f}$)",
         rf"(${gls['CyclePlus2']['bridge_only_eta']['6']['rate']:.3f}$ vs.\ ${gls['CyclePlus1']['bridge_only_eta']['6']['rate']:.3f}$)",
     ]
-    b3 = json.loads(B3_EXT.read_text(encoding="utf-8"))
-    d3 = b3["15mer_disjoint_strict"]
-    m3 = json.loads(M3_EXT.read_text(encoding="utf-8"))
-    dm = m3["15mer_disjoint_strict"]
+    uni = json.loads(EXT_UNI.read_text(encoding="utf-8"))
+    d3 = uni["models_disjoint"]["B3_MLP_SeqMod"]
+    dm = uni["models_disjoint"]["M3_ModGNN_NoCrossEdge"]
+    bc_b3 = uni["paired_15mer_component_bootstrap"]["contrasts"]["M2_minus_B3"]
     claims += [
         rf"$A_h = 0.6256$ vs.\ ${d3['zero_shot_Ah_mean']:.4f}$",
         rf"affine recalibrated MAE ($15.11$ vs.\ ${d3['perfit_affine_mae_mean']:.2f}\text{{ pp}}$)",
         rf"(${dm['zero_shot_Ah_mean']:.4f}$ vs.\ $0.5699$; affine ${dm['perfit_affine_mae_mean']:.2f}$ vs.\ $15.95\text{{ pp}}$)",
+        rf"(${bc_b3['Ah_diff_point']:+.4f}$ $[{bc_b3['Ah_boot_ci95'][0]:+.4f}, {bc_b3['Ah_boot_ci95'][1]:+.4f}]$)",
+        rf"(${bc_b3['affine_mae_diff_point_pp']:+.3f}\text{{ pp}}$ $[{bc_b3['affine_mae_boot_ci95_pp'][0]:+.3f}, {bc_b3['affine_mae_boot_ci95_pp'][1]:+.3f}]$)",
     ]
     return claims
 

@@ -258,9 +258,7 @@ def figure4(outdir: Path) -> None:
 # --------------------------------------------------------------------------- Figure 5
 def figure5(outdir: Path) -> None:
     """External validity: zero-shot concordance and cluster-blocked L1 recalibration (all 5 models)."""
-    ext = read(X / "ext_b_sirbench_results.json")["models"]
-    b3_ext = read(E / "v120_out" / "ext_b_b3_exploratory.json")
-    m3_ext = read(E / "v120_out" / "ext_b_m3_exploratory.json")
+    unified = read(E / "v120_out" / "ext_b_all5_unified_replay.json")
     order = [
         ("M2_ModGNN_NoMod", "M2\n(node-\nmasked)"),
         ("M1_ModGNN_Full", "M1\n(full)"),
@@ -268,11 +266,9 @@ def figure5(outdir: Path) -> None:
         ("B3_MLP_SeqMod", "B3\n(post hoc)"),
         ("M3_ModGNN_NoCrossEdge", "M3\n(post hoc)"),
     ]
-    f = {k: ext[k]["15mer_disjoint_strict"] for k, _ in order[:3]}
-    f["B3_MLP_SeqMod"] = b3_ext["15mer_disjoint_strict"]
-    f["M3_ModGNN_NoCrossEdge"] = m3_ext["15mer_disjoint_strict"]
-    (n_rows,) = {v["n_rows"] for v in f.values()}
-    (median,) = {round(v["supervised_median_mae"], 6) for v in f.values()}
+    f = unified["models_disjoint"]
+    n_rows = unified["sirbench_n_disjoint"]
+    median = unified["target_median_mae_disjoint_pp"]
 
     fig = plt.figure(figsize=(WIDTH, 3.35), layout="constrained")
     ax_a, ax_b = fig.subplots(1, 2, gridspec_kw={"width_ratios": [0.98, 1.02]})
