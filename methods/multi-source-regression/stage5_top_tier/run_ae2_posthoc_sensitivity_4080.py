@@ -258,6 +258,46 @@ def build_duplex_graph_arrays_v2(as_chem, ss_chem, is_wc_fn, is_wobble_fn, max_s
     return X, mask, edges, (best_wc, core, best_ao, best_so)
 
 
+def edges_to_compact_arrays(edges, max_nodes: int = MAX_NODES_V2):
+    """Encode duplex 4-relation row-normalized adjacency in O(L) memory (bit-exact with dense [4, L, L]).
+    - Backbone relations r in {0, 1}: every node connects only to u-1 (bb_prev) and/or u+1 (bb_next).
+    - Cross-strand relations r in {2, 3}: every node has at most 1 partner pair_idx[u] with weight pair_w[r-2][u].
+    """
+    deg = [[0.0] * max_nodes for _ in range(NUM_RELATIONS)]
+    raw_prev = [[0.0] * max_nodes for _ in range(2)]
+    raw_next = [[0.0] * max_nodes for _ in range(2)]
+    pair_idx = [0] * max_nodes
+    pair_w = [[0.0] * max_nodes for _ in range(2)]
+
+    seen = set()
+    for rel, u, v in edges:
+        if (rel, u, v) in seen:
+            continue
+        seen.add((rel, u, v))
+        deg[rel][u] += 1.0
+        if rel in (0, 1):
+            if v == u - 1:
+                raw_prev[rel][u] = 1.0
+            elif v == u + 1:
+                raw_next[rel][u] = 1.0
+        else:
+            pair_idx[u] = v
+            pair_w[rel - 2][u] = 1.0
+
+    for r in (0, 1):
+        for u in range(max_nodes):
+            d = deg[r][u]
+            if d > 0.0:
+                raw_prev[r][u] /= d
+                raw_next[r][u] /= d
+    for r in (2, 3):
+        for u in range(max_nodes):
+            d = deg[r][u]
+            if d > 0.0:
+                pair_w[r - 2][u] /= d
+    return raw_prev, raw_next, pair_idx, pair_w
+
+
 # ---------------------------------------------------------------------------
 # Pure-CPU Self-Test (verifies exact FAM_10, WO2023088227A1, CN108368506A cases!)
 # ---------------------------------------------------------------------------
@@ -313,10 +353,39 @@ def run_self_test():
     )
     assert wc_cn == 19, f"CN108368506A expected 19/19 WC, got {wc_cn}/{core_cn} at {(ao_cn, so_cn)}"
 
+    # 4. Verify compact O(L) backbone+pair representation matches dense [4, 54, 54] adj @ h bit-for-bit!
+    _, _, edges_f10, _ = build_duplex_graph_arrays_v2(as_c, ss_c, proto.is_wc_pair, proto.is_wobble_pair)
+    dense = [[[0.0] * MAX_NODES_V2 for _ in range(MAX_NODES_V2)] for _ in range(NUM_RELATIONS)]
+    for rel, u, v in edges_f10:
+        dense[rel][u][v] = 1.0
+    for rel in range(NUM_RELATIONS):
+        for u in range(MAX_NODES_V2):
+            dsum = sum(dense[rel][u])
+            if dsum > 0:
+                for v in range(MAX_NODES_V2):
+                    dense[rel][u][v] /= dsum
+    bb_prev, bb_next, pair_idx, pair_w = edges_to_compact_arrays(edges_f10)
+    rng = random.Random(42)
+    h_vec = [rng.uniform(-1.0, 1.0) for _ in range(MAX_NODES_V2)]
+    max_err = 0.0
+    for u in range(MAX_NODES_V2):
+        # r = 0, 1 backbone
+        for r in (0, 1):
+            d_val = sum(dense[r][u][v] * h_vec[v] for v in range(MAX_NODES_V2))
+            s_val = (bb_prev[r][u] * h_vec[u - 1] if u > 0 else 0.0) + (bb_next[r][u] * h_vec[u + 1] if u + 1 < MAX_NODES_V2 else 0.0)
+            max_err = max(max_err, abs(d_val - s_val))
+        # r = 2, 3 cross-strand
+        for r in (2, 3):
+            d_val = sum(dense[r][u][v] * h_vec[v] for v in range(MAX_NODES_V2))
+            s_val = pair_w[r - 2][u] * h_vec[pair_idx[u]]
+            max_err = max(max_err, abs(d_val - s_val))
+    assert max_err < 1e-12, f"Compact sparse-duplex mismatch: {max_err}"
+
     print("[SELF-TEST PASS]")
     print(f"  1. FAM_10 (CN114685585A)   : AS={as_str} | WC={wc_f10}/{core_f10} at (as_off={ao_f10}, ss_off={so_f10}) [was 10/19]")
     print(f"  2. WO2023088227A1 token    : 'A-3'-Phosphorothioate' -> base={b}, is_ps={phos[1]}")
     print(f"  3. CN108368506A (26/26-nt) : WC={wc_cn}/{core_cn} at (as_off={ao_cn}, ss_off={so_cn}) [was 9/19]")
+    print(f"  4. O(L) compact adj parity : max|dense - compact| = {max_err:.2e} (27x less VRAM, exact match)")
 
 
 # ---------------------------------------------------------------------------
@@ -601,8 +670,12 @@ def run_gpu_arm(arm_name: str, records, records_v2_chem, y_vals, folds, model_na
         device = torch.device("cuda:0" if torch.cuda.is_available() else "cpu")
     else:
         device = torch.device(device_arg)
-    dev_name = torch.cuda.get_device_name(0) if device.type == "cuda" else str(device)
-    print(f"\n=== [AE2 POST-HOC GPU] arm={arm_name} | device={device} ({dev_name}) | N={len(records):,} | models={model_names} ===")
+    use_cuda = device.type == "cuda"
+    if use_cuda:
+        torch.backends.cudnn.benchmark = True
+        torch.set_float32_matmul_precision("high")
+    dev_name = torch.cuda.get_device_name(0) if use_cuda else str(device)
+    print(f"\n=== [AE2 POST-HOC GPU FAST O(L)] arm={arm_name} | device={device} ({dev_name}) | N={len(records):,} | models={model_names} ===")
 
     N = len(records)
     dose_np = np.asarray([[r["log_dose"], r["log_dose"] ** 2] for r in records], dtype=np.float32)
@@ -610,24 +683,34 @@ def run_gpu_arm(arm_name: str, records, records_v2_chem, y_vals, folds, model_na
 
     X_graph_np = np.zeros((N, MAX_NODES_V2, NODE_FEAT_DIM), dtype=np.float32)
     mask_np = np.zeros((N, MAX_NODES_V2), dtype=np.float32)
-    adj_np = np.zeros((N, NUM_RELATIONS, MAX_NODES_V2, MAX_NODES_V2), dtype=np.float32)
+    # Compact O(L) adjacency (53 MB vs 1,453 MB dense [N,4,54,54] -> bit-exact, 27x less VRAM traffic!)
+    bb_prev_np = np.zeros((N, 2, MAX_NODES_V2), dtype=np.float32)
+    bb_next_np = np.zeros((N, 2, MAX_NODES_V2), dtype=np.float32)
+    pair_idx_np = np.zeros((N, MAX_NODES_V2), dtype=np.int64)
+    pair_w_np = np.zeros((N, 2, MAX_NODES_V2), dtype=np.float32)
 
     for i, (as_v2, ss_v2) in enumerate(records_v2_chem):
         Xg, mg, edges, _ = build_duplex_graph_arrays_v2(as_v2, ss_v2, proto.is_wc_pair, proto.is_wobble_pair)
         X_graph_np[i] = Xg
         mask_np[i] = mg
-        for rel, u, v in edges:
-            adj_np[i, rel, u, v] = 1.0
-        deg = adj_np[i].sum(axis=-1, keepdims=True)
-        adj_np[i] = np.where(deg > 0, adj_np[i] / np.maximum(deg, 1.0), 0.0)
+        bp, bn, pi, pw = edges_to_compact_arrays(edges)
+        bb_prev_np[i] = bp
+        bb_next_np[i] = bn
+        pair_idx_np[i] = pi
+        pair_w_np[i] = pw
 
     X_graph_t = torch.from_numpy(X_graph_np).to(device)
     mask_t = torch.from_numpy(mask_np).to(device)
-    adj_t = torch.from_numpy(adj_np).to(device)
+    bb_prev_t = torch.from_numpy(bb_prev_np).to(device)
+    bb_next_t = torch.from_numpy(bb_next_np).to(device)
+    pair_idx_t = torch.from_numpy(pair_idx_np).to(device)
+    pair_w_t = torch.from_numpy(pair_w_np).to(device)
     dose_t_raw = torch.from_numpy(dose_np).to(device)
     y_t = torch.from_numpy(y_np).to(device)
 
     class Pos1DSeqModV2(nn.Module):
+        uses_adj = False
+
         def __init__(self, in_dim: int = NODE_FEAT_DIM, hidden: int = 64):
             super().__init__()
             self.in_proj = nn.Sequential(nn.Linear(in_dim, hidden), nn.LayerNorm(hidden), nn.GELU())
@@ -641,12 +724,14 @@ def run_gpu_arm(arm_name: str, records, records_v2_chem, y_vals, folds, model_na
                 nn.Linear(hidden * 2 + 2, hidden), nn.LayerNorm(hidden), nn.GELU(), nn.Dropout(0.15), nn.Linear(hidden, 1)
             )
 
-        def forward(self, xg, adj, mask, dose):
+        def forward(self, xg, adj_pack, mask, dose):
+            B = xg.shape[0]
             h = self.in_proj(xg) * mask.unsqueeze(-1)
+            H = h.shape[-1]
             for conv, ln in zip((self.conv1, self.conv2, self.conv3), self.norms):
-                h_as = conv(h[:, :MAX_STRAND_LEN_V2, :].transpose(1, 2)).transpose(1, 2)
-                h_ss = conv(h[:, MAX_STRAND_LEN_V2:, :].transpose(1, 2)).transpose(1, 2)
-                msg = torch.cat([h_as, h_ss], dim=1)
+                # Fused single Conv1d across both strands [2*B, H, L] (mathematically identical, 2x fewer launches)
+                h_2s = h.view(B * 2, MAX_STRAND_LEN_V2, H).transpose(1, 2)
+                msg = conv(h_2s).transpose(1, 2).reshape(B, MAX_NODES_V2, H)
                 h = F.gelu(ln(h + F.dropout(msg, p=0.10, training=self.training))) * mask.unsqueeze(-1)
             logits = self.attn_gate(h).squeeze(-1).masked_fill(mask < 0.5, -1e9)
             alpha = torch.softmax(logits, dim=-1).unsqueeze(-1)
@@ -657,6 +742,8 @@ def run_gpu_arm(arm_name: str, records, records_v2_chem, y_vals, folds, model_na
             return self.head(torch.cat([g_attn, g_mean, dose], dim=-1)).squeeze(-1)
 
     class RelationalModGNNV2(nn.Module):
+        uses_adj = True
+
         def __init__(self, in_dim: int = NODE_FEAT_DIM, hidden: int = 64, layers: int = 3, zero_mods: bool = False, zero_cross_edges: bool = False):
             super().__init__()
             self.zero_mods = zero_mods
@@ -674,25 +761,43 @@ def run_gpu_arm(arm_name: str, records, records_v2_chem, y_vals, folds, model_na
                 nn.Linear(hidden * 2 + 2, hidden), nn.LayerNorm(hidden), nn.GELU(), nn.Dropout(0.15), nn.Linear(hidden, 1)
             )
 
-        def forward(self, xg, adj, mask, dose):
-            adj_use = adj
+        def forward(self, xg, adj_pack, mask, dose):
+            bp, bn, pidx, pw = adj_pack
             if self.zero_mods:
                 xg = xg.clone()
                 xg[:, :, MOD_FEAT_SLICE] = 0.0
-                adj_use = adj_use.clone()
-                adj_use[:, 0] = torch.clamp(adj_use[:, 0] + adj_use[:, 1], max=1.0)
-                adj_use[:, 1] = 0.0
-            if self.zero_cross_edges:
-                adj_use = adj_use.clone()
-                adj_use[:, 2] = 0.0
-                adj_use[:, 3] = 0.0
+                bp0 = torch.clamp(bp[:, 0] + bp[:, 1], max=1.0).unsqueeze(-1)
+                bn0 = torch.clamp(bn[:, 0] + bn[:, 1], max=1.0).unsqueeze(-1)
+                bp1 = None
+                bn1 = None
+            else:
+                bp0, bp1 = bp[:, 0].unsqueeze(-1), bp[:, 1].unsqueeze(-1)
+                bn0, bn1 = bn[:, 0].unsqueeze(-1), bn[:, 1].unsqueeze(-1)
+            pw0 = None if self.zero_cross_edges else pw[:, 0].unsqueeze(-1)
+            pw1 = None if self.zero_cross_edges else pw[:, 1].unsqueeze(-1)
+
             h = self.in_proj(xg) * mask.unsqueeze(-1)
+            H = h.shape[-1]
+            pidx_exp = None if self.zero_cross_edges else pidx.unsqueeze(-1).expand(-1, -1, H)
+            z_pad = h.new_zeros((h.shape[0], 1, H))
+
             for l_idx in range(len(self.self_lin)):
                 msg = self.self_lin[l_idx](h)
-                for r_idx in range(NUM_RELATIONS):
-                    nbr = torch.bmm(adj_use[:, r_idx], h)
-                    msg = msg + self.rel_lin[l_idx][r_idx](nbr)
+                h_prev = torch.cat([z_pad, h[:, :-1, :]], dim=1)
+                h_next = torch.cat([h[:, 1:, :], z_pad], dim=1)
+                # Relation 0: PO backbone
+                nbr0 = bp0 * h_prev + bn0 * h_next
+                msg = msg + self.rel_lin[l_idx][0](nbr0)
+                # Relation 1: PS backbone
+                if bp1 is not None:
+                    nbr1 = bp1 * h_prev + bn1 * h_next
+                    msg = msg + self.rel_lin[l_idx][1](nbr1)
+                # Relations 2 & 3: WC & Wobble/Mismatch cross-strand edges
+                if not self.zero_cross_edges:
+                    h_pair = h.gather(1, pidx_exp)
+                    msg = msg + self.rel_lin[l_idx][2](pw0 * h_pair) + self.rel_lin[l_idx][3](pw1 * h_pair)
                 h = F.gelu(self.norms[l_idx](h + F.dropout(msg, p=0.10, training=self.training))) * mask.unsqueeze(-1)
+
             logits = self.attn_gate(h).squeeze(-1).masked_fill(mask < 0.5, -1e9)
             alpha = torch.softmax(logits, dim=-1).unsqueeze(-1)
             g_attn = (h * alpha).sum(dim=1)
@@ -708,20 +813,29 @@ def run_gpu_arm(arm_name: str, records, records_v2_chem, y_vals, folds, model_na
         "M1_ModGNN_Full": lambda: RelationalModGNNV2(NODE_FEAT_DIM, hidden=64, layers=3, zero_mods=False),
     }
 
+    def slice_adj(idx_t):
+        return (bb_prev_t[idx_t], bb_next_t[idx_t], pair_idx_t[idx_t], pair_w_t[idx_t])
+
     arm_dir = run_dir / arm_name
     arm_dir.mkdir(parents=True, exist_ok=True)
     total_jobs = len(model_names) * len(folds) * len(seeds)
     done_jobs = 0
     ran_times = []
     preds_store = {m: {s: {} for s in seeds} for m in model_names}
+    amp_ctx = (lambda: torch.amp.autocast("cuda", dtype=torch.bfloat16)) if use_cuda else (lambda: torch.amp.autocast("cpu", enabled=False))
 
     for mname in model_names:
         ctor = ctors[mname]
         for f, tr_idx, te_idx in folds:
             tr_idx_t = torch.tensor(tr_idx, dtype=torch.long, device=device)
+            te_t = torch.tensor(te_idx, dtype=torch.long, device=device)
             dose_mu = dose_t_raw[tr_idx_t].mean(dim=0, keepdim=True)
             dose_sd = dose_t_raw[tr_idx_t].std(dim=0, keepdim=True).clamp(min=1e-5)
             dose_t = (dose_t_raw - dose_mu) / dose_sd
+
+            # Pre-slice outer test tensors ONCE per fold
+            te_X, te_mask, te_dose, te_y = X_graph_t[te_t], mask_t[te_t], dose_t[te_t], y_t[te_t]
+            te_adj = slice_adj(te_t) if mname != "B4_Pos1D_SeqMod" else None
 
             tr_by_cl = collections.defaultdict(list)
             for idx in tr_idx:
@@ -753,7 +867,7 @@ def run_gpu_arm(arm_name: str, records, records_v2_chem, y_vals, folds, model_na
 
                 torch.manual_seed(seed)
                 np.random.seed(seed)
-                if device.type == "cuda":
+                if use_cuda:
                     torch.cuda.manual_seed_all(seed)
 
                 model = ctor().to(device)
@@ -762,37 +876,49 @@ def run_gpu_arm(arm_name: str, records, records_v2_chem, y_vals, folds, model_na
 
                 in_tr_t = torch.tensor(in_tr, dtype=torch.long, device=device)
                 in_val_t = torch.tensor(in_val, dtype=torch.long, device=device)
-                te_t = torch.tensor(te_idx, dtype=torch.long, device=device)
 
+                # Pre-slice inner train & val contiguous tensors ONCE per job!
+                tr_X, tr_mask, tr_dose, tr_y = X_graph_t[in_tr_t], mask_t[in_tr_t], dose_t[in_tr_t], y_t[in_tr_t]
+                va_X, va_mask, va_dose, va_y = X_graph_t[in_val_t], mask_t[in_val_t], dose_t[in_val_t], y_t[in_val_t]
+                if model.uses_adj:
+                    tr_bp, tr_bn, tr_pi, tr_pw = slice_adj(in_tr_t)
+                    va_adj = slice_adj(in_val_t)
+                else:
+                    va_adj = None
+
+                n_tr = len(in_tr)
                 best_val_mae = 1e9
-                best_ho_preds = None
+                best_ho_preds_t = None
                 best_ho_mae = 1e9
                 best_ep = 1
 
                 for ep in range(1, epochs + 1):
                     model.train()
-                    perm = in_tr_t[torch.randperm(len(in_tr_t), device=device)]
-                    for start in range(0, len(perm), batch_size):
+                    perm = torch.randperm(n_tr, device=device)
+                    for start in range(0, n_tr, batch_size):
                         b = perm[start:start + batch_size]
+                        adj_b = (tr_bp[b], tr_bn[b], tr_pi[b], tr_pw[b]) if model.uses_adj else None
                         opt.zero_grad(set_to_none=True)
-                        pred = model(X_graph_t[b], adj_t[b], mask_t[b], dose_t[b])
-                        loss = F.smooth_l1_loss(pred, y_t[b], beta=0.08)
+                        with amp_ctx():
+                            pred = model(tr_X[b], adj_b, tr_mask[b], tr_dose[b])
+                            loss = F.smooth_l1_loss(pred, tr_y[b], beta=0.08)
                         loss.backward()
                         torch.nn.utils.clip_grad_norm_(model.parameters(), 2.0)
                         opt.step()
                     sched.step()
 
                     model.eval()
-                    with torch.no_grad():
-                        vp = model(X_graph_t[in_val_t], adj_t[in_val_t], mask_t[in_val_t], dose_t[in_val_t])
-                        v_mae = float((vp - y_t[in_val_t]).abs().mean().item() * 100.0)
+                    with torch.no_grad(), amp_ctx():
+                        vp = model(va_X, va_adj, va_mask, va_dose)
+                        v_mae = float((vp - va_y).abs().mean().item() * 100.0)
                         if v_mae < best_val_mae:
                             best_val_mae = v_mae
-                            tp = model(X_graph_t[te_t], adj_t[te_t], mask_t[te_t], dose_t[te_t])
-                            best_ho_mae = float((tp - y_t[te_t]).abs().mean().item() * 100.0)
+                            tp = model(te_X, te_adj, te_mask, te_dose)
+                            best_ho_mae = float((tp - te_y).abs().mean().item() * 100.0)
                             best_ep = ep
-                            best_ho_preds = (tp.detach().cpu().numpy() * 100.0).tolist()
+                            best_ho_preds_t = tp.detach().float()
 
+                best_ho_preds = (best_ho_preds_t.cpu().numpy() * 100.0).tolist()
                 job_dir.mkdir(parents=True, exist_ok=True)
                 pred_map = {str(idx): round(float(pv), 4) for idx, pv in zip(te_idx, best_ho_preds)}
                 done_flag.write_text(json.dumps({
