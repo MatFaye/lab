@@ -1,92 +1,367 @@
 {
   "record_id": "23457018",
   "status": "complete",
+  "meta_info": {
+    "primary_csv": "C:\\Users\\Fay\\math\\methods\\multi-source-regression\\stage5_top_tier\\outputs\\sirbench_cache\\siRBench_zenodo_v4_4098.csv",
+    "primary_columns": [
+      "siRNA",
+      "efficacy",
+      "source",
+      "cell_line"
+    ],
+    "data_zip_entries": [
+      "siRBench-data/agentomics/fold_0/inputs/test/data.csv",
+      "siRBench-data/agentomics/fold_0/inputs/test_hela_full/data.csv",
+      "siRBench-data/agentomics/fold_0/inputs/validation/data.csv",
+      "siRBench-data/agentomics/fold_0/predictions/test.csv",
+      "siRBench-data/agentomics/fold_0/predictions/test_hela_full.csv",
+      "siRBench-data/agentomics/fold_0/predictions/validation.csv",
+      "siRBench-data/agentomics/fold_1/inputs/test/data.csv",
+      "siRBench-data/agentomics/fold_1/inputs/test_hela_full/data.csv",
+      "siRBench-data/agentomics/fold_1/inputs/validation/data.csv",
+      "siRBench-data/agentomics/fold_1/predictions/test.csv",
+      "siRBench-data/agentomics/fold_1/predictions/test_hela_full.csv",
+      "siRBench-data/agentomics/fold_1/predictions/validation.csv",
+      "siRBench-data/agentomics/fold_2/inputs/test/data.csv",
+      "siRBench-data/agentomics/fold_2/inputs/test_hela_full/data.csv",
+      "siRBench-data/agentomics/fold_2/inputs/validation/data.csv",
+      "siRBench-data/agentomics/fold_2/predictions/test.csv",
+      "siRBench-data/agentomics/fold_2/predictions/test_hela_full.csv",
+      "siRBench-data/agentomics/fold_2/predictions/validation.csv",
+      "siRBench-data/agentomics/fold_3/inputs/test/data.csv",
+      "siRBench-data/agentomics/fold_3/inputs/test_hela_full/data.csv",
+      "siRBench-data/agentomics/fold_3/inputs/validation/data.csv",
+      "siRBench-data/agentomics/fold_3/predictions/test.csv",
+      "siRBench-data/agentomics/fold_3/predictions/test_hela_full.csv",
+      "siRBench-data/agentomics/fold_3/predictions/validation.csv",
+      "siRBench-data/agentomics/fold_4/inputs/test/data.csv",
+      "siRBench-data/agentomics/fold_4/inputs/test_hela_full/data.csv",
+      "siRBench-data/agentomics/fold_4/inputs/validation/data.csv",
+      "siRBench-data/agentomics/fold_4/predictions/test.csv",
+      "siRBench-data/agentomics/fold_4/predictions/test_hela_full.csv",
+      "siRBench-data/agentomics/fold_4/predictions/validation.csv"
+    ],
+    "source": "siRBench-data.zip::siRBench-data/evaluation/baselines-v1/predictions.csv",
+    "id_col": "record_id",
+    "data_columns": [
+      "tool",
+      "axis",
+      "fold",
+      "training_seed",
+      "cohort",
+      "record_id",
+      "label",
+      "pred_label"
+    ]
+  },
   "meta_n_rows": 4098,
-  "meta_n_datasets": 11,
-  "meta_n_clusters_15mer": 1993,
+  "meta_n_datasets": 1,
+  "meta_n_clusters_15mer": 4098,
   "common_test_n_ids": 3051,
   "test_common_estimands": {
     "Ridge_Base": {
-      "n_matched": 0
+      "n_matched": 3051,
+      "n_datasets": 1,
+      "n_clusters_15mer": 3051,
+      "equal_row_mae_pp": 12.2416,
+      "equal_dataset_mae_pp": 12.2416,
+      "equal_cluster_mae_pp": 12.2416,
+      "row_medae_pp": 10.1433,
+      "rmse_pp": 15.5655,
+      "within_dataset_Ah": 0.7176,
+      "within_dataset_tau_b": 0.4319,
+      "dataset_counts": {
+        "ALL": 3051
+      },
+      "per_dataset_mae_pp": {
+        "ALL": 12.2416
+      },
+      "lodo_equal_row_mae_pp": {},
+      "lodo_equal_dataset_mae_pp": {}
     },
     "TabPFN_Base": {
-      "n_matched": 0
+      "n_matched": 3051,
+      "n_datasets": 1,
+      "n_clusters_15mer": 3051,
+      "equal_row_mae_pp": 11.6883,
+      "equal_dataset_mae_pp": 11.6883,
+      "equal_cluster_mae_pp": 11.6883,
+      "row_medae_pp": 9.5359,
+      "rmse_pp": 14.9905,
+      "within_dataset_Ah": 0.7327,
+      "within_dataset_tau_b": 0.4619,
+      "dataset_counts": {
+        "ALL": 3051
+      },
+      "per_dataset_mae_pp": {
+        "ALL": 11.6883
+      },
+      "lodo_equal_row_mae_pp": {},
+      "lodo_equal_dataset_mae_pp": {}
     }
   },
   "test_common_rankings": {
-    "equal_row_mae_pp": [],
-    "equal_dataset_mae_pp": [],
-    "equal_cluster_mae_pp": [],
-    "row_medae_pp": [],
-    "within_dataset_Ah": []
+    "equal_row_mae_pp": [
+      {
+        "rank": 1,
+        "model": "TabPFN_Base",
+        "value": 11.6883
+      },
+      {
+        "rank": 2,
+        "model": "Ridge_Base",
+        "value": 12.2416
+      }
+    ],
+    "equal_dataset_mae_pp": [
+      {
+        "rank": 1,
+        "model": "TabPFN_Base",
+        "value": 11.6883
+      },
+      {
+        "rank": 2,
+        "model": "Ridge_Base",
+        "value": 12.2416
+      }
+    ],
+    "equal_cluster_mae_pp": [
+      {
+        "rank": 1,
+        "model": "TabPFN_Base",
+        "value": 11.6883
+      },
+      {
+        "rank": 2,
+        "model": "Ridge_Base",
+        "value": 12.2416
+      }
+    ],
+    "row_medae_pp": [
+      {
+        "rank": 1,
+        "model": "TabPFN_Base",
+        "value": 9.5359
+      },
+      {
+        "rank": 2,
+        "model": "Ridge_Base",
+        "value": 10.1433
+      }
+    ],
+    "within_dataset_Ah": [
+      {
+        "rank": 1,
+        "model": "TabPFN_Base",
+        "value": 0.7327
+      },
+      {
+        "rank": 2,
+        "model": "Ridge_Base",
+        "value": 0.7176
+      }
+    ]
   },
   "test_all_available": {
     "Ridge_Base": {
-      "n_matched": 0
+      "n_matched": 3051,
+      "n_datasets": 1,
+      "n_clusters_15mer": 3051,
+      "equal_row_mae_pp": 12.2416,
+      "equal_dataset_mae_pp": 12.2416,
+      "equal_cluster_mae_pp": 12.2416,
+      "row_medae_pp": 10.1433,
+      "rmse_pp": 15.5655,
+      "within_dataset_Ah": 0.7176,
+      "within_dataset_tau_b": 0.4319,
+      "dataset_counts": {
+        "ALL": 3051
+      },
+      "per_dataset_mae_pp": {
+        "ALL": 12.2416
+      },
+      "lodo_equal_row_mae_pp": {},
+      "lodo_equal_dataset_mae_pp": {}
     },
     "TabPFN_Base": {
-      "n_matched": 0
+      "n_matched": 3051,
+      "n_datasets": 1,
+      "n_clusters_15mer": 3051,
+      "equal_row_mae_pp": 11.6883,
+      "equal_dataset_mae_pp": 11.6883,
+      "equal_cluster_mae_pp": 11.6883,
+      "row_medae_pp": 9.5359,
+      "rmse_pp": 14.9905,
+      "within_dataset_Ah": 0.7327,
+      "within_dataset_tau_b": 0.4619,
+      "dataset_counts": {
+        "ALL": 3051
+      },
+      "per_dataset_mae_pp": {
+        "ALL": 11.6883
+      },
+      "lodo_equal_row_mae_pp": {},
+      "lodo_equal_dataset_mae_pp": {}
     }
   },
   "hela_holdout_estimands": {
     "Ridge_Base": {
-      "n_matched": 0
+      "n_matched": 1047,
+      "n_datasets": 1,
+      "n_clusters_15mer": 1047,
+      "equal_row_mae_pp": 16.2933,
+      "equal_dataset_mae_pp": 16.2933,
+      "equal_cluster_mae_pp": 16.2933,
+      "row_medae_pp": 14.3655,
+      "rmse_pp": 20.0167,
+      "within_dataset_Ah": 0.7002,
+      "within_dataset_tau_b": 0.3979,
+      "dataset_counts": {
+        "ALL": 1047
+      },
+      "per_dataset_mae_pp": {
+        "ALL": 16.2933
+      },
+      "lodo_equal_row_mae_pp": {},
+      "lodo_equal_dataset_mae_pp": {}
     },
     "TabPFN_Base": {
-      "n_matched": 0
+      "n_matched": 1047,
+      "n_datasets": 1,
+      "n_clusters_15mer": 1047,
+      "equal_row_mae_pp": 15.8134,
+      "equal_dataset_mae_pp": 15.8134,
+      "equal_cluster_mae_pp": 15.8134,
+      "row_medae_pp": 13.9687,
+      "rmse_pp": 19.4648,
+      "within_dataset_Ah": 0.7257,
+      "within_dataset_tau_b": 0.4487,
+      "dataset_counts": {
+        "ALL": 1047
+      },
+      "per_dataset_mae_pp": {
+        "ALL": 15.8134
+      },
+      "lodo_equal_row_mae_pp": {},
+      "lodo_equal_dataset_mae_pp": {}
     }
   },
   "diagnostics": [
     {
-      "zip": "siRBench-gnn4sirna.zip",
-      "n_csv": 0,
-      "sample_entries": [],
-      "submodels": []
-    },
-    {
-      "zip": "siRBench-attsioff.zip",
-      "n_csv": 0,
-      "sample_entries": [],
-      "submodels": []
-    },
-    {
-      "zip": "siRBench-sirnadiscovery.zip",
-      "n_csv": 0,
-      "sample_entries": [],
-      "submodels": []
-    },
-    {
-      "zip": "siRBench-oligoformer.zip",
-      "n_csv": 0,
-      "sample_entries": [],
-      "submodels": []
-    },
-    {
-      "zip": "siRBench-ensirna.zip",
-      "n_csv": 0,
-      "sample_entries": [],
-      "submodels": []
-    },
-    {
       "zip": "siRBench-feature-study.zip",
-      "n_csv": 432,
-      "sample_entries": [
-        "siRBench_feature_study/runs/base/fold_0/seed_0/hela_predictions.csv",
-        "siRBench_feature_study/runs/base/fold_0/seed_0/hela_ridge_predictions.csv",
-        "siRBench_feature_study/runs/base/fold_0/seed_0/test_predictions.csv",
-        "siRBench_feature_study/runs/base/fold_0/seed_0/test_ridge_predictions.csv",
-        "siRBench_feature_study/runs/base/fold_0/seed_0/validation_predictions.csv",
-        "siRBench_feature_study/runs/base/fold_0/seed_1/hela_predictions.csv",
-        "siRBench_feature_study/runs/base/fold_0/seed_1/test_predictions.csv",
-        "siRBench_feature_study/runs/base/fold_0/seed_1/validation_predictions.csv",
-        "siRBench_feature_study/runs/base/fold_0/seed_2/hela_predictions.csv",
-        "siRBench_feature_study/runs/base/fold_0/seed_2/test_predictions.csv",
-        "siRBench_feature_study/runs/base/fold_0/seed_2/validation_predictions.csv",
-        "siRBench_feature_study/runs/base/fold_1/seed_0/hela_predictions.csv",
-        "siRBench_feature_study/runs/base/fold_1/seed_0/hela_ridge_predictions.csv",
-        "siRBench_feature_study/runs/base/fold_1/seed_0/test_predictions.csv",
-        "siRBench_feature_study/runs/base/fold_1/seed_0/test_ridge_predictions.csv"
+      "total_entries": 1094,
+      "n_tabular": 488,
+      "sample_all_entries": [
+        "siRBench_feature_study/analysis/analysis_manifest.json",
+        "siRBench_feature_study/analysis/baseline_replay.csv",
+        "siRBench_feature_study/analysis/bootstrap_draws_hela_full.npz",
+        "siRBench_feature_study/analysis/bootstrap_draws_test.npz",
+        "siRBench_feature_study/analysis/group_bootstrap.csv",
+        "siRBench_feature_study/analysis/metric_summary.csv",
+        "siRBench_feature_study/analysis/paired_differences.csv",
+        "siRBench_feature_study/analysis/predictions_with_metadata.csv.gz",
+        "siRBench_feature_study/analysis/replicate_dispersion.csv",
+        "siRBench_feature_study/analysis/replicate_metrics.csv",
+        "siRBench_feature_study/analysis/run_audit.csv",
+        "siRBench_feature_study/code/.gitattributes",
+        "siRBench_feature_study/code/.gitignore",
+        "siRBench_feature_study/code/LICENSE",
+        "siRBench_feature_study/code/README.md",
+        "siRBench_feature_study/code/benchmark/README.md",
+        "siRBench_feature_study/code/benchmark/baselines.py",
+        "siRBench_feature_study/code/benchmark/evaluate.py",
+        "siRBench_feature_study/code/benchmark/evaluate_predictions.py",
+        "siRBench_feature_study/code/benchmark/feature_groups/README.md",
+        "siRBench_feature_study/code/benchmark/feature_groups/analyze.py",
+        "siRBench_feature_study/code/benchmark/feature_groups/plot_primary.py",
+        "siRBench_feature_study/code/benchmark/feature_groups/prepare.py",
+        "siRBench_feature_study/code/benchmark/feature_groups/report.py",
+        "siRBench_feature_study/code/benchmark/feature_groups/run.py"
       ],
+      "sample_tabular_schemas": {
+        "siRBench_feature_study/analysis/baseline_replay.csv": {
+          "n_rows": 45,
+          "columns": [
+            "fold",
+            "seed",
+            "cohort",
+            "n",
+            "same_gpu_as_original",
+            "max_absolute_difference"
+          ]
+        },
+        "siRBench_feature_study/analysis/group_bootstrap.csv": {
+          "n_rows": 168,
+          "columns": [
+            "tool",
+            "cohort",
+            "metric",
+            "estimate",
+            "ci_lower",
+            "ci_upper",
+            "finite_draws",
+            "bootstrap_draws",
+            "clusters"
+          ]
+        },
+        "siRBench_feature_study/analysis/metric_summary.csv": {
+          "n_rows": 280,
+          "columns": [
+            "tool",
+            "comparison_role",
+            "axis",
+            "cohort",
+            "stratum",
+            "stratum_value",
+            "pearson_r_mean",
+            "pearson_r_std",
+            "pearson_r_count",
+            "spearman_rho_mean",
+            "spearman_rho_std",
+            "spearman_rho_count",
+            "r2_mean",
+            "r2_std",
+            "r2_count",
+            "mse_mean",
+            "mse_std",
+            "mse_count",
+            "mae_mean",
+            "mae_std"
+          ]
+        },
+        "siRBench_feature_study/analysis/paired_differences.csv": {
+          "n_rows": 1092,
+          "columns": [
+            "left",
+            "right",
+            "cohort",
+            "metric",
+            "estimate_left_minus_right",
+            "ci_lower_left_minus_right",
+            "ci_upper_left_minus_right",
+            "finite_draws",
+            "bootstrap_draws"
+          ]
+        },
+        "siRBench_feature_study/analysis/replicate_dispersion.csv": {
+          "n_rows": 4200,
+          "columns": [
+            "tool",
+            "comparison_role",
+            "axis",
+            "cohort",
+            "stratum",
+            "stratum_value",
+            "metric",
+            "evaluation_fold",
+            "mean",
+            "sd",
+            "finite_replicates",
+            "total_replicates",
+            "variation"
+          ]
+        }
+      },
       "submodels": [
         {
           "key": "TabPFN_Base__hela",
@@ -109,7 +384,177 @@
           "n_files": 5
         }
       ]
+    },
+    {
+      "zip": "siRBench-gnn4sirna.zip",
+      "total_entries": 74,
+      "n_tabular": 0,
+      "sample_all_entries": [
+        "siRBench-models/predictors/gnn4sirna/gnn-full-extent-v1/grouped/fold_0/seed_0/model.keras",
+        "siRBench-models/predictors/gnn4sirna/gnn-full-extent-v1/grouped/fold_0/seed_0/train_meta.json",
+        "siRBench-models/predictors/gnn4sirna/gnn-full-extent-v1/grouped/fold_0/seed_1/model.keras",
+        "siRBench-models/predictors/gnn4sirna/gnn-full-extent-v1/grouped/fold_0/seed_1/train_meta.json",
+        "siRBench-models/predictors/gnn4sirna/gnn-full-extent-v1/grouped/fold_0/seed_2/model.keras",
+        "siRBench-models/predictors/gnn4sirna/gnn-full-extent-v1/grouped/fold_0/seed_2/train_meta.json",
+        "siRBench-models/predictors/gnn4sirna/gnn-original-schedule-v1/grouped/fold_0/seed_0/model.keras",
+        "siRBench-models/predictors/gnn4sirna/gnn-original-schedule-v1/grouped/fold_0/seed_0/train_meta.json",
+        "siRBench-models/predictors/gnn4sirna/gnn-original-schedule-v1/grouped/fold_0/seed_1/model.keras",
+        "siRBench-models/predictors/gnn4sirna/gnn-original-schedule-v1/grouped/fold_0/seed_1/train_meta.json",
+        "siRBench-models/predictors/gnn4sirna/gnn-original-schedule-v1/grouped/fold_0/seed_2/model.keras",
+        "siRBench-models/predictors/gnn4sirna/gnn-original-schedule-v1/grouped/fold_0/seed_2/train_meta.json",
+        "siRBench-models/predictors/gnn4sirna/primary/grouped/fold_0/seed_0/model.keras",
+        "siRBench-models/predictors/gnn4sirna/primary/grouped/fold_0/seed_0/train_meta.json",
+        "siRBench-models/predictors/gnn4sirna/primary/grouped/fold_0/seed_1/model.keras",
+        "siRBench-models/predictors/gnn4sirna/primary/grouped/fold_0/seed_1/train_meta.json",
+        "siRBench-models/predictors/gnn4sirna/primary/grouped/fold_0/seed_2/model.keras",
+        "siRBench-models/predictors/gnn4sirna/primary/grouped/fold_0/seed_2/train_meta.json",
+        "siRBench-models/predictors/gnn4sirna/primary/grouped/fold_1/seed_0/model.keras",
+        "siRBench-models/predictors/gnn4sirna/primary/grouped/fold_1/seed_0/train_meta.json",
+        "siRBench-models/predictors/gnn4sirna/primary/grouped/fold_1/seed_1/model.keras",
+        "siRBench-models/predictors/gnn4sirna/primary/grouped/fold_1/seed_1/train_meta.json",
+        "siRBench-models/predictors/gnn4sirna/primary/grouped/fold_1/seed_2/model.keras",
+        "siRBench-models/predictors/gnn4sirna/primary/grouped/fold_1/seed_2/train_meta.json",
+        "siRBench-models/predictors/gnn4sirna/primary/grouped/fold_2/seed_0/model.keras"
+      ],
+      "sample_tabular_schemas": {},
+      "submodels": []
+    },
+    {
+      "zip": "siRBench-attsioff.zip",
+      "total_entries": 128,
+      "n_tabular": 0,
+      "sample_all_entries": [
+        "siRBench-models/predictors/attsioff/node6_sensitivity/attsioff_extent_original/fold_0/seed_0/model.pt",
+        "siRBench-models/predictors/attsioff/node6_sensitivity/attsioff_extent_original/fold_0/seed_0/train_meta.json",
+        "siRBench-models/predictors/attsioff/node6_sensitivity/attsioff_extent_original/fold_0/seed_0/training_pssm.npy",
+        "siRBench-models/predictors/attsioff/node6_sensitivity/attsioff_extent_original/fold_0/seed_1/model.pt",
+        "siRBench-models/predictors/attsioff/node6_sensitivity/attsioff_extent_original/fold_0/seed_1/train_meta.json",
+        "siRBench-models/predictors/attsioff/node6_sensitivity/attsioff_extent_original/fold_0/seed_1/training_pssm.npy",
+        "siRBench-models/predictors/attsioff/node6_sensitivity/attsioff_extent_original/fold_0/seed_2/model.pt",
+        "siRBench-models/predictors/attsioff/node6_sensitivity/attsioff_extent_original/fold_0/seed_2/train_meta.json",
+        "siRBench-models/predictors/attsioff/node6_sensitivity/attsioff_extent_original/fold_0/seed_2/training_pssm.npy",
+        "siRBench-models/predictors/attsioff/node6_sensitivity/attsioff_extent_standardized/fold_0/seed_0/model.pt",
+        "siRBench-models/predictors/attsioff/node6_sensitivity/attsioff_extent_standardized/fold_0/seed_0/train_meta.json",
+        "siRBench-models/predictors/attsioff/node6_sensitivity/attsioff_extent_standardized/fold_0/seed_0/training_pssm.npy",
+        "siRBench-models/predictors/attsioff/node6_sensitivity/attsioff_extent_standardized/fold_0/seed_1/model.pt",
+        "siRBench-models/predictors/attsioff/node6_sensitivity/attsioff_extent_standardized/fold_0/seed_1/train_meta.json",
+        "siRBench-models/predictors/attsioff/node6_sensitivity/attsioff_extent_standardized/fold_0/seed_1/training_pssm.npy",
+        "siRBench-models/predictors/attsioff/node6_sensitivity/attsioff_extent_standardized/fold_0/seed_2/model.pt",
+        "siRBench-models/predictors/attsioff/node6_sensitivity/attsioff_extent_standardized/fold_0/seed_2/train_meta.json",
+        "siRBench-models/predictors/attsioff/node6_sensitivity/attsioff_extent_standardized/fold_0/seed_2/training_pssm.npy",
+        "siRBench-models/predictors/attsioff/node6_sensitivity/attsioff_original_schedule/fold_0/seed_0/model.pt",
+        "siRBench-models/predictors/attsioff/node6_sensitivity/attsioff_original_schedule/fold_0/seed_0/train_meta.json",
+        "siRBench-models/predictors/attsioff/node6_sensitivity/attsioff_original_schedule/fold_0/seed_0/training_pssm.npy",
+        "siRBench-models/predictors/attsioff/node6_sensitivity/attsioff_original_schedule/fold_0/seed_1/model.pt",
+        "siRBench-models/predictors/attsioff/node6_sensitivity/attsioff_original_schedule/fold_0/seed_1/train_meta.json",
+        "siRBench-models/predictors/attsioff/node6_sensitivity/attsioff_original_schedule/fold_0/seed_1/training_pssm.npy",
+        "siRBench-models/predictors/attsioff/node6_sensitivity/attsioff_original_schedule/fold_0/seed_2/model.pt"
+      ],
+      "sample_tabular_schemas": {},
+      "submodels": []
+    },
+    {
+      "zip": "siRBench-sirnadiscovery.zip",
+      "total_entries": 86,
+      "n_tabular": 0,
+      "sample_all_entries": [
+        "siRBench-models/predictors/sirnadiscovery/node6_sensitivity/sirnadiscovery_extent_original/fold_0/seed_0/model.keras",
+        "siRBench-models/predictors/sirnadiscovery/node6_sensitivity/sirnadiscovery_extent_original/fold_0/seed_0/train_meta.json",
+        "siRBench-models/predictors/sirnadiscovery/node6_sensitivity/sirnadiscovery_extent_original/fold_0/seed_1/model.keras",
+        "siRBench-models/predictors/sirnadiscovery/node6_sensitivity/sirnadiscovery_extent_original/fold_0/seed_1/train_meta.json",
+        "siRBench-models/predictors/sirnadiscovery/node6_sensitivity/sirnadiscovery_extent_original/fold_0/seed_2/model.keras",
+        "siRBench-models/predictors/sirnadiscovery/node6_sensitivity/sirnadiscovery_extent_original/fold_0/seed_2/train_meta.json",
+        "siRBench-models/predictors/sirnadiscovery/node6_sensitivity/sirnadiscovery_extent_standardized/fold_0/seed_0/model.keras",
+        "siRBench-models/predictors/sirnadiscovery/node6_sensitivity/sirnadiscovery_extent_standardized/fold_0/seed_0/train_meta.json",
+        "siRBench-models/predictors/sirnadiscovery/node6_sensitivity/sirnadiscovery_extent_standardized/fold_0/seed_1/model.keras",
+        "siRBench-models/predictors/sirnadiscovery/node6_sensitivity/sirnadiscovery_extent_standardized/fold_0/seed_1/train_meta.json",
+        "siRBench-models/predictors/sirnadiscovery/node6_sensitivity/sirnadiscovery_extent_standardized/fold_0/seed_2/model.keras",
+        "siRBench-models/predictors/sirnadiscovery/node6_sensitivity/sirnadiscovery_extent_standardized/fold_0/seed_2/train_meta.json",
+        "siRBench-models/predictors/sirnadiscovery/node6_sensitivity/sirnadiscovery_mrna_config38/fold_0/seed_0/model.keras",
+        "siRBench-models/predictors/sirnadiscovery/node6_sensitivity/sirnadiscovery_mrna_config38/fold_0/seed_0/train_meta.json",
+        "siRBench-models/predictors/sirnadiscovery/node6_sensitivity/sirnadiscovery_mrna_config38/fold_0/seed_1/model.keras",
+        "siRBench-models/predictors/sirnadiscovery/node6_sensitivity/sirnadiscovery_mrna_config38/fold_0/seed_1/train_meta.json",
+        "siRBench-models/predictors/sirnadiscovery/node6_sensitivity/sirnadiscovery_mrna_config38/fold_0/seed_2/model.keras",
+        "siRBench-models/predictors/sirnadiscovery/node6_sensitivity/sirnadiscovery_mrna_config38/fold_0/seed_2/train_meta.json",
+        "siRBench-models/predictors/sirnadiscovery/node6_sensitivity/sirnadiscovery_schedule26/fold_0/seed_0/model.keras",
+        "siRBench-models/predictors/sirnadiscovery/node6_sensitivity/sirnadiscovery_schedule26/fold_0/seed_0/train_meta.json",
+        "siRBench-models/predictors/sirnadiscovery/node6_sensitivity/sirnadiscovery_schedule26/fold_0/seed_1/model.keras",
+        "siRBench-models/predictors/sirnadiscovery/node6_sensitivity/sirnadiscovery_schedule26/fold_0/seed_1/train_meta.json",
+        "siRBench-models/predictors/sirnadiscovery/node6_sensitivity/sirnadiscovery_schedule26/fold_0/seed_2/model.keras",
+        "siRBench-models/predictors/sirnadiscovery/node6_sensitivity/sirnadiscovery_schedule26/fold_0/seed_2/train_meta.json",
+        "siRBench-models/predictors/sirnadiscovery/primary/grouped/fold_0/seed_0/model.keras"
+      ],
+      "sample_tabular_schemas": {},
+      "submodels": []
+    },
+    {
+      "zip": "siRBench-oligoformer.zip",
+      "total_entries": 68,
+      "n_tabular": 0,
+      "sample_all_entries": [
+        "siRBench-models/predictors/oligoformer/oligo_bert_original/grouped/fold_0/seed_0/model.pt",
+        "siRBench-models/predictors/oligoformer/oligo_bert_original/grouped/fold_0/seed_0/train_meta.json",
+        "siRBench-models/predictors/oligoformer/oligo_bert_original/grouped/fold_0/seed_1/model.pt",
+        "siRBench-models/predictors/oligoformer/oligo_bert_original/grouped/fold_0/seed_1/train_meta.json",
+        "siRBench-models/predictors/oligoformer/oligo_bert_original/grouped/fold_0/seed_2/model.pt",
+        "siRBench-models/predictors/oligoformer/oligo_bert_original/grouped/fold_0/seed_2/train_meta.json",
+        "siRBench-models/predictors/oligoformer/primary/grouped/fold_0/seed_0/model.pt",
+        "siRBench-models/predictors/oligoformer/primary/grouped/fold_0/seed_0/train_meta.json",
+        "siRBench-models/predictors/oligoformer/primary/grouped/fold_0/seed_1/model.pt",
+        "siRBench-models/predictors/oligoformer/primary/grouped/fold_0/seed_1/train_meta.json",
+        "siRBench-models/predictors/oligoformer/primary/grouped/fold_0/seed_2/model.pt",
+        "siRBench-models/predictors/oligoformer/primary/grouped/fold_0/seed_2/train_meta.json",
+        "siRBench-models/predictors/oligoformer/primary/grouped/fold_1/seed_0/model.pt",
+        "siRBench-models/predictors/oligoformer/primary/grouped/fold_1/seed_0/train_meta.json",
+        "siRBench-models/predictors/oligoformer/primary/grouped/fold_1/seed_1/model.pt",
+        "siRBench-models/predictors/oligoformer/primary/grouped/fold_1/seed_1/train_meta.json",
+        "siRBench-models/predictors/oligoformer/primary/grouped/fold_1/seed_2/model.pt",
+        "siRBench-models/predictors/oligoformer/primary/grouped/fold_1/seed_2/train_meta.json",
+        "siRBench-models/predictors/oligoformer/primary/grouped/fold_2/seed_0/model.pt",
+        "siRBench-models/predictors/oligoformer/primary/grouped/fold_2/seed_0/train_meta.json",
+        "siRBench-models/predictors/oligoformer/primary/grouped/fold_2/seed_1/model.pt",
+        "siRBench-models/predictors/oligoformer/primary/grouped/fold_2/seed_1/train_meta.json",
+        "siRBench-models/predictors/oligoformer/primary/grouped/fold_2/seed_2/model.pt",
+        "siRBench-models/predictors/oligoformer/primary/grouped/fold_2/seed_2/train_meta.json",
+        "siRBench-models/predictors/oligoformer/primary/grouped/fold_3/seed_0/model.pt"
+      ],
+      "sample_tabular_schemas": {},
+      "submodels": []
+    },
+    {
+      "zip": "siRBench-ensirna.zip",
+      "total_entries": 160,
+      "n_tabular": 0,
+      "sample_all_entries": [
+        "siRBench-models/predictors/ensirna/ensirna-context57/standardized/fold_0/seed_0/version_0/checkpoint/epoch54_step6270.ckpt",
+        "siRBench-models/predictors/ensirna/ensirna-context57/standardized/fold_0/seed_0/version_0/checkpoint/topk_map.txt",
+        "siRBench-models/predictors/ensirna/ensirna-context57/standardized/fold_0/seed_0/version_0/namespace.json",
+        "siRBench-models/predictors/ensirna/ensirna-context57/standardized/fold_0/seed_0/version_0/training_metadata.json",
+        "siRBench-models/predictors/ensirna/ensirna-context57/standardized/fold_0/seed_1/version_0/checkpoint/epoch28_step3306.ckpt",
+        "siRBench-models/predictors/ensirna/ensirna-context57/standardized/fold_0/seed_1/version_0/checkpoint/topk_map.txt",
+        "siRBench-models/predictors/ensirna/ensirna-context57/standardized/fold_0/seed_1/version_0/namespace.json",
+        "siRBench-models/predictors/ensirna/ensirna-context57/standardized/fold_0/seed_1/version_0/training_metadata.json",
+        "siRBench-models/predictors/ensirna/ensirna-context57/standardized/fold_0/seed_2/version_0/checkpoint/epoch31_step3648.ckpt",
+        "siRBench-models/predictors/ensirna/ensirna-context57/standardized/fold_0/seed_2/version_0/checkpoint/topk_map.txt",
+        "siRBench-models/predictors/ensirna/ensirna-context57/standardized/fold_0/seed_2/version_0/namespace.json",
+        "siRBench-models/predictors/ensirna/ensirna-context57/standardized/fold_0/seed_2/version_0/training_metadata.json",
+        "siRBench-models/predictors/ensirna/ensirna-context61/original/fold_0/seed_0/version_0/checkpoint/epoch44_step5130.ckpt",
+        "siRBench-models/predictors/ensirna/ensirna-context61/original/fold_0/seed_0/version_0/checkpoint/topk_map.txt",
+        "siRBench-models/predictors/ensirna/ensirna-context61/original/fold_0/seed_0/version_0/namespace.json",
+        "siRBench-models/predictors/ensirna/ensirna-context61/original/fold_0/seed_0/version_0/training_metadata.json",
+        "siRBench-models/predictors/ensirna/ensirna-context61/original/fold_0/seed_1/version_0/checkpoint/epoch28_step3306.ckpt",
+        "siRBench-models/predictors/ensirna/ensirna-context61/original/fold_0/seed_1/version_0/checkpoint/topk_map.txt",
+        "siRBench-models/predictors/ensirna/ensirna-context61/original/fold_0/seed_1/version_0/namespace.json",
+        "siRBench-models/predictors/ensirna/ensirna-context61/original/fold_0/seed_1/version_0/training_metadata.json",
+        "siRBench-models/predictors/ensirna/ensirna-context61/original/fold_0/seed_2/version_0/checkpoint/epoch48_step5586.ckpt",
+        "siRBench-models/predictors/ensirna/ensirna-context61/original/fold_0/seed_2/version_0/checkpoint/topk_map.txt",
+        "siRBench-models/predictors/ensirna/ensirna-context61/original/fold_0/seed_2/version_0/namespace.json",
+        "siRBench-models/predictors/ensirna/ensirna-context61/original/fold_0/seed_2/version_0/training_metadata.json",
+        "siRBench-models/predictors/ensirna/ensirna-stopping/grouped/fold_0/seed_0/version_0/checkpoint/epoch34_step4200.ckpt"
+      ],
+      "sample_tabular_schemas": {},
+      "submodels": []
     }
   ],
-  "runtime_sec": 415.17
+  "runtime_sec": 23.24
 }
