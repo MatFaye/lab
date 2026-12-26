@@ -597,6 +597,10 @@ def evaluate_track1_arm(records, y_eval, preds_by_model, seeds):
             "fam10_mae_sd": round(float(np.std(f10_l, ddof=1)), 4),
             "fam06_mae_mean": round(float(np.mean(f06_l)), 4),
             "fam06_mae_sd": round(float(np.std(f06_l, ddof=1)), 4),
+            "per_family_mae_mean": {
+                g: round(float(np.mean([per_seed_fam_mae[mname][s][gi] for s in seeds])), 4)
+                for gi, g in enumerate(fams)
+            },
         }
 
     def paired_t8(vals_a, vals_b):
@@ -646,6 +650,14 @@ def evaluate_track1_arm(records, y_eval, preds_by_model, seeds):
             f10_b.append(float(np.mean(aeb[fam_idx["FAM_10"]])))
             f06_a.append(float(np.mean(aea[fam_idx["FAM_06"]])))
             f06_b.append(float(np.mean(aeb[fam_idx["FAM_06"]])))
+        per_fam_d = {}
+        for gi, g in enumerate(fams):
+            dg_seeds = np.array([per_seed_fam_mae[a][s][gi] - per_seed_fam_mae[b][s][gi] for s in seeds], dtype=np.float64)
+            per_fam_d[g] = {
+                "n_rows": int(len(fam_idx[g])),
+                "mean_delta_pp": round(float(np.mean(dg_seeds)), 4),
+                "sd_pp": round(float(np.std(dg_seeds, ddof=1)), 4),
+            }
         cname = f"{a.split('_')[0]}_minus_{b.split('_')[0]}"
         contrasts[cname] = {
             "equal_family": paired_t8(ef_a, ef_b),
@@ -655,9 +667,14 @@ def evaluate_track1_arm(records, y_eval, preds_by_model, seeds):
             "eb_tau051": paired_t8(eb_a, eb_b),
             "fam10_only": paired_t8(f10_a, f10_b),
             "fam06_only": paired_t8(f06_a, f06_b),
+            "per_family_delta_pp": per_fam_d,
         }
 
-    return {"models": model_metrics, "contrasts": contrasts}
+    return {
+        "family_n_rows": {g: int(len(fam_idx[g])) for g in fams},
+        "models": model_metrics,
+        "contrasts": contrasts,
+    }
 
 
 def run_gpu_arm(arm_name: str, records, records_v2_chem, y_vals, folds, model_names, seeds, epochs, batch_size, device_arg, run_dir: Path, proto, fold_subset=None):
