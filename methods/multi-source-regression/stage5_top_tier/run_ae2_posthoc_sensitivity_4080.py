@@ -57,6 +57,7 @@ import math
 import random
 import re
 import statistics
+import subprocess
 import sys
 import time
 from pathlib import Path
@@ -660,7 +661,7 @@ def evaluate_track1_arm(records, y_eval, preds_by_model, seeds):
     return {"models": model_metrics, "contrasts": contrasts}
 
 
-def run_gpu_arm(arm_name: str, records, records_v2_chem, y_vals, folds, model_names, seeds, epochs, batch_size, device_arg, run_dir: Path, proto):
+def run_gpu_arm(arm_name: str, records, records_v2_chem, y_vals, folds, model_names, seeds, epochs, batch_size, device_arg, run_dir: Path, proto, fold_subset=None):
     import numpy as np
     import torch
     import torch.nn as nn
@@ -672,10 +673,11 @@ def run_gpu_arm(arm_name: str, records, records_v2_chem, y_vals, folds, model_na
         device = torch.device(device_arg)
     use_cuda = device.type == "cuda"
     if use_cuda:
-        torch.backends.cudnn.benchmark = True
         torch.set_float32_matmul_precision("high")
     dev_name = torch.cuda.get_device_name(0) if use_cuda else str(device)
-    print(f"\n=== [AE2 POST-HOC GPU FAST O(L)] arm={arm_name} | device={device} ({dev_name}) | N={len(records):,} | models={model_names} ===")
+    active_folds = [ft for ft in folds if fold_subset is None or ft[0] in fold_subset]
+    tag = f"folds={[ft[0] for ft in active_folds]}"
+    print(f"\n=== [AE2 POST-HOC GPU fp32] arm={arm_name} | {tag} | device={device} ({dev_name}) | N={len(records):,} | models={model_names} ===", flush=True)
 
     N = len(records)
     dose_np = np.asarray([[r["log_dose"], r["log_dose"] ** 2] for r in records], dtype=np.float32)
@@ -683,7 +685,6 @@ def run_gpu_arm(arm_name: str, records, records_v2_chem, y_vals, folds, model_na
 
     X_graph_np = np.zeros((N, MAX_NODES_V2, NODE_FEAT_DIM), dtype=np.float32)
     mask_np = np.zeros((N, MAX_NODES_V2), dtype=np.float32)
-    # Compact O(L) adjacency (53 MB vs 1,453 MB dense [N,4,54,54] -> bit-exact, 27x less VRAM traffic!)
     bb_prev_np = np.zeros((N, 2, MAX_NODES_V2), dtype=np.float32)
     bb_next_np = np.zeros((N, 2, MAX_NODES_V2), dtype=np.float32)
     pair_idx_np = np.zeros((N, MAX_NODES_V2), dtype=np.int64)
@@ -729,7 +730,6 @@ def run_gpu_arm(arm_name: str, records, records_v2_chem, y_vals, folds, model_na
             h = self.in_proj(xg) * mask.unsqueeze(-1)
             H = h.shape[-1]
             for conv, ln in zip((self.conv1, self.conv2, self.conv3), self.norms):
-                # Fused single Conv1d across both strands [2*B, H, L] (mathematically identical, 2x fewer launches)
                 h_2s = h.view(B * 2, MAX_STRAND_LEN_V2, H).transpose(1, 2)
                 msg = conv(h_2s).transpose(1, 2).reshape(B, MAX_NODES_V2, H)
                 h = F.gelu(ln(h + F.dropout(msg, p=0.10, training=self.training))) * mask.unsqueeze(-1)
@@ -785,14 +785,11 @@ def run_gpu_arm(arm_name: str, records, records_v2_chem, y_vals, folds, model_na
                 msg = self.self_lin[l_idx](h)
                 h_prev = torch.cat([z_pad, h[:, :-1, :]], dim=1)
                 h_next = torch.cat([h[:, 1:, :], z_pad], dim=1)
-                # Relation 0: PO backbone
                 nbr0 = bp0 * h_prev + bn0 * h_next
                 msg = msg + self.rel_lin[l_idx][0](nbr0)
-                # Relation 1: PS backbone
                 if bp1 is not None:
                     nbr1 = bp1 * h_prev + bn1 * h_next
                     msg = msg + self.rel_lin[l_idx][1](nbr1)
-                # Relations 2 & 3: WC & Wobble/Mismatch cross-strand edges
                 if not self.zero_cross_edges:
                     h_pair = h.gather(1, pidx_exp)
                     msg = msg + self.rel_lin[l_idx][2](pw0 * h_pair) + self.rel_lin[l_idx][3](pw1 * h_pair)
@@ -818,22 +815,20 @@ def run_gpu_arm(arm_name: str, records, records_v2_chem, y_vals, folds, model_na
 
     arm_dir = run_dir / arm_name
     arm_dir.mkdir(parents=True, exist_ok=True)
-    total_jobs = len(model_names) * len(folds) * len(seeds)
+    total_jobs = len(model_names) * len(active_folds) * len(seeds)
     done_jobs = 0
     ran_times = []
     preds_store = {m: {s: {} for s in seeds} for m in model_names}
-    amp_ctx = (lambda: torch.amp.autocast("cuda", dtype=torch.bfloat16)) if use_cuda else (lambda: torch.amp.autocast("cpu", enabled=False))
 
     for mname in model_names:
         ctor = ctors[mname]
-        for f, tr_idx, te_idx in folds:
+        for f, tr_idx, te_idx in active_folds:
             tr_idx_t = torch.tensor(tr_idx, dtype=torch.long, device=device)
             te_t = torch.tensor(te_idx, dtype=torch.long, device=device)
             dose_mu = dose_t_raw[tr_idx_t].mean(dim=0, keepdim=True)
             dose_sd = dose_t_raw[tr_idx_t].std(dim=0, keepdim=True).clamp(min=1e-5)
             dose_t = (dose_t_raw - dose_mu) / dose_sd
 
-            # Pre-slice outer test tensors ONCE per fold
             te_X, te_mask, te_dose, te_y = X_graph_t[te_t], mask_t[te_t], dose_t[te_t], y_t[te_t]
             te_adj = slice_adj(te_t) if mname != "B4_Pos1D_SeqMod" else None
 
@@ -853,7 +848,8 @@ def run_gpu_arm(arm_name: str, records, records_v2_chem, y_vals, folds, model_na
                     saved = json.loads(done_flag.read_text(encoding="utf-8"))
                     for k_s, v_p in saved["preds"].items():
                         preds_store[mname][seed][int(k_s)] = float(v_p)
-                    print(f"[{bar}] {done_jobs:3d}/{total_jobs} SKIP {arm_name}:{mname:21s} f={f} s={seed} mae={saved['ho_mae_pp']:.2f}", flush=True)
+                    if fold_subset is None:
+                        print(f"[{bar}] {done_jobs:3d}/{total_jobs} SKIP {arm_name}:{mname:21s} f={f} s={seed} mae={saved['ho_mae_pp']:.2f}", flush=True)
                     continue
 
                 t0 = time.time()
@@ -877,7 +873,6 @@ def run_gpu_arm(arm_name: str, records, records_v2_chem, y_vals, folds, model_na
                 in_tr_t = torch.tensor(in_tr, dtype=torch.long, device=device)
                 in_val_t = torch.tensor(in_val, dtype=torch.long, device=device)
 
-                # Pre-slice inner train & val contiguous tensors ONCE per job!
                 tr_X, tr_mask, tr_dose, tr_y = X_graph_t[in_tr_t], mask_t[in_tr_t], dose_t[in_tr_t], y_t[in_tr_t]
                 va_X, va_mask, va_dose, va_y = X_graph_t[in_val_t], mask_t[in_val_t], dose_t[in_val_t], y_t[in_val_t]
                 if model.uses_adj:
@@ -894,21 +889,24 @@ def run_gpu_arm(arm_name: str, records, records_v2_chem, y_vals, folds, model_na
 
                 for ep in range(1, epochs + 1):
                     model.train()
+                    # Single gather per epoch -> zero-copy contiguous views for all mini-batches!
                     perm = torch.randperm(n_tr, device=device)
+                    ep_X, ep_m, ep_d, ep_y = tr_X[perm], tr_mask[perm], tr_dose[perm], tr_y[perm]
+                    if model.uses_adj:
+                        ep_bp, ep_bn, ep_pi, ep_pw = tr_bp[perm], tr_bn[perm], tr_pi[perm], tr_pw[perm]
                     for start in range(0, n_tr, batch_size):
-                        b = perm[start:start + batch_size]
-                        adj_b = (tr_bp[b], tr_bn[b], tr_pi[b], tr_pw[b]) if model.uses_adj else None
+                        end = start + batch_size
+                        adj_b = (ep_bp[start:end], ep_bn[start:end], ep_pi[start:end], ep_pw[start:end]) if model.uses_adj else None
                         opt.zero_grad(set_to_none=True)
-                        with amp_ctx():
-                            pred = model(tr_X[b], adj_b, tr_mask[b], tr_dose[b])
-                            loss = F.smooth_l1_loss(pred, tr_y[b], beta=0.08)
+                        pred = model(ep_X[start:end], adj_b, ep_m[start:end], ep_d[start:end])
+                        loss = F.smooth_l1_loss(pred, ep_y[start:end], beta=0.08)
                         loss.backward()
                         torch.nn.utils.clip_grad_norm_(model.parameters(), 2.0)
                         opt.step()
                     sched.step()
 
                     model.eval()
-                    with torch.no_grad(), amp_ctx():
+                    with torch.inference_mode():
                         vp = model(va_X, va_adj, va_mask, va_dose)
                         v_mae = float((vp - va_y).abs().mean().item() * 100.0)
                         if v_mae < best_val_mae:
@@ -916,7 +914,7 @@ def run_gpu_arm(arm_name: str, records, records_v2_chem, y_vals, folds, model_na
                             tp = model(te_X, te_adj, te_mask, te_dose)
                             best_ho_mae = float((tp - te_y).abs().mean().item() * 100.0)
                             best_ep = ep
-                            best_ho_preds_t = tp.detach().float()
+                            best_ho_preds_t = tp.clone()
 
                 best_ho_preds = (best_ho_preds_t.cpu().numpy() * 100.0).tolist()
                 job_dir.mkdir(parents=True, exist_ok=True)
@@ -933,11 +931,13 @@ def run_gpu_arm(arm_name: str, records, records_v2_chem, y_vals, folds, model_na
                 ran_times.append(dt)
                 rem = (total_jobs - done_jobs) * (sum(ran_times[-12:]) / len(ran_times[-12:])) / 60.0
                 print(
-                    f"[{bar}] {done_jobs:3d}/{total_jobs} (ETA {rem:4.1f}m) "
+                    f"[F{f} {bar}] {done_jobs:3d}/{total_jobs} (ETA {rem:4.1f}m) "
                     f"{arm_name}:{mname:21s} f={f} s={seed} ep={best_ep:02d} ho_mae={best_ho_mae:5.2f} ({dt:.1f}s)",
                     flush=True,
                 )
 
+    if fold_subset is not None:
+        return None
     return evaluate_track1_arm(records, y_vals, preds_store, seeds)
 
 
@@ -950,6 +950,8 @@ def main():
     ap.add_argument("--device", default="auto")
     ap.add_argument("--epochs", type=int, default=40)
     ap.add_argument("--batch-size", type=int, default=256)
+    ap.add_argument("--workers", type=int, default=5, help="Parallel fold workers sharing RTX 4080 (~550MB VRAM each; 5 workers = ~4-5x faster)")
+    ap.add_argument("--fold-subset", default="", help="Internal: comma-separated fold indices for child worker")
     ap.add_argument("--run-dir", type=Path, default=DEFAULT_RUN_DIR)
     ap.add_argument("--out-json", type=Path, default=DEFAULT_OUT)
     args = ap.parse_args()
@@ -962,11 +964,41 @@ def main():
         raise SystemExit("Error: --cache-dir is required unless --self-test is passed.")
 
     t0 = time.time()
+    fold_subset = {int(x) for x in args.fold_subset.split(",") if x.strip()} if args.fold_subset else None
+
+    # Parallel 5-fold launcher: saturates RTX 4080 by overlapping 5 independent Python dispatch streams!
+    if (not args.audit_only) and (fold_subset is None) and args.workers > 1:
+        n_w = min(5, args.workers)
+        buckets = [[] for _ in range(n_w)]
+        for f in range(5):
+            buckets[f % n_w].append(str(f))
+        print(f"=== [AE2 PARALLEL LAUNCHER] Launching {n_w} concurrent GPU fold workers on {args.device} (buckets={buckets}) ===", flush=True)
+        procs = []
+        for b_folds in buckets:
+            cmd = [
+                sys.executable, str(Path(__file__).resolve()),
+                "--cache-dir", str(args.cache_dir),
+                "--arms", args.arms,
+                "--device", args.device,
+                "--epochs", str(args.epochs),
+                "--batch-size", str(args.batch_size),
+                "--workers", "1",
+                "--fold-subset", ",".join(b_folds),
+                "--run-dir", str(args.run_dir),
+                "--out-json", str(args.out_json),
+            ]
+            procs.append(subprocess.Popen(cmd))
+        failed = [p.wait() for p in procs]
+        if any(rc != 0 for rc in failed):
+            raise SystemExit(f"One or more parallel workers failed: returncodes={failed}")
+        print("=== [AE2 PARALLEL LAUNCHER] All fold workers finished! Aggregating final JSON... ===", flush=True)
+
     proto = load_mod(PROTO_PATH, "stage5_proto")
     records, records_v2_chem, id_to_mean_y, forensic = run_forensic_audit(args.cache_dir, proto)
 
-    print("=== [AE2 FORENSIC CENSUS] ===")
-    print(json.dumps(forensic, indent=2, ensure_ascii=False))
+    if fold_subset is None:
+        print("=== [AE2 FORENSIC CENSUS] ===", flush=True)
+        print(json.dumps(forensic, indent=2, ensure_ascii=False), flush=True)
 
     out_payload = {
         "status": "audit_only" if args.audit_only else "complete",
@@ -985,24 +1017,29 @@ def main():
         y_ukey_mean = [id_to_mean_y[r["id"]] for r in records]
 
         if args.arms in ("repr_fix", "both"):
-            out_payload["arms"]["arm_a_repr_fix_locked_y"] = run_gpu_arm(
+            res_a = run_gpu_arm(
                 "arm_a_repr_fix_locked_y",
                 records, records_v2_chem, y_locked, folds_t1,
                 ["B4_Pos1D_SeqMod", "M3_ModGNN_NoCrossEdge", "M1_ModGNN_Full", "M2_ModGNN_NoMod"],
-                seeds, args.epochs, args.batch_size, args.device, args.run_dir, proto,
+                seeds, args.epochs, args.batch_size, args.device, args.run_dir, proto, fold_subset=fold_subset,
             )
+            if res_a is not None:
+                out_payload["arms"]["arm_a_repr_fix_locked_y"] = res_a
         if args.arms in ("ukey_mean", "both"):
-            out_payload["arms"]["arm_b_repr_fix_ukey_mean_y"] = run_gpu_arm(
+            res_b = run_gpu_arm(
                 "arm_b_repr_fix_ukey_mean_y",
                 records, records_v2_chem, y_ukey_mean, folds_t1,
                 ["B4_Pos1D_SeqMod", "M3_ModGNN_NoCrossEdge", "M1_ModGNN_Full"],
-                seeds, args.epochs, args.batch_size, args.device, args.run_dir, proto,
+                seeds, args.epochs, args.batch_size, args.device, args.run_dir, proto, fold_subset=fold_subset,
             )
+            if res_b is not None:
+                out_payload["arms"]["arm_b_repr_fix_ukey_mean_y"] = res_b
 
-    out_payload["runtime_sec"] = round(time.time() - t0, 2)
-    args.out_json.parent.mkdir(parents=True, exist_ok=True)
-    args.out_json.write_text(json.dumps(out_payload, indent=2, ensure_ascii=False), encoding="utf-8")
-    print(f"\n=== Saved AE2 post-hoc sensitivity results -> {args.out_json} ({out_payload['runtime_sec']:.1f}s) ===")
+    if fold_subset is None:
+        out_payload["runtime_sec"] = round(time.time() - t0, 2)
+        args.out_json.parent.mkdir(parents=True, exist_ok=True)
+        args.out_json.write_text(json.dumps(out_payload, indent=2, ensure_ascii=False), encoding="utf-8")
+        print(f"\n=== Saved AE2 post-hoc sensitivity results -> {args.out_json} ({out_payload['runtime_sec']:.1f}s) ===", flush=True)
 
 
 if __name__ == "__main__":
