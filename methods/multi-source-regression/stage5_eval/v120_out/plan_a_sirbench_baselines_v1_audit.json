@@ -1,0 +1,1856 @@
+{
+  "status": "complete",
+  "source_table": "siRBench-data/evaluation/baselines-v1/predictions.csv",
+  "meta_info": {
+    "data_zip_non_agentomics_csvs": [
+      "siRBench-data/curation/data/composition.csv",
+      "siRBench-data/curation/data/exact_overlap.csv",
+      "siRBench-data/curation/data/input_manifest.csv",
+      "siRBench-data/curation/data/records.csv",
+      "siRBench-data/curation/data/revised-cohorts-v1/cohort_summary.csv",
+      "siRBench-data/curation/data/revised-cohorts-v1/nonhela_group_sizes.csv",
+      "siRBench-data/curation/data/revised-cohorts-v1/source_cell_summary.csv",
+      "siRBench-data/curation/data/similar_sequence_pairs.csv",
+      "siRBench-data/curation/provenance/context_variant_evidence.csv",
+      "siRBench-data/curation/provenance/mix_conflict_evidence.csv",
+      "siRBench-data/curation/provenance/rarer_source_policy_evidence.csv",
+      "siRBench-data/curation/provenance/shabalina_prefinal_missing_contexts.csv",
+      "siRBench-data/curation/provenance/source_row_audit.csv",
+      "siRBench-data/curation/targets/record_targets.csv",
+      "siRBench-data/curation/targets/references.csv",
+      "siRBench-data/curation/targets/target_candidates.csv",
+      "siRBench-data/datasets/corrected-v1/RNA_AGO2/mRNA_AGO2.csv",
+      "siRBench-data/datasets/corrected-v1/RNA_AGO2/siRNA_AGO2.csv",
+      "siRBench-data/datasets/corrected-v1/records_base.csv",
+      "siRBench-data/datasets/corrected-v1/records_features.csv",
+      "siRBench-data/datasets/corrected-v1/takayuki_corrections.csv",
+      "siRBench-data/datasets/input-extents-v2/context59_eligible.csv",
+      "siRBench-data/datasets/input-extents-v2/context61_eligible.csv",
+      "siRBench-data/datasets/input-extents-v2/extent_candidates.csv",
+      "siRBench-data/datasets/input-extents-v2/full_mRNA_eligible.csv",
+      "siRBench-data/evaluation/baselines-v1/predictions.csv",
+      "siRBench-data/evaluation/protocol-v1/grouped/fold_0/test.csv",
+      "siRBench-data/evaluation/protocol-v1/grouped/fold_0/train.csv",
+      "siRBench-data/evaluation/protocol-v1/grouped/fold_0/val.csv",
+      "siRBench-data/evaluation/protocol-v1/grouped/fold_1/test.csv",
+      "siRBench-data/evaluation/protocol-v1/grouped/fold_1/train.csv",
+      "siRBench-data/evaluation/protocol-v1/grouped/fold_1/val.csv",
+      "siRBench-data/evaluation/protocol-v1/grouped/fold_2/test.csv",
+      "siRBench-data/evaluation/protocol-v1/grouped/fold_2/train.csv",
+      "siRBench-data/evaluation/protocol-v1/grouped/fold_2/val.csv",
+      "siRBench-data/evaluation/protocol-v1/grouped/fold_3/test.csv",
+      "siRBench-data/evaluation/protocol-v1/grouped/fold_3/train.csv",
+      "siRBench-data/evaluation/protocol-v1/grouped/fold_3/val.csv",
+      "siRBench-data/evaluation/protocol-v1/grouped/fold_4/test.csv",
+      "siRBench-data/evaluation/protocol-v1/grouped/fold_4/train.csv"
+    ],
+    "meta_source": "siRBench-data.zip::siRBench-data/curation/data/records.csv",
+    "meta_columns": [
+      "record_id",
+      "legacy_split",
+      "released_file",
+      "released_line",
+      "hela_aligned",
+      "siRNA",
+      "mRNA",
+      "extended_mRNA",
+      "efficiency",
+      "source",
+      "cell_line",
+      "ends",
+      "DG_total",
+      "DH_total",
+      "DG_pos1",
+      "DG_pos2",
+      "DG_pos3",
+      "DG_pos4",
+      "DG_pos5",
+      "DG_pos6",
+      "DG_pos7",
+      "DG_pos8",
+      "DG_pos9",
+      "DG_pos10",
+      "DG_pos11",
+      "DG_pos12",
+      "DG_pos13",
+      "DG_pos14",
+      "DG_pos15",
+      "DG_pos16",
+      "DG_pos17",
+      "DG_pos18",
+      "DH_pos1",
+      "DH_pos2",
+      "DH_pos3",
+      "DH_pos4",
+      "DH_pos5",
+      "DH_pos6",
+      "DH_pos7",
+      "DH_pos8",
+      "DH_pos9",
+      "DH_pos10",
+      "DH_pos11",
+      "DH_pos12",
+      "DH_pos13",
+      "DH_pos14",
+      "DH_pos15",
+      "DH_pos16",
+      "DH_pos17",
+      "DH_pos18",
+      "single_energy_total",
+      "single_energy_pos1",
+      "single_energy_pos2",
+      "single_energy_pos3",
+      "single_energy_pos4",
+      "single_energy_pos5",
+      "single_energy_pos6",
+      "single_energy_pos7",
+      "single_energy_pos8",
+      "single_energy_pos9",
+      "single_energy_pos10",
+      "single_energy_pos11",
+      "single_energy_pos12",
+      "single_energy_pos13",
+      "single_energy_pos14",
+      "single_energy_pos15",
+      "single_energy_pos16",
+      "single_energy_pos17",
+      "single_energy_pos18",
+      "single_energy_pos19",
+      "duplex_energy_total",
+      "duplex_energy_sirna_pos1",
+      "duplex_energy_sirna_pos2",
+      "duplex_energy_sirna_pos3",
+      "duplex_energy_sirna_pos4",
+      "duplex_energy_sirna_pos5",
+      "duplex_energy_sirna_pos6",
+      "duplex_energy_sirna_pos7",
+      "duplex_energy_sirna_pos8",
+      "duplex_energy_sirna_pos9",
+      "duplex_energy_sirna_pos10",
+      "duplex_energy_sirna_pos11",
+      "duplex_energy_sirna_pos12",
+      "duplex_energy_sirna_pos13",
+      "duplex_energy_sirna_pos14",
+      "duplex_energy_sirna_pos15",
+      "duplex_energy_sirna_pos16",
+      "duplex_energy_sirna_pos17",
+      "duplex_energy_sirna_pos18",
+      "duplex_energy_sirna_pos19",
+      "duplex_energy_target_pos1",
+      "duplex_energy_target_pos2",
+      "duplex_energy_target_pos3",
+      "duplex_energy_target_pos4",
+      "duplex_energy_target_pos5",
+      "duplex_energy_target_pos6",
+      "duplex_energy_target_pos7",
+      "duplex_energy_target_pos8",
+      "duplex_energy_target_pos9",
+      "duplex_energy_target_pos10",
+      "duplex_energy_target_pos11",
+      "duplex_energy_target_pos12",
+      "duplex_energy_target_pos13",
+      "duplex_energy_target_pos14",
+      "duplex_energy_target_pos15",
+      "duplex_energy_target_pos16",
+      "duplex_energy_target_pos17",
+      "duplex_energy_target_pos18",
+      "duplex_energy_target_pos19",
+      "RNAup_open_dG",
+      "RNAup_interaction_dG"
+    ],
+    "mapped_cols": {
+      "id": "record_id",
+      "source": "source",
+      "cell_line": "cell_line",
+      "seq": "siRNA"
+    },
+    "n_meta_records": 4098,
+    "n_sources": 11,
+    "n_cell_lines": 7,
+    "n_clusters_15mer": 1993
+  },
+  "all_tools": [
+    "guide_ridge",
+    "guide_thermodynamic_ridge",
+    "iscore_2007_calibrated",
+    "iscore_2007_fixed",
+    "thermodynamic_ridge",
+    "training_mean",
+    "uitei_sidirect_calibrated"
+  ],
+  "all_axes": [
+    "grouped",
+    "random"
+  ],
+  "all_cohorts": [
+    "hela_full",
+    "test"
+  ],
+  "panels": {
+    "grouped__hela_full": {
+      "axis": "grouped",
+      "cohort": "hela_full",
+      "n_common_records": 0,
+      "n_tools": 0,
+      "tools": {},
+      "rankings": {
+        "equal_row_mae_pp": [],
+        "equal_source_mae_pp": [],
+        "equal_cell_mae_pp": [],
+        "equal_cluster_mae_pp": [],
+        "row_medae_pp": [],
+        "within_source_Ah": []
+      },
+      "rank_inversions_vs_equal_row": []
+    },
+    "grouped__test": {
+      "axis": "grouped",
+      "cohort": "test",
+      "n_common_records": 3051,
+      "n_tools": 7,
+      "tools": {
+        "guide_ridge": {
+          "n_matched": 3051,
+          "n_sources": 7,
+          "n_clusters_15mer": 1687,
+          "equal_row_mae_pp": 12.3015,
+          "equal_source_mae_pp": 20.5786,
+          "equal_cell_mae_pp": 19.5852,
+          "equal_cluster_mae_pp": 12.2041,
+          "row_medae_pp": 10.1704,
+          "rmse_pp": 15.6676,
+          "within_source_Ah": 0.7096,
+          "within_source_tau_b": 0.3962,
+          "pooled_Ah": 0.7165,
+          "pooled_tau_b": 0.4298,
+          "source_counts": {
+            "Huesken": 2361,
+            "Simone": 322,
+            "amarz": 46,
+            "hsieh": 56,
+            "khvorova": 14,
+            "reynolds": 176,
+            "vickers": 76
+          },
+          "per_source_mae_pp": {
+            "Huesken": 9.8898,
+            "Simone": 17.4598,
+            "amarz": 26.1302,
+            "hsieh": 21.0227,
+            "khvorova": 26.625,
+            "reynolds": 25.4596,
+            "vickers": 17.4634
+          },
+          "loso_equal_row_mae_pp": {
+            "Huesken": 20.5539,
+            "Simone": 11.6929,
+            "amarz": 12.0898,
+            "hsieh": 12.1385,
+            "khvorova": 12.2355,
+            "reynolds": 11.496,
+            "vickers": 12.1697
+          },
+          "loso_equal_source_mae_pp": {
+            "Huesken": 22.3601,
+            "Simone": 21.0984,
+            "amarz": 19.6534,
+            "hsieh": 20.5046,
+            "khvorova": 19.5709,
+            "reynolds": 19.7651,
+            "vickers": 21.0978
+          }
+        },
+        "guide_thermodynamic_ridge": {
+          "n_matched": 3051,
+          "n_sources": 7,
+          "n_clusters_15mer": 1687,
+          "equal_row_mae_pp": 12.2416,
+          "equal_source_mae_pp": 20.048,
+          "equal_cell_mae_pp": 19.0456,
+          "equal_cluster_mae_pp": 12.1059,
+          "row_medae_pp": 10.1433,
+          "rmse_pp": 15.5655,
+          "within_source_Ah": 0.7073,
+          "within_source_tau_b": 0.393,
+          "pooled_Ah": 0.7176,
+          "pooled_tau_b": 0.4319,
+          "source_counts": {
+            "Huesken": 2361,
+            "Simone": 322,
+            "amarz": 46,
+            "hsieh": 56,
+            "khvorova": 14,
+            "reynolds": 176,
+            "vickers": 76
+          },
+          "per_source_mae_pp": {
+            "Huesken": 10.08,
+            "Simone": 16.0715,
+            "amarz": 24.8656,
+            "hsieh": 21.3821,
+            "khvorova": 26.1528,
+            "reynolds": 24.9219,
+            "vickers": 16.862
+          },
+          "loso_equal_row_mae_pp": {
+            "Huesken": 19.6379,
+            "Simone": 11.7897,
+            "amarz": 12.0483,
+            "hsieh": 12.0707,
+            "khvorova": 12.1774,
+            "reynolds": 11.4653,
+            "vickers": 12.1235
+          },
+          "loso_equal_source_mae_pp": {
+            "Huesken": 21.7093,
+            "Simone": 20.7107,
+            "amarz": 19.245,
+            "hsieh": 19.8256,
+            "khvorova": 19.0305,
+            "reynolds": 19.2357,
+            "vickers": 20.579
+          }
+        },
+        "iscore_2007_calibrated": {
+          "n_matched": 3051,
+          "n_sources": 7,
+          "n_clusters_15mer": 1687,
+          "equal_row_mae_pp": 11.9872,
+          "equal_source_mae_pp": 20.4085,
+          "equal_cell_mae_pp": 19.188,
+          "equal_cluster_mae_pp": 11.7998,
+          "row_medae_pp": 9.6122,
+          "rmse_pp": 15.329,
+          "within_source_Ah": 0.7052,
+          "within_source_tau_b": 0.3881,
+          "pooled_Ah": 0.7257,
+          "pooled_tau_b": 0.4481,
+          "source_counts": {
+            "Huesken": 2361,
+            "Simone": 322,
+            "amarz": 46,
+            "hsieh": 56,
+            "khvorova": 14,
+            "reynolds": 176,
+            "vickers": 76
+          },
+          "per_source_mae_pp": {
+            "Huesken": 9.6711,
+            "Simone": 16.4173,
+            "amarz": 25.5131,
+            "hsieh": 21.1509,
+            "khvorova": 27.9489,
+            "reynolds": 24.9979,
+            "vickers": 17.1605
+          },
+          "loso_equal_row_mae_pp": {
+            "Huesken": 19.9124,
+            "Simone": 11.4645,
+            "amarz": 11.7801,
+            "hsieh": 11.8158,
+            "khvorova": 11.9136,
+            "reynolds": 11.1907,
+            "vickers": 11.855
+          },
+          "loso_equal_source_mae_pp": {
+            "Huesken": 22.1981,
+            "Simone": 21.0737,
+            "amarz": 19.5578,
+            "hsieh": 20.2848,
+            "khvorova": 19.1518,
+            "reynolds": 19.6436,
+            "vickers": 20.9499
+          }
+        },
+        "iscore_2007_fixed": {
+          "n_matched": 3051,
+          "n_sources": 7,
+          "n_clusters_15mer": 1687,
+          "equal_row_mae_pp": 12.296,
+          "equal_source_mae_pp": 21.2902,
+          "equal_cell_mae_pp": 20.0336,
+          "equal_cluster_mae_pp": 11.8634,
+          "row_medae_pp": 9.8012,
+          "rmse_pp": 15.8689,
+          "within_source_Ah": 0.7079,
+          "within_source_tau_b": 0.3935,
+          "pooled_Ah": 0.7279,
+          "pooled_tau_b": 0.4524,
+          "source_counts": {
+            "Huesken": 2361,
+            "Simone": 322,
+            "amarz": 46,
+            "hsieh": 56,
+            "khvorova": 14,
+            "reynolds": 176,
+            "vickers": 76
+          },
+          "per_source_mae_pp": {
+            "Huesken": 9.6035,
+            "Simone": 17.7818,
+            "amarz": 24.8014,
+            "hsieh": 21.6628,
+            "khvorova": 28.8661,
+            "reynolds": 28.3753,
+            "vickers": 17.9405
+          },
+          "loso_equal_row_mae_pp": {
+            "Huesken": 21.5092,
+            "Simone": 11.6487,
+            "amarz": 12.1046,
+            "hsieh": 12.1209,
+            "khvorova": 12.2196,
+            "reynolds": 11.3117,
+            "vickers": 12.1518
+          },
+          "loso_equal_source_mae_pp": {
+            "Huesken": 23.238,
+            "Simone": 21.8749,
+            "amarz": 20.705,
+            "hsieh": 21.2281,
+            "khvorova": 20.0275,
+            "reynolds": 20.1093,
+            "vickers": 21.8485
+          }
+        },
+        "thermodynamic_ridge": {
+          "n_matched": 3051,
+          "n_sources": 7,
+          "n_clusters_15mer": 1687,
+          "equal_row_mae_pp": 12.5413,
+          "equal_source_mae_pp": 20.4279,
+          "equal_cell_mae_pp": 19.4138,
+          "equal_cluster_mae_pp": 12.445,
+          "row_medae_pp": 10.2644,
+          "rmse_pp": 15.9195,
+          "within_source_Ah": 0.7078,
+          "within_source_tau_b": 0.3898,
+          "pooled_Ah": 0.7066,
+          "pooled_tau_b": 0.4101,
+          "source_counts": {
+            "Huesken": 2361,
+            "Simone": 322,
+            "amarz": 46,
+            "hsieh": 56,
+            "khvorova": 14,
+            "reynolds": 176,
+            "vickers": 76
+          },
+          "per_source_mae_pp": {
+            "Huesken": 10.3079,
+            "Simone": 16.6907,
+            "amarz": 24.3774,
+            "hsieh": 22.5031,
+            "khvorova": 26.5804,
+            "reynolds": 25.6567,
+            "vickers": 16.8788
+          },
+          "loso_equal_row_mae_pp": {
+            "Huesken": 20.1833,
+            "Simone": 12.0516,
+            "amarz": 12.3601,
+            "hsieh": 12.355,
+            "khvorova": 12.4765,
+            "reynolds": 11.7384,
+            "vickers": 12.4304
+          },
+          "loso_equal_source_mae_pp": {
+            "Huesken": 22.1145,
+            "Simone": 21.0507,
+            "amarz": 19.7696,
+            "hsieh": 20.082,
+            "khvorova": 19.4025,
+            "reynolds": 19.5564,
+            "vickers": 21.0194
+          }
+        },
+        "training_mean": {
+          "n_matched": 3051,
+          "n_sources": 7,
+          "n_clusters_15mer": 1687,
+          "equal_row_mae_pp": 15.5642,
+          "equal_source_mae_pp": 24.4004,
+          "equal_cell_mae_pp": 23.6956,
+          "equal_cluster_mae_pp": 15.6362,
+          "row_medae_pp": 13.1185,
+          "rmse_pp": 19.3883,
+          "within_source_Ah": 0.4722,
+          "within_source_tau_b": -0.0829,
+          "pooled_Ah": 0.4674,
+          "pooled_tau_b": -0.0724,
+          "source_counts": {
+            "Huesken": 2361,
+            "Simone": 322,
+            "amarz": 46,
+            "hsieh": 56,
+            "khvorova": 14,
+            "reynolds": 176,
+            "vickers": 76
+          },
+          "per_source_mae_pp": {
+            "Huesken": 12.5586,
+            "Simone": 25.0485,
+            "amarz": 30.0197,
+            "hsieh": 26.0261,
+            "khvorova": 28.6448,
+            "reynolds": 28.4396,
+            "vickers": 20.0658
+          },
+          "loso_equal_row_mae_pp": {
+            "Huesken": 25.8484,
+            "Simone": 14.4451,
+            "amarz": 15.3429,
+            "hsieh": 15.3686,
+            "khvorova": 15.5039,
+            "reynolds": 14.776,
+            "vickers": 15.4492
+          },
+          "loso_equal_source_mae_pp": {
+            "Huesken": 26.3741,
+            "Simone": 24.2924,
+            "amarz": 23.4639,
+            "hsieh": 24.1295,
+            "khvorova": 23.693,
+            "reynolds": 23.7273,
+            "vickers": 25.1229
+          }
+        },
+        "uitei_sidirect_calibrated": {
+          "n_matched": 3051,
+          "n_sources": 7,
+          "n_clusters_15mer": 1687,
+          "equal_row_mae_pp": 14.6717,
+          "equal_source_mae_pp": 23.1145,
+          "equal_cell_mae_pp": 22.2351,
+          "equal_cluster_mae_pp": 14.6201,
+          "row_medae_pp": 12.4862,
+          "rmse_pp": 18.3028,
+          "within_source_Ah": 0.5596,
+          "within_source_tau_b": 0.172,
+          "pooled_Ah": 0.5612,
+          "pooled_tau_b": 0.131,
+          "source_counts": {
+            "Huesken": 2361,
+            "Simone": 322,
+            "amarz": 46,
+            "hsieh": 56,
+            "khvorova": 14,
+            "reynolds": 176,
+            "vickers": 76
+          },
+          "per_source_mae_pp": {
+            "Huesken": 12.0261,
+            "Simone": 21.3598,
+            "amarz": 27.7505,
+            "hsieh": 24.8718,
+            "khvorova": 28.4031,
+            "reynolds": 28.232,
+            "vickers": 19.1578
+          },
+          "loso_equal_row_mae_pp": {
+            "Huesken": 23.7242,
+            "Simone": 13.8825,
+            "amarz": 14.4715,
+            "hsieh": 14.481,
+            "khvorova": 14.6084,
+            "reynolds": 13.8416,
+            "vickers": 14.5571
+          },
+          "loso_equal_source_mae_pp": {
+            "Huesken": 24.9625,
+            "Simone": 23.4069,
+            "amarz": 22.3418,
+            "hsieh": 22.8216,
+            "khvorova": 22.233,
+            "reynolds": 22.2615,
+            "vickers": 23.7739
+          }
+        }
+      },
+      "rankings": {
+        "equal_row_mae_pp": [
+          {
+            "rank": 1,
+            "tool": "iscore_2007_calibrated",
+            "value": 11.9872
+          },
+          {
+            "rank": 2,
+            "tool": "guide_thermodynamic_ridge",
+            "value": 12.2416
+          },
+          {
+            "rank": 3,
+            "tool": "iscore_2007_fixed",
+            "value": 12.296
+          },
+          {
+            "rank": 4,
+            "tool": "guide_ridge",
+            "value": 12.3015
+          },
+          {
+            "rank": 5,
+            "tool": "thermodynamic_ridge",
+            "value": 12.5413
+          },
+          {
+            "rank": 6,
+            "tool": "uitei_sidirect_calibrated",
+            "value": 14.6717
+          },
+          {
+            "rank": 7,
+            "tool": "training_mean",
+            "value": 15.5642
+          }
+        ],
+        "equal_source_mae_pp": [
+          {
+            "rank": 1,
+            "tool": "guide_thermodynamic_ridge",
+            "value": 20.048
+          },
+          {
+            "rank": 2,
+            "tool": "iscore_2007_calibrated",
+            "value": 20.4085
+          },
+          {
+            "rank": 3,
+            "tool": "thermodynamic_ridge",
+            "value": 20.4279
+          },
+          {
+            "rank": 4,
+            "tool": "guide_ridge",
+            "value": 20.5786
+          },
+          {
+            "rank": 5,
+            "tool": "iscore_2007_fixed",
+            "value": 21.2902
+          },
+          {
+            "rank": 6,
+            "tool": "uitei_sidirect_calibrated",
+            "value": 23.1145
+          },
+          {
+            "rank": 7,
+            "tool": "training_mean",
+            "value": 24.4004
+          }
+        ],
+        "equal_cell_mae_pp": [
+          {
+            "rank": 1,
+            "tool": "guide_thermodynamic_ridge",
+            "value": 19.0456
+          },
+          {
+            "rank": 2,
+            "tool": "iscore_2007_calibrated",
+            "value": 19.188
+          },
+          {
+            "rank": 3,
+            "tool": "thermodynamic_ridge",
+            "value": 19.4138
+          },
+          {
+            "rank": 4,
+            "tool": "guide_ridge",
+            "value": 19.5852
+          },
+          {
+            "rank": 5,
+            "tool": "iscore_2007_fixed",
+            "value": 20.0336
+          },
+          {
+            "rank": 6,
+            "tool": "uitei_sidirect_calibrated",
+            "value": 22.2351
+          },
+          {
+            "rank": 7,
+            "tool": "training_mean",
+            "value": 23.6956
+          }
+        ],
+        "equal_cluster_mae_pp": [
+          {
+            "rank": 1,
+            "tool": "iscore_2007_calibrated",
+            "value": 11.7998
+          },
+          {
+            "rank": 2,
+            "tool": "iscore_2007_fixed",
+            "value": 11.8634
+          },
+          {
+            "rank": 3,
+            "tool": "guide_thermodynamic_ridge",
+            "value": 12.1059
+          },
+          {
+            "rank": 4,
+            "tool": "guide_ridge",
+            "value": 12.2041
+          },
+          {
+            "rank": 5,
+            "tool": "thermodynamic_ridge",
+            "value": 12.445
+          },
+          {
+            "rank": 6,
+            "tool": "uitei_sidirect_calibrated",
+            "value": 14.6201
+          },
+          {
+            "rank": 7,
+            "tool": "training_mean",
+            "value": 15.6362
+          }
+        ],
+        "row_medae_pp": [
+          {
+            "rank": 1,
+            "tool": "iscore_2007_calibrated",
+            "value": 9.6122
+          },
+          {
+            "rank": 2,
+            "tool": "iscore_2007_fixed",
+            "value": 9.8012
+          },
+          {
+            "rank": 3,
+            "tool": "guide_thermodynamic_ridge",
+            "value": 10.1433
+          },
+          {
+            "rank": 4,
+            "tool": "guide_ridge",
+            "value": 10.1704
+          },
+          {
+            "rank": 5,
+            "tool": "thermodynamic_ridge",
+            "value": 10.2644
+          },
+          {
+            "rank": 6,
+            "tool": "uitei_sidirect_calibrated",
+            "value": 12.4862
+          },
+          {
+            "rank": 7,
+            "tool": "training_mean",
+            "value": 13.1185
+          }
+        ],
+        "within_source_Ah": [
+          {
+            "rank": 1,
+            "tool": "guide_ridge",
+            "value": 0.7096
+          },
+          {
+            "rank": 2,
+            "tool": "iscore_2007_fixed",
+            "value": 0.7079
+          },
+          {
+            "rank": 3,
+            "tool": "thermodynamic_ridge",
+            "value": 0.7078
+          },
+          {
+            "rank": 4,
+            "tool": "guide_thermodynamic_ridge",
+            "value": 0.7073
+          },
+          {
+            "rank": 5,
+            "tool": "iscore_2007_calibrated",
+            "value": 0.7052
+          },
+          {
+            "rank": 6,
+            "tool": "uitei_sidirect_calibrated",
+            "value": 0.5596
+          },
+          {
+            "rank": 7,
+            "tool": "training_mean",
+            "value": 0.4722
+          }
+        ]
+      },
+      "rank_inversions_vs_equal_row": [
+        {
+          "pair": [
+            "guide_ridge",
+            "iscore_2007_fixed"
+          ],
+          "estimand_compared": "equal_source_mae_pp",
+          "equal_row_ranks": [
+            4,
+            3
+          ],
+          "other_ranks": [
+            4,
+            5
+          ]
+        },
+        {
+          "pair": [
+            "guide_ridge",
+            "thermodynamic_ridge"
+          ],
+          "estimand_compared": "equal_source_mae_pp",
+          "equal_row_ranks": [
+            4,
+            5
+          ],
+          "other_ranks": [
+            4,
+            3
+          ]
+        },
+        {
+          "pair": [
+            "guide_thermodynamic_ridge",
+            "iscore_2007_calibrated"
+          ],
+          "estimand_compared": "equal_source_mae_pp",
+          "equal_row_ranks": [
+            2,
+            1
+          ],
+          "other_ranks": [
+            1,
+            2
+          ]
+        },
+        {
+          "pair": [
+            "iscore_2007_fixed",
+            "thermodynamic_ridge"
+          ],
+          "estimand_compared": "equal_source_mae_pp",
+          "equal_row_ranks": [
+            3,
+            5
+          ],
+          "other_ranks": [
+            5,
+            3
+          ]
+        },
+        {
+          "pair": [
+            "guide_ridge",
+            "iscore_2007_fixed"
+          ],
+          "estimand_compared": "equal_cell_mae_pp",
+          "equal_row_ranks": [
+            4,
+            3
+          ],
+          "other_ranks": [
+            4,
+            5
+          ]
+        },
+        {
+          "pair": [
+            "guide_ridge",
+            "thermodynamic_ridge"
+          ],
+          "estimand_compared": "equal_cell_mae_pp",
+          "equal_row_ranks": [
+            4,
+            5
+          ],
+          "other_ranks": [
+            4,
+            3
+          ]
+        },
+        {
+          "pair": [
+            "guide_thermodynamic_ridge",
+            "iscore_2007_calibrated"
+          ],
+          "estimand_compared": "equal_cell_mae_pp",
+          "equal_row_ranks": [
+            2,
+            1
+          ],
+          "other_ranks": [
+            1,
+            2
+          ]
+        },
+        {
+          "pair": [
+            "iscore_2007_fixed",
+            "thermodynamic_ridge"
+          ],
+          "estimand_compared": "equal_cell_mae_pp",
+          "equal_row_ranks": [
+            3,
+            5
+          ],
+          "other_ranks": [
+            5,
+            3
+          ]
+        },
+        {
+          "pair": [
+            "guide_thermodynamic_ridge",
+            "iscore_2007_fixed"
+          ],
+          "estimand_compared": "equal_cluster_mae_pp",
+          "equal_row_ranks": [
+            2,
+            3
+          ],
+          "other_ranks": [
+            3,
+            2
+          ]
+        },
+        {
+          "pair": [
+            "guide_thermodynamic_ridge",
+            "iscore_2007_fixed"
+          ],
+          "estimand_compared": "row_medae_pp",
+          "equal_row_ranks": [
+            2,
+            3
+          ],
+          "other_ranks": [
+            3,
+            2
+          ]
+        },
+        {
+          "pair": [
+            "guide_ridge",
+            "guide_thermodynamic_ridge"
+          ],
+          "estimand_compared": "within_source_Ah",
+          "equal_row_ranks": [
+            4,
+            2
+          ],
+          "other_ranks": [
+            1,
+            4
+          ]
+        },
+        {
+          "pair": [
+            "guide_ridge",
+            "iscore_2007_calibrated"
+          ],
+          "estimand_compared": "within_source_Ah",
+          "equal_row_ranks": [
+            4,
+            1
+          ],
+          "other_ranks": [
+            1,
+            5
+          ]
+        },
+        {
+          "pair": [
+            "guide_ridge",
+            "iscore_2007_fixed"
+          ],
+          "estimand_compared": "within_source_Ah",
+          "equal_row_ranks": [
+            4,
+            3
+          ],
+          "other_ranks": [
+            1,
+            2
+          ]
+        },
+        {
+          "pair": [
+            "guide_thermodynamic_ridge",
+            "iscore_2007_calibrated"
+          ],
+          "estimand_compared": "within_source_Ah",
+          "equal_row_ranks": [
+            2,
+            1
+          ],
+          "other_ranks": [
+            4,
+            5
+          ]
+        },
+        {
+          "pair": [
+            "guide_thermodynamic_ridge",
+            "iscore_2007_fixed"
+          ],
+          "estimand_compared": "within_source_Ah",
+          "equal_row_ranks": [
+            2,
+            3
+          ],
+          "other_ranks": [
+            4,
+            2
+          ]
+        },
+        {
+          "pair": [
+            "guide_thermodynamic_ridge",
+            "thermodynamic_ridge"
+          ],
+          "estimand_compared": "within_source_Ah",
+          "equal_row_ranks": [
+            2,
+            5
+          ],
+          "other_ranks": [
+            4,
+            3
+          ]
+        },
+        {
+          "pair": [
+            "iscore_2007_calibrated",
+            "iscore_2007_fixed"
+          ],
+          "estimand_compared": "within_source_Ah",
+          "equal_row_ranks": [
+            1,
+            3
+          ],
+          "other_ranks": [
+            5,
+            2
+          ]
+        },
+        {
+          "pair": [
+            "iscore_2007_calibrated",
+            "thermodynamic_ridge"
+          ],
+          "estimand_compared": "within_source_Ah",
+          "equal_row_ranks": [
+            1,
+            5
+          ],
+          "other_ranks": [
+            5,
+            3
+          ]
+        }
+      ]
+    },
+    "random__hela_full": {
+      "axis": "random",
+      "cohort": "hela_full",
+      "n_common_records": 0,
+      "n_tools": 0,
+      "tools": {},
+      "rankings": {
+        "equal_row_mae_pp": [],
+        "equal_source_mae_pp": [],
+        "equal_cell_mae_pp": [],
+        "equal_cluster_mae_pp": [],
+        "row_medae_pp": [],
+        "within_source_Ah": []
+      },
+      "rank_inversions_vs_equal_row": []
+    },
+    "random__test": {
+      "axis": "random",
+      "cohort": "test",
+      "n_common_records": 1150,
+      "n_tools": 7,
+      "tools": {
+        "guide_ridge": {
+          "n_matched": 1150,
+          "n_sources": 7,
+          "n_clusters_15mer": 810,
+          "equal_row_mae_pp": 12.0684,
+          "equal_source_mae_pp": 18.9083,
+          "equal_cell_mae_pp": 18.26,
+          "equal_cluster_mae_pp": 11.7518,
+          "row_medae_pp": 9.7406,
+          "rmse_pp": 15.2083,
+          "within_source_Ah": 0.7443,
+          "within_source_tau_b": 0.4554,
+          "pooled_Ah": 0.7302,
+          "pooled_tau_b": 0.457,
+          "source_counts": {
+            "Huesken": 890,
+            "Simone": 128,
+            "amarz": 22,
+            "hsieh": 24,
+            "khvorova": 7,
+            "reynolds": 58,
+            "vickers": 21
+          },
+          "per_source_mae_pp": {
+            "Huesken": 9.9548,
+            "Simone": 16.4278,
+            "amarz": 21.7249,
+            "hsieh": 20.6438,
+            "khvorova": 22.5406,
+            "reynolds": 24.9332,
+            "vickers": 16.1332
+          },
+          "loso_equal_row_mae_pp": {
+            "Huesken": 19.3033,
+            "Simone": 11.5224,
+            "amarz": 11.8801,
+            "hsieh": 11.8856,
+            "khvorova": 12.0043,
+            "reynolds": 11.3851,
+            "vickers": 11.9928
+          },
+          "loso_equal_source_mae_pp": {
+            "Huesken": 20.4006,
+            "Simone": 19.3217,
+            "amarz": 18.4389,
+            "hsieh": 18.6191,
+            "khvorova": 18.3029,
+            "reynolds": 17.9042,
+            "vickers": 19.3708
+          }
+        },
+        "guide_thermodynamic_ridge": {
+          "n_matched": 1150,
+          "n_sources": 7,
+          "n_clusters_15mer": 810,
+          "equal_row_mae_pp": 11.9699,
+          "equal_source_mae_pp": 18.5088,
+          "equal_cell_mae_pp": 17.9548,
+          "equal_cluster_mae_pp": 11.6375,
+          "row_medae_pp": 9.6779,
+          "rmse_pp": 15.1625,
+          "within_source_Ah": 0.7262,
+          "within_source_tau_b": 0.4194,
+          "pooled_Ah": 0.7313,
+          "pooled_tau_b": 0.4592,
+          "source_counts": {
+            "Huesken": 890,
+            "Simone": 128,
+            "amarz": 22,
+            "hsieh": 24,
+            "khvorova": 7,
+            "reynolds": 58,
+            "vickers": 21
+          },
+          "per_source_mae_pp": {
+            "Huesken": 9.9627,
+            "Simone": 15.6765,
+            "amarz": 21.4938,
+            "hsieh": 20.0202,
+            "khvorova": 21.4399,
+            "reynolds": 25.088,
+            "vickers": 15.8806
+          },
+          "loso_equal_row_mae_pp": {
+            "Huesken": 18.8408,
+            "Simone": 11.5057,
+            "amarz": 11.7842,
+            "hsieh": 11.7983,
+            "khvorova": 11.9119,
+            "reynolds": 11.2732,
+            "vickers": 11.8972
+          },
+          "loso_equal_source_mae_pp": {
+            "Huesken": 19.9332,
+            "Simone": 18.9809,
+            "amarz": 18.0113,
+            "hsieh": 18.2569,
+            "khvorova": 18.0203,
+            "reynolds": 17.4123,
+            "vickers": 18.9468
+          }
+        },
+        "iscore_2007_calibrated": {
+          "n_matched": 1150,
+          "n_sources": 7,
+          "n_clusters_15mer": 810,
+          "equal_row_mae_pp": 11.8502,
+          "equal_source_mae_pp": 18.8621,
+          "equal_cell_mae_pp": 18.0617,
+          "equal_cluster_mae_pp": 11.5149,
+          "row_medae_pp": 9.6267,
+          "rmse_pp": 14.9748,
+          "within_source_Ah": 0.7293,
+          "within_source_tau_b": 0.4268,
+          "pooled_Ah": 0.7358,
+          "pooled_tau_b": 0.4681,
+          "source_counts": {
+            "Huesken": 890,
+            "Simone": 128,
+            "amarz": 22,
+            "hsieh": 24,
+            "khvorova": 7,
+            "reynolds": 58,
+            "vickers": 21
+          },
+          "per_source_mae_pp": {
+            "Huesken": 9.7398,
+            "Simone": 16.1274,
+            "amarz": 22.0594,
+            "hsieh": 19.9527,
+            "khvorova": 23.5418,
+            "reynolds": 24.6805,
+            "vickers": 15.9332
+          },
+          "loso_equal_row_mae_pp": {
+            "Huesken": 19.0744,
+            "Simone": 11.3145,
+            "amarz": 11.6511,
+            "hsieh": 11.6775,
+            "khvorova": 11.7786,
+            "reynolds": 11.1687,
+            "vickers": 11.7742
+          },
+          "loso_equal_source_mae_pp": {
+            "Huesken": 20.3825,
+            "Simone": 19.3179,
+            "amarz": 18.3292,
+            "hsieh": 18.6803,
+            "khvorova": 18.0821,
+            "reynolds": 17.8924,
+            "vickers": 19.3502
+          }
+        },
+        "iscore_2007_fixed": {
+          "n_matched": 1150,
+          "n_sources": 7,
+          "n_clusters_15mer": 810,
+          "equal_row_mae_pp": 12.2425,
+          "equal_source_mae_pp": 19.8195,
+          "equal_cell_mae_pp": 18.7919,
+          "equal_cluster_mae_pp": 11.7435,
+          "row_medae_pp": 10.3606,
+          "rmse_pp": 15.563,
+          "within_source_Ah": 0.7295,
+          "within_source_tau_b": 0.4272,
+          "pooled_Ah": 0.736,
+          "pooled_tau_b": 0.4685,
+          "source_counts": {
+            "Huesken": 890,
+            "Simone": 128,
+            "amarz": 22,
+            "hsieh": 24,
+            "khvorova": 7,
+            "reynolds": 58,
+            "vickers": 21
+          },
+          "per_source_mae_pp": {
+            "Huesken": 9.8036,
+            "Simone": 17.8497,
+            "amarz": 21.4154,
+            "hsieh": 19.9785,
+            "khvorova": 25.8066,
+            "reynolds": 27.4643,
+            "vickers": 16.4185
+          },
+          "loso_equal_row_mae_pp": {
+            "Huesken": 20.5913,
+            "Simone": 11.5403,
+            "amarz": 12.0636,
+            "hsieh": 12.0776,
+            "khvorova": 12.1595,
+            "reynolds": 11.434,
+            "vickers": 12.1649
+          },
+          "loso_equal_source_mae_pp": {
+            "Huesken": 21.4888,
+            "Simone": 20.1478,
+            "amarz": 19.5535,
+            "hsieh": 19.793,
+            "khvorova": 18.8216,
+            "reynolds": 18.5454,
+            "vickers": 20.3863
+          }
+        },
+        "thermodynamic_ridge": {
+          "n_matched": 1150,
+          "n_sources": 7,
+          "n_clusters_15mer": 810,
+          "equal_row_mae_pp": 12.5447,
+          "equal_source_mae_pp": 19.4757,
+          "equal_cell_mae_pp": 18.9555,
+          "equal_cluster_mae_pp": 12.1683,
+          "row_medae_pp": 10.2058,
+          "rmse_pp": 15.8561,
+          "within_source_Ah": 0.7355,
+          "within_source_tau_b": 0.4398,
+          "pooled_Ah": 0.7149,
+          "pooled_tau_b": 0.4266,
+          "source_counts": {
+            "Huesken": 890,
+            "Simone": 128,
+            "amarz": 22,
+            "hsieh": 24,
+            "khvorova": 7,
+            "reynolds": 58,
+            "vickers": 21
+          },
+          "per_source_mae_pp": {
+            "Huesken": 10.2788,
+            "Simone": 16.9978,
+            "amarz": 22.7157,
+            "hsieh": 21.1703,
+            "khvorova": 21.9528,
+            "reynolds": 27.9328,
+            "vickers": 15.2819
+          },
+          "loso_equal_row_mae_pp": {
+            "Huesken": 20.3009,
+            "Simone": 11.987,
+            "amarz": 12.3463,
+            "hsieh": 12.3608,
+            "khvorova": 12.4871,
+            "reynolds": 11.7274,
+            "vickers": 12.4938
+          },
+          "loso_equal_source_mae_pp": {
+            "Huesken": 21.0085,
+            "Simone": 19.8887,
+            "amarz": 18.9357,
+            "hsieh": 19.1933,
+            "khvorova": 19.0629,
+            "reynolds": 18.0662,
+            "vickers": 20.1747
+          }
+        },
+        "training_mean": {
+          "n_matched": 1150,
+          "n_sources": 7,
+          "n_clusters_15mer": 810,
+          "equal_row_mae_pp": 15.7958,
+          "equal_source_mae_pp": 23.5655,
+          "equal_cell_mae_pp": 23.8545,
+          "equal_cluster_mae_pp": 15.3611,
+          "row_medae_pp": 13.6381,
+          "rmse_pp": 19.5722,
+          "within_source_Ah": 0.4416,
+          "within_source_tau_b": -0.1109,
+          "pooled_Ah": 0.4843,
+          "pooled_tau_b": -0.0335,
+          "source_counts": {
+            "Huesken": 890,
+            "Simone": 128,
+            "amarz": 22,
+            "hsieh": 24,
+            "khvorova": 7,
+            "reynolds": 58,
+            "vickers": 21
+          },
+          "per_source_mae_pp": {
+            "Huesken": 12.7853,
+            "Simone": 24.7294,
+            "amarz": 30.0371,
+            "hsieh": 28.0903,
+            "khvorova": 20.8077,
+            "reynolds": 30.314,
+            "vickers": 18.1946
+          },
+          "loso_equal_row_mae_pp": {
+            "Huesken": 26.1011,
+            "Simone": 14.677,
+            "amarz": 15.5181,
+            "hsieh": 15.5338,
+            "khvorova": 15.7651,
+            "reynolds": 15.0247,
+            "vickers": 15.7512
+          },
+          "loso_equal_source_mae_pp": {
+            "Huesken": 25.3622,
+            "Simone": 23.3715,
+            "amarz": 22.4869,
+            "hsieh": 22.8113,
+            "khvorova": 24.0251,
+            "reynolds": 22.4407,
+            "vickers": 24.4606
+          }
+        },
+        "uitei_sidirect_calibrated": {
+          "n_matched": 1150,
+          "n_sources": 7,
+          "n_clusters_15mer": 810,
+          "equal_row_mae_pp": 14.756,
+          "equal_source_mae_pp": 21.8778,
+          "equal_cell_mae_pp": 22.0563,
+          "equal_cluster_mae_pp": 14.3195,
+          "row_medae_pp": 12.2962,
+          "rmse_pp": 18.3929,
+          "within_source_Ah": 0.5794,
+          "within_source_tau_b": 0.1525,
+          "pooled_Ah": 0.5715,
+          "pooled_tau_b": 0.149,
+          "source_counts": {
+            "Huesken": 890,
+            "Simone": 128,
+            "amarz": 22,
+            "hsieh": 24,
+            "khvorova": 7,
+            "reynolds": 58,
+            "vickers": 21
+          },
+          "per_source_mae_pp": {
+            "Huesken": 12.1271,
+            "Simone": 21.3475,
+            "amarz": 26.3005,
+            "hsieh": 27.5283,
+            "khvorova": 19.7353,
+            "reynolds": 29.6796,
+            "vickers": 16.4259
+          },
+          "loso_equal_row_mae_pp": {
+            "Huesken": 23.7549,
+            "Simone": 13.9305,
+            "amarz": 14.5309,
+            "hsieh": 14.4838,
+            "khvorova": 14.7255,
+            "reynolds": 13.9634,
+            "vickers": 14.7249
+          },
+          "loso_equal_source_mae_pp": {
+            "Huesken": 23.5029,
+            "Simone": 21.9661,
+            "amarz": 21.1406,
+            "hsieh": 20.936,
+            "khvorova": 22.2348,
+            "reynolds": 20.5774,
+            "vickers": 22.7864
+          }
+        }
+      },
+      "rankings": {
+        "equal_row_mae_pp": [
+          {
+            "rank": 1,
+            "tool": "iscore_2007_calibrated",
+            "value": 11.8502
+          },
+          {
+            "rank": 2,
+            "tool": "guide_thermodynamic_ridge",
+            "value": 11.9699
+          },
+          {
+            "rank": 3,
+            "tool": "guide_ridge",
+            "value": 12.0684
+          },
+          {
+            "rank": 4,
+            "tool": "iscore_2007_fixed",
+            "value": 12.2425
+          },
+          {
+            "rank": 5,
+            "tool": "thermodynamic_ridge",
+            "value": 12.5447
+          },
+          {
+            "rank": 6,
+            "tool": "uitei_sidirect_calibrated",
+            "value": 14.756
+          },
+          {
+            "rank": 7,
+            "tool": "training_mean",
+            "value": 15.7958
+          }
+        ],
+        "equal_source_mae_pp": [
+          {
+            "rank": 1,
+            "tool": "guide_thermodynamic_ridge",
+            "value": 18.5088
+          },
+          {
+            "rank": 2,
+            "tool": "iscore_2007_calibrated",
+            "value": 18.8621
+          },
+          {
+            "rank": 3,
+            "tool": "guide_ridge",
+            "value": 18.9083
+          },
+          {
+            "rank": 4,
+            "tool": "thermodynamic_ridge",
+            "value": 19.4757
+          },
+          {
+            "rank": 5,
+            "tool": "iscore_2007_fixed",
+            "value": 19.8195
+          },
+          {
+            "rank": 6,
+            "tool": "uitei_sidirect_calibrated",
+            "value": 21.8778
+          },
+          {
+            "rank": 7,
+            "tool": "training_mean",
+            "value": 23.5655
+          }
+        ],
+        "equal_cell_mae_pp": [
+          {
+            "rank": 1,
+            "tool": "guide_thermodynamic_ridge",
+            "value": 17.9548
+          },
+          {
+            "rank": 2,
+            "tool": "iscore_2007_calibrated",
+            "value": 18.0617
+          },
+          {
+            "rank": 3,
+            "tool": "guide_ridge",
+            "value": 18.26
+          },
+          {
+            "rank": 4,
+            "tool": "iscore_2007_fixed",
+            "value": 18.7919
+          },
+          {
+            "rank": 5,
+            "tool": "thermodynamic_ridge",
+            "value": 18.9555
+          },
+          {
+            "rank": 6,
+            "tool": "uitei_sidirect_calibrated",
+            "value": 22.0563
+          },
+          {
+            "rank": 7,
+            "tool": "training_mean",
+            "value": 23.8545
+          }
+        ],
+        "equal_cluster_mae_pp": [
+          {
+            "rank": 1,
+            "tool": "iscore_2007_calibrated",
+            "value": 11.5149
+          },
+          {
+            "rank": 2,
+            "tool": "guide_thermodynamic_ridge",
+            "value": 11.6375
+          },
+          {
+            "rank": 3,
+            "tool": "iscore_2007_fixed",
+            "value": 11.7435
+          },
+          {
+            "rank": 4,
+            "tool": "guide_ridge",
+            "value": 11.7518
+          },
+          {
+            "rank": 5,
+            "tool": "thermodynamic_ridge",
+            "value": 12.1683
+          },
+          {
+            "rank": 6,
+            "tool": "uitei_sidirect_calibrated",
+            "value": 14.3195
+          },
+          {
+            "rank": 7,
+            "tool": "training_mean",
+            "value": 15.3611
+          }
+        ],
+        "row_medae_pp": [
+          {
+            "rank": 1,
+            "tool": "iscore_2007_calibrated",
+            "value": 9.6267
+          },
+          {
+            "rank": 2,
+            "tool": "guide_thermodynamic_ridge",
+            "value": 9.6779
+          },
+          {
+            "rank": 3,
+            "tool": "guide_ridge",
+            "value": 9.7406
+          },
+          {
+            "rank": 4,
+            "tool": "thermodynamic_ridge",
+            "value": 10.2058
+          },
+          {
+            "rank": 5,
+            "tool": "iscore_2007_fixed",
+            "value": 10.3606
+          },
+          {
+            "rank": 6,
+            "tool": "uitei_sidirect_calibrated",
+            "value": 12.2962
+          },
+          {
+            "rank": 7,
+            "tool": "training_mean",
+            "value": 13.6381
+          }
+        ],
+        "within_source_Ah": [
+          {
+            "rank": 1,
+            "tool": "guide_ridge",
+            "value": 0.7443
+          },
+          {
+            "rank": 2,
+            "tool": "thermodynamic_ridge",
+            "value": 0.7355
+          },
+          {
+            "rank": 3,
+            "tool": "iscore_2007_fixed",
+            "value": 0.7295
+          },
+          {
+            "rank": 4,
+            "tool": "iscore_2007_calibrated",
+            "value": 0.7293
+          },
+          {
+            "rank": 5,
+            "tool": "guide_thermodynamic_ridge",
+            "value": 0.7262
+          },
+          {
+            "rank": 6,
+            "tool": "uitei_sidirect_calibrated",
+            "value": 0.5794
+          },
+          {
+            "rank": 7,
+            "tool": "training_mean",
+            "value": 0.4416
+          }
+        ]
+      },
+      "rank_inversions_vs_equal_row": [
+        {
+          "pair": [
+            "guide_thermodynamic_ridge",
+            "iscore_2007_calibrated"
+          ],
+          "estimand_compared": "equal_source_mae_pp",
+          "equal_row_ranks": [
+            2,
+            1
+          ],
+          "other_ranks": [
+            1,
+            2
+          ]
+        },
+        {
+          "pair": [
+            "iscore_2007_fixed",
+            "thermodynamic_ridge"
+          ],
+          "estimand_compared": "equal_source_mae_pp",
+          "equal_row_ranks": [
+            4,
+            5
+          ],
+          "other_ranks": [
+            5,
+            4
+          ]
+        },
+        {
+          "pair": [
+            "guide_thermodynamic_ridge",
+            "iscore_2007_calibrated"
+          ],
+          "estimand_compared": "equal_cell_mae_pp",
+          "equal_row_ranks": [
+            2,
+            1
+          ],
+          "other_ranks": [
+            1,
+            2
+          ]
+        },
+        {
+          "pair": [
+            "guide_ridge",
+            "iscore_2007_fixed"
+          ],
+          "estimand_compared": "equal_cluster_mae_pp",
+          "equal_row_ranks": [
+            3,
+            4
+          ],
+          "other_ranks": [
+            4,
+            3
+          ]
+        },
+        {
+          "pair": [
+            "iscore_2007_fixed",
+            "thermodynamic_ridge"
+          ],
+          "estimand_compared": "row_medae_pp",
+          "equal_row_ranks": [
+            4,
+            5
+          ],
+          "other_ranks": [
+            5,
+            4
+          ]
+        },
+        {
+          "pair": [
+            "guide_ridge",
+            "guide_thermodynamic_ridge"
+          ],
+          "estimand_compared": "within_source_Ah",
+          "equal_row_ranks": [
+            3,
+            2
+          ],
+          "other_ranks": [
+            1,
+            5
+          ]
+        },
+        {
+          "pair": [
+            "guide_ridge",
+            "iscore_2007_calibrated"
+          ],
+          "estimand_compared": "within_source_Ah",
+          "equal_row_ranks": [
+            3,
+            1
+          ],
+          "other_ranks": [
+            1,
+            4
+          ]
+        },
+        {
+          "pair": [
+            "guide_thermodynamic_ridge",
+            "iscore_2007_fixed"
+          ],
+          "estimand_compared": "within_source_Ah",
+          "equal_row_ranks": [
+            2,
+            4
+          ],
+          "other_ranks": [
+            5,
+            3
+          ]
+        },
+        {
+          "pair": [
+            "guide_thermodynamic_ridge",
+            "thermodynamic_ridge"
+          ],
+          "estimand_compared": "within_source_Ah",
+          "equal_row_ranks": [
+            2,
+            5
+          ],
+          "other_ranks": [
+            5,
+            2
+          ]
+        },
+        {
+          "pair": [
+            "iscore_2007_calibrated",
+            "iscore_2007_fixed"
+          ],
+          "estimand_compared": "within_source_Ah",
+          "equal_row_ranks": [
+            1,
+            4
+          ],
+          "other_ranks": [
+            4,
+            3
+          ]
+        },
+        {
+          "pair": [
+            "iscore_2007_calibrated",
+            "thermodynamic_ridge"
+          ],
+          "estimand_compared": "within_source_Ah",
+          "equal_row_ranks": [
+            1,
+            5
+          ],
+          "other_ranks": [
+            4,
+            2
+          ]
+        },
+        {
+          "pair": [
+            "iscore_2007_fixed",
+            "thermodynamic_ridge"
+          ],
+          "estimand_compared": "within_source_Ah",
+          "equal_row_ranks": [
+            4,
+            5
+          ],
+          "other_ranks": [
+            3,
+            2
+          ]
+        }
+      ]
+    }
+  },
+  "runtime_sec": 2.97
+}
