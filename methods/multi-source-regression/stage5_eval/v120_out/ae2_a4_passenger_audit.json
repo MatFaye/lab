@@ -1,0 +1,15 @@
+{
+  "n_roster": 31138,
+  "passenger_15mer_overlap": {
+    "s5_leave_family": {
+      "overlap_rows": 585,
+      "overlap_pct": 1.88,
+      "exact_sense_rows": 15
+    },
+    "s5_within_family_target": {
+      "overlap_rows": 564,
+      "overlap_pct": 1.81,
+      "exact_sense_rows": 44
+    }
+  }
+}
