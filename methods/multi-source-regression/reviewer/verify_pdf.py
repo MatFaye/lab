@@ -1,4 +1,4 @@
-"""Verify the pinned PDF, its vector figures, a clean rebuild and the v1.2.2 claims.
+"""Verify the pinned PDF, its vector figures, a clean rebuild and the v1.2.x claims.
 
 Run python reviewer/verify_pdf.py from multi-source-regression/. An optional
 --pdf FILE checks an additional copy against the archived release digest.
@@ -9,14 +9,12 @@ Checks, in order:
   1. The release PDF matches its pinned SHA-256.
   2. Figures 2-6 are vector PDFs (no raster images) with every font embedded;
      Figure 1 is native TikZ inside main.tex.
-  3. Selected numerical claims in main.tex are recomputed from
-     stage5_eval/v120_out/v120_cpu_diagnostics_and_a2.json,
-     stage5_eval/v120_out/pnpla3_ftest_rejection_rates.json,
-     stage5_eval/v120_out/ext_b_all5_unified_replay.json and
-     stage5_eval/cmsirnadb_13genes_cycle_rank.csv and must appear verbatim.
-     (Table cells are reconciled separately by verify_tables.py.)
+  3. Selected numerical claims in main.tex are recomputed from archived JSON/CSV
+     outputs and must appear verbatim. (Table cells are reconciled separately
+     by verify_tables.py.)
   4. A clean pdflatex/bibtex build has no errors, overfull boxes or undefined
-     references, no raster images, and the same page count and text as the release.
+     references, no raster images, and the same page count and layout-preserved
+     token sequence as the release.
 """
 from __future__ import annotations
 
@@ -232,8 +230,8 @@ def main():
         pages = [re.search(r"Pages:\s+(\d+)", run(work, "pdfinfo", pdf))[1] for pdf in (RELEASE, build)]
         if pages[0] != pages[1]:
             raise SystemExit(f"Page count differs: release {pages[0]}, rebuild {pages[1]}")
-        # PDF metadata, font subsets and rendering can vary across TeX releases.
-        texts = [run(work, "pdftotext", "-enc", "UTF-8", pdf, "-") for pdf in (RELEASE, build)]
+        # Use layout-preserving extraction so Poppler column/table ordering is deterministic.
+        texts = [run(work, "pdftotext", "-layout", "-enc", "UTF-8", pdf, "-") for pdf in (RELEASE, build)]
         if not texts[0].strip() or texts[0].split() != texts[1].split():
             raise SystemExit("Extracted text differs between release and clean build")
         mode = "byte-for-byte" if texts[0] == texts[1] else "after whitespace normalization"

@@ -383,7 +383,6 @@ def reconcile(tex=TEX):
             PKG,
         )
 
-    # v1.2.0 tables: anchor budgets, EB specification curve, Ridge t19 CIs, per-seed contrasts
     v120 = "v120_out/v120_cpu_diagnostics_and_a2.json"
     V = read(E / v120)
     cyc = "cmsirnadb_13genes_cycle_rank.csv"
@@ -399,7 +398,7 @@ def reconcile(tex=TEX):
         row("A", idx, name, "I J E K q anchors", vals, cyc, scope="v120")
 
     grid = {r["tau2"].split()[0]: r for r in V["a2_eb_spec_curve"]["grid"]}
-    np.testing.assert_allclose(  # endpoints reproduce the archived Equal-Row / Equal-Family intervals
+    np.testing.assert_allclose(
         [grid[k][f] for k in ("inf", "0") for f in ("M1_B4", "M1_B4_t8_lo", "M1_B4_t8_hi")],
         [*triple(primary[0]["contrast"]["interval"]),
          *triple(next(b for b in primary[0]["by_weighting"] if b["weighting"] == "row")["interval"])],
@@ -438,7 +437,6 @@ def reconcile(tex=TEX):
         vals = [r["seed"], r["M1_minus_B4"], r["M1_minus_M3"]]
         row("S3", idx, r["seed"], "seed b4 m3", vals, v120 + " + " + SAP, start=0, scope="v120")
 
-    # Theorem 4 F_W rejection rates on the same 200 replicates as Table 3 (lower block)
     fw = "v120_out/pnpla3_ftest_rejection_rates.json"
     FW = read(E / fw)
     assert FW["source_stream"]["regenerated_byte_for_byte"] and FW["n_rep"] == 200
@@ -451,7 +449,6 @@ def reconcile(tex=TEX):
         vals += [b["3"]["rate"], b["6"]["rate"]] if b else ["NA", "NA"]
         row("FW", idx, f["design"], "df size all3 all6 br3 br6", vals, fw, scope="v120")
 
-    # Supplementary Table S4: batch-aware GLS chi^2_q sensitivity on PNPLA3
     for idx, f in zip(table("pnpla3_gls"), FW["gls_batch_aware_sensitivity"]["designs"], strict=True):
         assert f["design"].split("_q")[0] in src[idx].replace("\\", "")
         a, b = f["rates"]["all_cell_eta"], f["rates"]["bridge_only_eta"]
@@ -459,12 +456,9 @@ def reconcile(tex=TEX):
         vals += [b["3"]["rate"], b["6"]["rate"]] if b else ["NA", "NA"]
         row("S4", idx, f["design"], "q size all3 all6 br3 br6", vals, fw, scope="v122")
 
-    # Supplementary Table S5: paired 15-mer-component bootstrap + 11-stratum LOSO on siRBench
     boot = ext_uni["paired_15mer_component_bootstrap"]["contrasts"]
     loso = ext_uni["leave_one_stratum_out_disjoint"]
     assert len(loso) == 11 and set(loso) == set(ext_uni["strata_names"])
-    # Check the double-rounding case before formatting S5. Removing hsieh
-    # subtracts one equally weighted stratum from the full concordance sum.
     with np.load((E / ext_uni_file).with_name(ext_uni["vectors_archive"])) as vec:
         dropped = vec["stratum_id_disj"] == list(vec["strata_names"]).index("hsieh")
         y = vec["y_all"][vec["disjoint_mask"]][dropped]
@@ -497,6 +491,45 @@ def reconcile(tex=TEX):
             vals,
             ext_uni_file,
             scope="v122",
+        )
+
+    # Supplementary Table S6: Zero-training third-party estimand audit on siRBench v4 baselines-v1
+    s6_file = "v120_out/plan_a_sirbench_baselines_v1_audit.json"
+    S6 = read(E / s6_file)["panels"]["grouped__test"]
+    s6_order = [
+        "iscore_2007_calibrated",
+        "guide_thermodynamic_ridge",
+        "iscore_2007_fixed",
+        "guide_ridge",
+        "thermodynamic_ridge",
+        "uitei_sidirect_calibrated",
+        "training_mean",
+    ]
+    s6_metrics = [
+        "equal_row_mae_pp",
+        "equal_source_mae_pp",
+        "equal_cluster_mae_pp",
+        "row_medae_pp",
+        "within_source_Ah",
+    ]
+    s6_ranks = {
+        m: {entry["tool"]: entry["rank"] for entry in S6["rankings"][m]}
+        for m in s6_metrics
+    }
+    for idx, tool in zip(table("sirbench_thirdparty"), s6_order, strict=True):
+        assert tool.replace("_", r"\_") in src[idx].split("&")[0], (idx + 1, tool, src[idx])
+        t_rec = S6["tools"][tool]
+        vals = []
+        for m in s6_metrics:
+            vals.extend([t_rec[m], s6_ranks[m][tool]])
+        row(
+            "S6",
+            idx,
+            tool,
+            "eq_row rk_row eq_src rk_src eq_clust rk_clust medae rk_medae ah rk_ah",
+            vals,
+            s6_file,
+            scope="v125",
         )
 
     # Supplementary Table S7: Post-hoc representation (Arm A) and ukey-mean (Arm B) sensitivity
@@ -547,8 +580,9 @@ if __name__ == "__main__":
     print(ledger.groupby(["scope", "table", "result"]).size().to_string())
     flags = ledger[ledger.result != "match"]
     print(flags.to_string(index=False) if len(flags) else "No differences.")
-    if ledger.scope.value_counts().to_dict() != {"core": 300, "new": 39, "v120": 223, "v122": 70, "v126": 45}:
-        raise SystemExit("Table layout changed. Review field coverage.")
+    expected_scopes = {"core": 300, "new": 39, "v120": 223, "v122": 70, "v125": 70, "v126": 45}
+    if ledger.scope.value_counts().to_dict() != expected_scopes:
+        raise SystemExit(f"Table layout changed: got {ledger.scope.value_counts().to_dict()}, expected {expected_scopes}")
     if args.strict and not flags.empty:
         raise SystemExit("Numerical discrepancies. See ledger.")
     print(f"{len(ledger) - len(flags)}/{len(ledger)} numerical entries matched")
