@@ -463,8 +463,6 @@ def reconcile(tex=TEX):
     boot = ext_uni["paired_15mer_component_bootstrap"]["contrasts"]
     loso = ext_uni["leave_one_stratum_out_disjoint"]
     assert len(loso) == 11 and set(loso) == set(ext_uni["strata_names"])
-    # Check the double-rounding case before formatting S5. Removing hsieh
-    # subtracts one equally weighted stratum from the full concordance sum.
     with np.load((E / ext_uni_file).with_name(ext_uni["vectors_archive"])) as vec:
         dropped = vec["stratum_id_disj"] == list(vec["strata_names"]).index("hsieh")
         y = vec["y_all"][vec["disjoint_mask"]][dropped]
@@ -497,6 +495,38 @@ def reconcile(tex=TEX):
             vals,
             ext_uni_file,
             scope="v122",
+        )
+
+    # Supplementary Table S6: Zero-training third-party estimand audit on official siRBench v4 baselines
+    s6_file = "v120_out/plan_a_sirbench_baselines_v1_audit.json"
+    S6 = read(E / s6_file)["panels"]["grouped__test"]
+    s6_metrics = (
+        "equal_row_mae_pp",
+        "equal_source_mae_pp",
+        "equal_cluster_mae_pp",
+        "row_medae_pp",
+        "within_source_Ah",
+    )
+    s6_ranks = {
+        mk: {entry["tool"]: entry["rank"] for entry in S6["rankings"][mk]}
+        for mk in s6_metrics
+    }
+    for idx in table("sirbench_thirdparty"):
+        m_tool = re.search(r"\\texttt\{([^}]+)\}", src[idx].split("&")[0])
+        assert m_tool is not None, (idx + 1, src[idx])
+        tool = m_tool.group(1).replace(r"\_", "_")
+        tinfo = S6["tools"][tool]
+        vals = []
+        for mk in s6_metrics:
+            vals.extend([tinfo[mk], s6_ranks[mk][tool]])
+        row(
+            "S6",
+            idx,
+            tool,
+            "row rank_r src rank_s clust rank_c medae rank_m ah rank_a",
+            vals,
+            s6_file,
+            scope="v125",
         )
 
     # Supplementary Table S7: Post-hoc representation (Arm A) and ukey-mean (Arm B) sensitivity
@@ -547,8 +577,11 @@ if __name__ == "__main__":
     print(ledger.groupby(["scope", "table", "result"]).size().to_string())
     flags = ledger[ledger.result != "match"]
     print(flags.to_string(index=False) if len(flags) else "No differences.")
-    if ledger.scope.value_counts().to_dict() != {"core": 300, "new": 39, "v120": 223, "v122": 70, "v126": 45}:
-        raise SystemExit("Table layout changed. Review field coverage.")
+    expected_counts = {"core": 300, "new": 39, "v120": 223, "v122": 70, "v125": 70, "v126": 45}
+    if ledger.scope.value_counts().to_dict() != expected_counts:
+        raise SystemExit(
+            f"Table layout changed. Expected {expected_counts}, got {ledger.scope.value_counts().to_dict()}"
+        )
     if args.strict and not flags.empty:
         raise SystemExit("Numerical discrepancies. See ledger.")
     print(f"{len(ledger) - len(flags)}/{len(ledger)} numerical entries matched")
