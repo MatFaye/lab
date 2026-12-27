@@ -1,10 +1,10 @@
 # One-command reviewer checks. Run from the repository root after
 #   pip install -r requirements.txt
-#   make verify      -> 677/677 numerical entries matched
+#   make verify      -> 747/747 numerical entries matched (incl. Table S6 & S7)
 #   make test        -> 190 + 63 + 52 = 305 passed
 #   make figures     -> regenerate vector Figures 2-6 from archived outputs
 #   make verify-pdf  -> rebuild manuscript PDF and verify digest/claims/fonts
-# Override the interpreter with, e.g., make test PYTHON=python3.12
+# Override the interpreter with, e.g., make test PYTHON=/opt/anaconda3/bin/python3
 
 PYTHON ?= python3
 MSR := methods/multi-source-regression
