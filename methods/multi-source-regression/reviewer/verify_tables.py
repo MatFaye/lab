@@ -532,7 +532,7 @@ def reconcile(tex=TEX):
             scope="v125",
         )
 
-    # Supplementary Table S7: Post-hoc representation (Arm A) and ukey-mean (Arm B) sensitivity
+    # Supplementary Table S7: Post-hoc representation (Arm A) and ukey-mean (Arm B) contrasts
     ae2_file = "v120_out/ae2_posthoc_sensitivity_4080.json"
     AE2 = read(E / ae2_file)
     assert AE2["status"] == "complete" and AE2["forensic_census"]["n_roster"] == 31138
@@ -565,6 +565,34 @@ def reconcile(tex=TEX):
             ae2_file,
             scope="v126",
         )
+
+    # Table 10 (optional until patched into main.tex): Complete 5-model Arm A & 4-model Arm B rankings
+    if any(r"\label{tab:locked_vs_repaired}" in line for line in src):
+        v127_file = "v120_out/ae2_posthoc_v127_summary.json"
+        V127 = read(E / v127_file)
+        arm_a = V127["arms"]["arm_a_repr_fix_locked_y"]
+        arm_b = V127["arms"]["arm_b_repr_fix_ukey_mean_y"]
+        m_order = [
+            ("B3", "B3_MLP_SeqMod"),
+            ("B4", "B4_Pos1D_SeqMod"),
+            ("M3", "M3_ModGNN_NoCrossEdge"),
+            ("M2", "M2_ModGNN_NoMod"),
+            ("M1", "M1_ModGNN_Full"),
+        ]
+        metrics = ("equal_family_mae_mean", "equal_row_mae_mean", "equal_cluster_mae_mean")
+        for idx, (short, full_k) in zip(table("locked_vs_repaired"), m_order, strict=True):
+            assert short in src[idx].split("&")[0], (idx + 1, short, src[idx])
+            vals = []
+            fields = []
+            for m, tag in zip(metrics, ("a_fam", "a_row", "a_clu")):
+                vals.extend([arm_a["models"][full_k][m], 1 + arm_a["rankings"][m].index(full_k)])
+                fields.extend([tag, tag + "_rk"])
+            if full_k in arm_b["models"]:
+                for m, tag in zip(metrics, ("b_fam", "b_row", "b_clu")):
+                    vals.extend([arm_b["models"][full_k][m], 1 + arm_b["rankings"][m].index(full_k)])
+                    fields.extend([tag, tag + "_rk"])
+            row("10", idx, short, " ".join(fields), vals, v127_file, scope="v127")
+
     return pd.DataFrame(rows)
 
 
@@ -580,9 +608,13 @@ if __name__ == "__main__":
     print(ledger.groupby(["scope", "table", "result"]).size().to_string())
     flags = ledger[ledger.result != "match"]
     print(flags.to_string(index=False) if len(flags) else "No differences.")
-    expected_scopes = {"core": 300, "new": 39, "v120": 223, "v122": 70, "v125": 70, "v126": 45}
-    if ledger.scope.value_counts().to_dict() != expected_scopes:
-        raise SystemExit(f"Table layout changed: got {ledger.scope.value_counts().to_dict()}, expected {expected_scopes}")
+    got = ledger.scope.value_counts().to_dict()
+    valid_layouts = [
+        {"core": 300, "new": 39, "v120": 223, "v122": 70, "v125": 70, "v126": 45},
+        {"core": 300, "new": 39, "v120": 223, "v122": 70, "v125": 70, "v126": 45, "v127": 54},
+    ]
+    if got not in valid_layouts:
+        raise SystemExit(f"Table layout changed: got {got}")
     if args.strict and not flags.empty:
         raise SystemExit("Numerical discrepancies. See ledger.")
     print(f"{len(ledger) - len(flags)}/{len(ledger)} numerical entries matched")
