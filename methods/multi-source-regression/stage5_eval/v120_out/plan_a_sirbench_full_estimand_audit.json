@@ -2,7 +2,7 @@
   "record_id": "23457018",
   "status": "complete",
   "meta_info": {
-    "primary_csv": "C:\\Users\\Fay\\math\\methods\\multi-source-regression\\stage5_top_tier\\outputs\\sirbench_cache\\siRBench_zenodo_v4_4098.csv",
+    "primary_csv": "siRBench_zenodo_v4_4098.csv",
     "primary_columns": [
       "siRNA",
       "efficacy",

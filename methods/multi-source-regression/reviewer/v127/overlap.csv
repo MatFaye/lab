@@ -1,0 +1,11 @@
+n,track,definition,guide,guide_exact,passenger,passenger_exact,either
+31138,s5_leave_family,full_clean,0,0,579,6,579
+31138,s5_leave_family,cap25_only,0,0,579,6,579
+31138,s5_leave_family,locked_parser,4,0,585,15,589
+31138,s5_leave_family,v2_parser,178,0,600,15,624
+31139,s5_leave_family,full_clean_repartitioned,0,0,583,6,583
+31138,s5_within_family_target,full_clean,0,0,554,31,554
+31138,s5_within_family_target,cap25_only,0,0,552,31,552
+31138,s5_within_family_target,locked_parser,15,0,564,44,579
+31138,s5_within_family_target,v2_parser,677,31,961,141,1013
+31139,s5_within_family_target,full_clean_repartitioned,0,0,949,37,949

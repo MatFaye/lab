@@ -127,7 +127,7 @@ def build_meta_df(df: pd.DataFrame, id_col: str) -> pd.DataFrame:
 
 def load_sirbench_metadata(csv_path: Path, work_dir: Path, record_id: str) -> tuple[pd.DataFrame, dict]:
     df = pd.read_csv(csv_path)
-    meta_info = {"primary_csv": str(csv_path), "primary_columns": df.columns.tolist()}
+    meta_info = {"primary_csv": Path(csv_path).name, "primary_columns": df.columns.tolist()}
     sb_col = find_sb_id_col(df)
     if sb_col is not None:
         meta_info["source"] = "local_csv"

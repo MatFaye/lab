@@ -31,7 +31,7 @@ from tempfile import TemporaryDirectory
 ROOT = Path(__file__).resolve().parents[1]
 SOURCE = ROOT / "manuscript"
 RELEASE = SOURCE / "When_Do_Benchmark_Rankings_Survive_Scrutiny_v6_FINAL.pdf"
-DIGEST = "e88cfa4b2cff1de38a0bc5a20475dc38191cd300b142060c9b0f822e5d99bbcb"
+DIGEST = "d863db42df873123b4aa637e0670a8f857d1e4a4e9b26c090d04b1319f624768"
 V120 = ROOT / "stage5_eval" / "v120_out" / "v120_cpu_diagnostics_and_a2.json"
 GRAPHS = ROOT / "stage5_eval" / "cmsirnadb_13genes_cycle_rank.csv"
 FTEST = ROOT / "stage5_eval" / "v120_out" / "pnpla3_ftest_rejection_rates.json"
@@ -169,12 +169,30 @@ def expected_claims():
     claims += [
         rf"$1{{,}}882/31{{,}}138$ (${rc['rows_wc_improved_ge2_pct']:.2f}\%$)",
         rf"from $1{{,}}917$ to ${rc['new_wc_lt15_rows']}$",
-        rf"from $+1.14$ to ${aa_b4['mean_delta_pp']:+.2f}\text{{ pp}}$ (sim.\ 95\% CI $[{aa_b4['sim95_ci_lo']:+.2f},{aa_b4['sim95_ci_hi']:+.2f}]$, inconclusive) for \texttt{{M1$-$B4}}",
+        rf"from $+1.14$ to ${aa_b4['mean_delta_pp']:+.2f}\text{{ pp}}$ (marginal 97.5\% CI $[{aa_b4['sim95_ci_lo']:+.2f},{aa_b4['sim95_ci_hi']:+.2f}]$, inconclusive) for \texttt{{M1$-$B4}}",
         rf"from $+1.08$ to ${aa_m3['mean_delta_pp']:+.2f}\text{{ pp}}$ ($[{aa_m3['sim95_ci_lo']:+.2f},{aa_m3['sim95_ci_hi']:+.2f}]$) for \texttt{{M1$-$M3}}",
         rf"\texttt{{M1$-$M2}} shifts to ${aa_m2['mean_delta_pp']:+.2f}\text{{ pp}}$ ($[{aa_m2['sim95_ci_lo']:+.2f},{aa_m2['sim95_ci_hi']:+.2f}]$)",
         rf"Equal-Cluster advantage shrinks from $-0.51$ to ${aa['M1_minus_B4']['equal_cluster']['mean_delta_pp']:+.2f}\text{{ pp}}$",
         rf"\texttt{{FAM\_44}} ($n={aa['M1_minus_B4']['per_family_delta_pp']['FAM_44']['n_rows']}$; \texttt{{M1$-$B4}} $+10.51 \to {aa['M1_minus_B4']['per_family_delta_pp']['FAM_44']['mean_delta_pp']:+.2f}\text{{ pp}}$",
         rf"(\texttt{{M1$-$B4}} ${ab_b4['mean_delta_pp']:+.2f}$, \texttt{{M1$-$M3}} ${ab_m3['mean_delta_pp']:+.2f}\text{{ pp}}$; \texttt{{LOFO}} ${ab_b4_lofo:+.2f}$/${ab_m3_lofo:+.2f}\text{{ pp}}$)",
+    ]
+    replay = ROOT / "reviewer" / "v127"
+    def records(name):
+        with (replay / name).open(encoding="utf-8") as source:
+            return list(csv.DictReader(source))
+
+    overlap = next(r for r in records("overlap.csv")
+                   if r["track"] == "s5_leave_family" and r["definition"] == "v2_parser")
+    diff = next(r for r in records("paired.csv") if r["panel"] == "all" and r["arm"] == "A"
+                and r["weight"] == "equal_family" and r["contrast"] == "B3-M1")
+    families = records("families.csv")
+    changes = sorted(int(r["difference"]) for r in records("gate2_counts.csv"))
+    claims += [
+        f"{sum(int(r['either']) == 0 for r in families)}/{len(families)} families were unchanged",
+        rf"{overlap['guide']} Track~1 test rows shared a guide 15-mer and {overlap['passenger']} shared a passenger 15-mer",
+        f"({overlap['either']} rows in the union)",
+        rf"$[{float(diff['lo_97p5']):+.3f},{float(diff['hi_97p5']):+.3f}]$",
+        rf"across {len(changes)} fold--seed pairs ({changes.count(0)} ties, median absolute difference {sorted(map(abs, changes))[len(changes)//2]})",
     ]
     return claims
 
@@ -183,8 +201,8 @@ def verify_claims(tex):
     text = re.sub(r"\s+", " ", tex)
     missing = [c for c in expected_claims() if c not in text]
     if missing:
-        raise SystemExit("v1.2.6 claims missing from main.tex:\n  " + "\n  ".join(missing))
-    print(f"claims  {len(expected_claims())} v1.2.6 prose values recomputed and found in main.tex")
+        raise SystemExit("v1.2.7 claims missing from main.tex:\n  " + "\n  ".join(missing))
+    print(f"claims  {len(expected_claims())} v1.2.7 prose values recomputed and found in main.tex")
 
 
 def main():

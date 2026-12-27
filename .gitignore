@@ -16,3 +16,9 @@ dist/
 # Local virtual environments
 .venv/
 venv/
+
+# Keep nested checkouts and local input caches outside the public tree.
+/lab/
+**/cmsirnadb_cache/
+**/CMsiRNA_data_update.tsv
+**/patent_dataset_*.tsv

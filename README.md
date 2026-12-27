@@ -16,21 +16,21 @@ Python >= 3.10, CPU only. From the repository root:
 ```bash
 git clone https://github.com/MatFaye/lab.git && cd lab
 pip install -r requirements.txt
-make verify      # 677/677 numerical entries matched
+make verify      # 801/801 numerical entries matched
 make test        # 190 + 63 + 52 = 305 passed
 make figures     # regenerate vector Figures 2-6 from archived outputs
 make verify-pdf  # verify release PDF SHA-256, vector figures, prose claims, and clean rebuild
-make all         # run verify + test + verify-pdf in one command
+make all         # run verify + test + figures + verify-pdf in one command
 ```
 
-- `make verify` runs [`verify_tables.py`](methods/multi-source-regression/reviewer/verify_tables.py) `--strict`, reconciling all 677 numeric table entries in `manuscript/main.tex` against the archived outputs.
+- `make verify` runs [`verify_tables.py`](methods/multi-source-regression/reviewer/verify_tables.py) `--strict`, reconciling 801 displayed numerical entries in `manuscript/main.tex` against the archived outputs.
 - `make test` runs the unit tests of `sap_evaluator`, `tabular-audit`, and `sirna-audit`.
 - `make figures` runs [`generate_figures_v120.py`](methods/multi-source-regression/manuscript/generate_figures_v120.py) to regenerate all vector publication figures (Figures 2–6).
 - `make verify-pdf` runs [`verify_pdf.py`](methods/multi-source-regression/reviewer/verify_pdf.py) to check the release PDF digest, vector-only embedding, recomputed prose claims, and a clean 4-pass `pdflatex`/`bibtex` rebuild.
 - `requirements.txt` also installs the three CLI entry points: `sap-eval`, `sirna-audit`, and `tabular-audit`.
 - If `python3` is older than 3.10, name an interpreter explicitly, e.g. `make test PYTHON=python3.12`.
 
-Both targets check archived outputs and released software in under a minute; neither re-runs the GPU training in `stage5_top_tier/`.
+[Replay the Track 1 post hoc audit on CPU](methods/multi-source-regression/reviewer/v127/README.md) to check 2,522,178 predictions and the paired contrasts. [Table ledger](methods/multi-source-regression/reviewer/table-ledger-v127.csv) · [Artifact manifest](methods/multi-source-regression/reviewer/v127/manifest.csv).
 
 ---
 
@@ -38,7 +38,7 @@ Both targets check archived outputs and released software in under a minute; nei
 
 ### 1. Manuscript & Mathematical Compendium (`methods/multi-source-regression/`)
 - [`manuscript/main.tex`](methods/multi-source-regression/manuscript/main.tex) & [`manuscript/references.bib`](methods/multi-source-regression/manuscript/references.bib) — LaTeX source of the main text and Supplementary Notes S1–S4, with bibliography; Figure 1 is native TikZ inside `main.tex`.
-- `manuscript/fig2_gate1_pnpla3_bridging.pdf`, `fig3_gate2_overlap_shift.pdf`, `fig4_estimand_and_4intervals.pdf`, `fig5_sirbench_external_validity.pdf`, `fig6_eb_specification_curve.pdf` — Vector publication Figures 2–6, regenerated from archived outputs by [`manuscript/generate_figures_v120.py`](methods/multi-source-regression/manuscript/generate_figures_v120.py). `fig3_estimand_and_4intervals.png` is the v4 raster artwork that reviewer notebook 03 still displays.
+- `manuscript/fig2_gate1_pnpla3_bridging.pdf`, `fig3_gate2_overlap_shift.pdf`, `fig4_estimand_and_4intervals.pdf`, `fig5_sirbench_external_validity.pdf`, `fig6_eb_specification_curve.pdf` — Vector publication Figures 2–6, regenerated from archived outputs by [`manuscript/generate_figures_v120.py`](methods/multi-source-regression/manuscript/generate_figures_v120.py). `fig3_estimand_and_4intervals.png` is the v4 raster artwork retained for historical reference.
 - [`MATHEMATICAL_FRAMEWORK_UNIFIED_20261224.md`](methods/multi-source-regression/MATHEMATICAL_FRAMEWORK_UNIFIED_20261224.md) — Unified mathematical and statistical compendium (Theorems 1–4, Corollary 1, Proposition 1, named algebraic identities, and statistical claim guardrails).
 - [`PRE_UNBLINDING_SAP_20261224.md`](methods/multi-source-regression/PRE_UNBLINDING_SAP_20261224.md) — Locked pre-unblinding Statistical Analysis Plan (`2026-12-24 08:49:30 UTC`).
 - [`REPRODUCIBILITY.md`](methods/multi-source-regression/REPRODUCIBILITY.md) — End-to-end reproduction instructions.

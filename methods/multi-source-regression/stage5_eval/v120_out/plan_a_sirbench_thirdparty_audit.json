@@ -74,7 +74,7 @@
   ],
   "runtime_sec": 210.43,
   "inspection": {
-    "zip_path": "C:\\Users\\Fay\\lab\\.cache\\sirbench_zenodo_v4\\siRBench-feature-study.zip",
+    "zip_path": "siRBench-feature-study.zip",
     "prediction_files": [
       "siRBench_feature_study/code/benchmark/predictors/tools/ensirna/rosetta-image-manifest.json",
       "siRBench_feature_study/code/benchmark/predictors/tools/sirnadiscovery/params.json",

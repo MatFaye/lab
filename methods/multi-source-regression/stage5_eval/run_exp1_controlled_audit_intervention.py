@@ -625,7 +625,7 @@ def main():
         f"`Purged` B1={res_purg['b1_fold_rho']:+.4f}, B2={res_purg['b2_fold_rho']:+.4f}.",
         f"- **Exact solver parity**: Fold 0 sufficient-stat Ridge vs. reference `fit_predict_ridge` max|diff| = `{max_diff_b1:.2e}` (B1) and `{max_diff_b2:.2e}` (B2). "
         f"Realized Purged arm on Linux fresh fetch ($N={N:,}$): `B1={res_purg['b1_macro_mae']:.4f}` (Macro) / `{res_purg['b1_row_mae']:.4f}` (Row), `B2={res_purg['b2_macro_mae']:.4f}` (Macro) / `{res_purg['b2_row_mae']:.4f}` (Row). "
-        f"*(Note: Windows 4080 locked roster had $N=31,138$, differing by 1 row in `FAM_12` due to OS newline/CSV parsing of embedded-newline `PNPLA3` rows, which shifted 1 tie-broken family between Fold 0 and Fold 1; re-running this script on the exact Windows `.cache/cmsirnadb` reproduces the 31,138 roster verbatim.)*",
+        "The Windows merge retained a truncated bulk record in FAM_12 before its full per-gene copy. See Supplementary Note S1.1 for the one-ID difference.",
         f"- **Runtime**: `{payload['runtime_sec']:.2f} s` on pure CPU Python 3 stdlib.",
     ]
     (out_dir / "exp1_controlled_audit_intervention_summary.md").write_text("\n".join(md_lines) + "\n", encoding="utf-8")

@@ -140,6 +140,10 @@ TABLES_S8_S9_TEX = r"""
 
 
 def main() -> None:
+    # Historical migration from d9db2e4. Never insert a second set of tables.
+    if r"\label{tab:locked_vs_repaired}" in (ROOT / "manuscript/main.tex").read_text(encoding="utf-8"):
+        print("v1.2.7 manuscript migration already applied. No files changed.")
+        return
     # 1. Prevent --audit-only from overwriting completed sensitivity JSON
     patch_file(
         ROOT / "stage5_top_tier" / "run_ae2_posthoc_sensitivity_4080.py",

@@ -74,7 +74,8 @@ def reconcile(tex=TEX):
         rows.append(
             dict(
                 scope=scope,
-                table=tab,
+                table={"A": "2", "2": "3", "FW": "3", "3": "4", "4": "5", "5": "6",
+                       "6": "7", "EB": "8", "7": "9"}.get(tab, tab),
                 tex_line=idx + 1,
                 row=model,
                 field=field,
@@ -566,32 +567,37 @@ def reconcile(tex=TEX):
             scope="v126",
         )
 
-    # Table 10 (optional until patched into main.tex): Complete 5-model Arm A & 4-model Arm B rankings
-    if any(r"\label{tab:locked_vs_repaired}" in line for line in src):
-        v127_file = "v120_out/ae2_posthoc_v127_summary.json"
-        V127 = read(E / v127_file)
-        arm_a = V127["arms"]["arm_a_repr_fix_locked_y"]
-        arm_b = V127["arms"]["arm_b_repr_fix_ukey_mean_y"]
-        m_order = [
-            ("B3", "B3_MLP_SeqMod"),
-            ("B4", "B4_Pos1D_SeqMod"),
-            ("M3", "M3_ModGNN_NoCrossEdge"),
-            ("M2", "M2_ModGNN_NoMod"),
-            ("M1", "M1_ModGNN_Full"),
-        ]
-        metrics = ("equal_family_mae_mean", "equal_row_mae_mean", "equal_cluster_mae_mean")
-        for idx, (short, full_k) in zip(table("locked_vs_repaired"), m_order, strict=True):
-            assert short in src[idx].split("&")[0], (idx + 1, short, src[idx])
-            vals = []
-            fields = []
-            for m, tag in zip(metrics, ("a_fam", "a_row", "a_clu")):
-                vals.extend([arm_a["models"][full_k][m], 1 + arm_a["rankings"][m].index(full_k)])
+    # Table 10 uses single rounding from replayed OOF means. A four-decimal
+    # summary can cross a three-decimal rounding boundary (Arm A, M3, row).
+    replay_file = ROOT / "reviewer/v127/ranks.csv"
+    means = pd.read_csv(replay_file).query("panel == 'all'")
+    assert len(means) == 27 and not means.duplicated(["arm", "weight", "model"]).any()
+    means = means.set_index(["arm", "weight", "model"])
+    summary = read(E / "v120_out/ae2_posthoc_v127_summary.json")["arms"]
+    arms = {"A": summary["arm_a_repr_fix_locked_y"], "B": summary["arm_b_repr_fix_ukey_mean_y"]}
+    order = ["B3", "B4", "M3", "M2", "M1"]
+    names = {k[:2]: k for k in arms["A"]["models"]}
+    assert set(names) == set(order)
+    assert set(arms["B"]["models"]) == {names[k] for k in order if k != "M2"}
+    for idx, short in zip(table("locked_vs_repaired"), order, strict=True):
+        model = names[short]
+        assert short in src[idx].split("&")[0]
+        vals, fields = [], []
+        for arm, data in arms.items():
+            if model not in data["models"]:
+                assert src[idx].count("---") == 3
+                continue
+            for key, suffix in (("equal_family", "fam"), ("equal_row", "row"), ("equal_cluster", "clu")):
+                estimate = means.loc[(arm, key, model)]
+                metric = key + "_mae_mean"
+                value = float(estimate.mean_mae_pp)
+                rank = int(estimate.rank_of_mean)
+                assert round(value, 4) == data["models"][model][metric]
+                assert rank == data["rankings"][metric].index(model) + 1
+                tag = arm.lower() + "_" + suffix
+                vals.extend([value, rank])
                 fields.extend([tag, tag + "_rk"])
-            if full_k in arm_b["models"]:
-                for m, tag in zip(metrics, ("b_fam", "b_row", "b_clu")):
-                    vals.extend([arm_b["models"][full_k][m], 1 + arm_b["rankings"][m].index(full_k)])
-                    fields.extend([tag, tag + "_rk"])
-            row("10", idx, short, " ".join(fields), vals, v127_file, scope="v127")
+        row("10", idx, short, " ".join(fields), vals, "reviewer/v127/ranks.csv", scope="v127")
 
     return pd.DataFrame(rows)
 
@@ -610,7 +616,6 @@ if __name__ == "__main__":
     print(flags.to_string(index=False) if len(flags) else "No differences.")
     got = ledger.scope.value_counts().to_dict()
     valid_layouts = [
-        {"core": 300, "new": 39, "v120": 223, "v122": 70, "v125": 70, "v126": 45},
         {"core": 300, "new": 39, "v120": 223, "v122": 70, "v125": 70, "v126": 45, "v127": 54},
     ]
     if got not in valid_layouts:

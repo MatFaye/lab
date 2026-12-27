@@ -68,7 +68,7 @@ def fetch_or_locate_zip(work_dir: Path, record_id: str, local_zip: Path | None) 
 
 
 def inspect_predictions_zip(zpath: Path) -> dict:
-    report = {"zip_path": str(zpath), "prediction_files": [], "sample_schemas": {}}
+    report = {"zip_path": Path(zpath).name, "prediction_files": [], "sample_schemas": {}}
     with zipfile.ZipFile(zpath) as zf:
         names = zf.namelist()
         pred_files = [
