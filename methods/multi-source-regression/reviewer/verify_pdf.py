@@ -31,7 +31,7 @@ from tempfile import TemporaryDirectory
 ROOT = Path(__file__).resolve().parents[1]
 SOURCE = ROOT / "manuscript"
 RELEASE = SOURCE / "When_Do_Benchmark_Rankings_Survive_Scrutiny_v6_FINAL.pdf"
-DIGEST = "78563444f4874f026a63971f1d72eddd164e94f15a44256c04fb482f5ec92688"
+DIGEST = "e88cfa4b2cff1de38a0bc5a20475dc38191cd300b142060c9b0f822e5d99bbcb"
 V120 = ROOT / "stage5_eval" / "v120_out" / "v120_cpu_diagnostics_and_a2.json"
 GRAPHS = ROOT / "stage5_eval" / "cmsirnadb_13genes_cycle_rank.csv"
 FTEST = ROOT / "stage5_eval" / "v120_out" / "pnpla3_ftest_rejection_rates.json"
@@ -131,7 +131,7 @@ def expected_claims():
     claims += [rf"{WORDS[len(k2)]} of the {WORDS[len(rows)]} disconnected all-dosed graphs "
                rf"({tt(k2)}) have $K=2$",
                rf"the other {WORDS[len(k3)]} ({tt(k3)}) have $K=3$",
-               rf"so {WORDS[total]} targeted anchor observations",
+               rf"so {WORDS[total]} targeted anchor observations represent the algebraic minimum",
                rf"for {q0_names}, where $q=0$"]
     gls = {g["design"].split("_q")[0]: g["rates"] for g in fw["gls_batch_aware_sensitivity"]["designs"]}
     gls_min = min(r["all_cell_eta"]["0"]["rate"] for r in gls.values())
@@ -172,7 +172,7 @@ def expected_claims():
         rf"from $+1.14$ to ${aa_b4['mean_delta_pp']:+.2f}\text{{ pp}}$ (sim.\ 95\% CI $[{aa_b4['sim95_ci_lo']:+.2f},{aa_b4['sim95_ci_hi']:+.2f}]$, inconclusive) for \texttt{{M1$-$B4}}",
         rf"from $+1.08$ to ${aa_m3['mean_delta_pp']:+.2f}\text{{ pp}}$ ($[{aa_m3['sim95_ci_lo']:+.2f},{aa_m3['sim95_ci_hi']:+.2f}]$) for \texttt{{M1$-$M3}}",
         rf"\texttt{{M1$-$M2}} shifts to ${aa_m2['mean_delta_pp']:+.2f}\text{{ pp}}$ ($[{aa_m2['sim95_ci_lo']:+.2f},{aa_m2['sim95_ci_hi']:+.2f}]$)",
-        rf"Equal-Cluster flip ($-0.51 \to {aa['M1_minus_B4']['equal_cluster']['mean_delta_pp']:+.2f}\text{{ pp}}$",
+        rf"Equal-Cluster advantage shrinks from $-0.51$ to ${aa['M1_minus_B4']['equal_cluster']['mean_delta_pp']:+.2f}\text{{ pp}}$",
         rf"\texttt{{FAM\_44}} ($n={aa['M1_minus_B4']['per_family_delta_pp']['FAM_44']['n_rows']}$; \texttt{{M1$-$B4}} $+10.51 \to {aa['M1_minus_B4']['per_family_delta_pp']['FAM_44']['mean_delta_pp']:+.2f}\text{{ pp}}$",
         rf"(\texttt{{M1$-$B4}} ${ab_b4['mean_delta_pp']:+.2f}$, \texttt{{M1$-$M3}} ${ab_m3['mean_delta_pp']:+.2f}\text{{ pp}}$; \texttt{{LOFO}} ${ab_b4_lofo:+.2f}$/${ab_m3_lofo:+.2f}\text{{ pp}}$)",
     ]

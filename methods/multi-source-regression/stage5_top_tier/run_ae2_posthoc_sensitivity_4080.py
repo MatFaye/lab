@@ -972,8 +972,11 @@ def main():
     ap.add_argument("--workers", type=int, default=5, help="Parallel fold workers sharing RTX 4080 (~550MB VRAM each; 5 workers = ~4-5x faster)")
     ap.add_argument("--fold-subset", default="", help="Internal: comma-separated fold indices for child worker")
     ap.add_argument("--run-dir", type=Path, default=DEFAULT_RUN_DIR)
-    ap.add_argument("--out-json", type=Path, default=DEFAULT_OUT)
+    ap.add_argument("--out-json", type=Path, default=None)
     args = ap.parse_args()
+
+    if args.out_json is None:
+        args.out_json = (DEFAULT_OUT.with_name("ae2_forensic_audit_only.json") if args.audit_only else DEFAULT_OUT)
 
     if args.self_test:
         run_self_test()
