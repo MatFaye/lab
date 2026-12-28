@@ -1,802 +1,802 @@
 scope,table,tex_line,row,field,printed,source_value,rounded,result,source
-core,S2,635,B3,nominal,18049,18049,18049,match,model_capacity_and_architecture_table.csv
-core,S2,635,B3,active,18049,18049,18049,match,model_capacity_and_architecture_table.csv
-core,S2,635,B3,masked,0,0,0,match,model_capacity_and_architecture_table.csv
-core,S2,636,B4,nominal,56194,56194,56194,match,model_capacity_and_architecture_table.csv
-core,S2,636,B4,active,56194,56194,56194,match,model_capacity_and_architecture_table.csv
-core,S2,636,B4,masked,0,0,0,match,model_capacity_and_architecture_table.csv
-core,S2,637,M2,nominal,80770,80770,80770,match,model_capacity_and_architecture_table.csv
-core,S2,637,M2,active,67778,67778,67778,match,model_capacity_and_architecture_table.csv
-core,S2,637,M2,masked,12992,12992,12992,match,model_capacity_and_architecture_table.csv
-core,S2,638,M3,nominal,80770,80770,80770,match,model_capacity_and_architecture_table.csv
-core,S2,638,M3,active,56194,56194,56194,match,model_capacity_and_architecture_table.csv
-core,S2,638,M3,masked,24576,24576,24576,match,model_capacity_and_architecture_table.csv
-core,S2,639,M1,nominal,80770,80770,80770,match,model_capacity_and_architecture_table.csv
-core,S2,639,M1,active,80770,80770,80770,match,model_capacity_and_architecture_table.csv
-core,S2,639,M1,masked,0,0,0,match,model_capacity_and_architecture_table.csv
-core,S4,830,Unbridged_q8_0obs,q,8,8,8,match,pnpla3_resistance_and_cycle_mc.csv
-core,S4,830,Unbridged_q8_0obs,dq,+0,0,0,match,pnpla3_resistance_and_cycle_mc.csv
-core,S4,830,Unbridged_q8_0obs,anchor,inf,inf,inf,match,pnpla3_resistance_and_cycle_mc.csv
-core,S4,830,Unbridged_q8_0obs,max_pair,inf,inf,inf,match,pnpla3_resistance_and_cycle_mc.csv
-core,S4,830,Unbridged_q8_0obs,h,NA,NA,NA,match,pnpla3_resistance_and_cycle_mc.csv
-core,S4,830,Unbridged_q8_0obs,mae0,18.67,18.669,18.67,match,pnpla3_resistance_and_cycle_mc.csv
-core,S4,830,Unbridged_q8_0obs,se0,0.17,0.173,0.17,match,pnpla3_resistance_and_cycle_mc.csv
-core,S4,830,Unbridged_q8_0obs,res0,NA,NA,NA,match,pnpla3_resistance_and_cycle_mc.csv
-core,S4,830,Unbridged_q8_0obs,mae3,19.05,19.053,19.05,match,pnpla3_resistance_and_cycle_mc.csv
-core,S4,830,Unbridged_q8_0obs,se3,0.18,0.183,0.18,match,pnpla3_resistance_and_cycle_mc.csv
-core,S4,830,Unbridged_q8_0obs,res3,NA,NA,NA,match,pnpla3_resistance_and_cycle_mc.csv
-core,S4,830,Unbridged_q8_0obs,mae6,20.05,20.052,20.05,match,pnpla3_resistance_and_cycle_mc.csv
-core,S4,830,Unbridged_q8_0obs,se6,0.20,0.197,0.20,match,pnpla3_resistance_and_cycle_mc.csv
-core,S4,830,Unbridged_q8_0obs,res6,NA,NA,NA,match,pnpla3_resistance_and_cycle_mc.csv
-core,S4,831,Span_Hub_q8_1c6b_18obs,q,8,8,8,match,pnpla3_resistance_and_cycle_mc.csv
-core,S4,831,Span_Hub_q8_1c6b_18obs,dq,+0,0,0,match,pnpla3_resistance_and_cycle_mc.csv
-core,S4,831,Span_Hub_q8_1c6b_18obs,anchor,3.562,3.5623,3.562,match,pnpla3_resistance_and_cycle_mc.csv
-core,S4,831,Span_Hub_q8_1c6b_18obs,max_pair,7.187,7.187,7.187,match,pnpla3_resistance_and_cycle_mc.csv
-core,S4,831,Span_Hub_q8_1c6b_18obs,h,1.0000,1.0,1.0000,match,pnpla3_resistance_and_cycle_mc.csv
-core,S4,831,Span_Hub_q8_1c6b_18obs,mae0,1.59,1.586,1.59,match,pnpla3_resistance_and_cycle_mc.csv
-core,S4,831,Span_Hub_q8_1c6b_18obs,se0,0.06,0.055,0.06,match,pnpla3_resistance_and_cycle_mc.csv
-core,S4,831,Span_Hub_q8_1c6b_18obs,res0,0.0025,0.0025,0.0025,match,pnpla3_resistance_and_cycle_mc.csv
-core,S4,831,Span_Hub_q8_1c6b_18obs,mae3,3.51,3.512,3.51,match,pnpla3_resistance_and_cycle_mc.csv
-core,S4,831,Span_Hub_q8_1c6b_18obs,se3,0.12,0.115,0.12,match,pnpla3_resistance_and_cycle_mc.csv
-core,S4,831,Span_Hub_q8_1c6b_18obs,res3,0.0025,0.0025,0.0025,match,pnpla3_resistance_and_cycle_mc.csv
-core,S4,831,Span_Hub_q8_1c6b_18obs,mae6,6.58,6.579,6.58,match,pnpla3_resistance_and_cycle_mc.csv
-core,S4,831,Span_Hub_q8_1c6b_18obs,se6,0.22,0.224,0.22,match,pnpla3_resistance_and_cycle_mc.csv
-core,S4,831,Span_Hub_q8_1c6b_18obs,res6,0.0025,0.0025,0.0025,match,pnpla3_resistance_and_cycle_mc.csv
-core,S4,832,Span_Periph_q8_1c6b_18obs,q,8,8,8,match,pnpla3_resistance_and_cycle_mc.csv
-core,S4,832,Span_Periph_q8_1c6b_18obs,dq,+0,0,0,match,pnpla3_resistance_and_cycle_mc.csv
-core,S4,832,Span_Periph_q8_1c6b_18obs,anchor,5.935,5.9354,5.935,match,pnpla3_resistance_and_cycle_mc.csv
-core,S4,832,Span_Periph_q8_1c6b_18obs,max_pair,11.936,11.9358,11.936,match,pnpla3_resistance_and_cycle_mc.csv
-core,S4,832,Span_Periph_q8_1c6b_18obs,h,1.0000,1.0,1.0000,match,pnpla3_resistance_and_cycle_mc.csv
-core,S4,832,Span_Periph_q8_1c6b_18obs,mae0,1.91,1.905,1.91,match,pnpla3_resistance_and_cycle_mc.csv
-core,S4,832,Span_Periph_q8_1c6b_18obs,se0,0.08,0.08,0.08,match,pnpla3_resistance_and_cycle_mc.csv
-core,S4,832,Span_Periph_q8_1c6b_18obs,res0,0.0025,0.0025,0.0025,match,pnpla3_resistance_and_cycle_mc.csv
-core,S4,832,Span_Periph_q8_1c6b_18obs,mae3,4.11,4.112,4.11,match,pnpla3_resistance_and_cycle_mc.csv
-core,S4,832,Span_Periph_q8_1c6b_18obs,se3,0.15,0.149,0.15,match,pnpla3_resistance_and_cycle_mc.csv
-core,S4,832,Span_Periph_q8_1c6b_18obs,res3,0.0025,0.0025,0.0025,match,pnpla3_resistance_and_cycle_mc.csv
-core,S4,832,Span_Periph_q8_1c6b_18obs,mae6,7.69,7.694,7.69,match,pnpla3_resistance_and_cycle_mc.csv
-core,S4,832,Span_Periph_q8_1c6b_18obs,se6,0.27,0.273,0.27,match,pnpla3_resistance_and_cycle_mc.csv
-core,S4,832,Span_Periph_q8_1c6b_18obs,res6,0.0024,0.0024,0.0024,match,pnpla3_resistance_and_cycle_mc.csv
-core,S4,833,CyclePlus1_q9_2c3b_18obs,q,9,9,9,match,pnpla3_resistance_and_cycle_mc.csv
-core,S4,833,CyclePlus1_q9_2c3b_18obs,dq,+1,1,1,match,pnpla3_resistance_and_cycle_mc.csv
-core,S4,833,CyclePlus1_q9_2c3b_18obs,anchor,3.347,3.3466,3.347,match,pnpla3_resistance_and_cycle_mc.csv
-core,S4,833,CyclePlus1_q9_2c3b_18obs,max_pair,6.538,6.5381,6.538,match,pnpla3_resistance_and_cycle_mc.csv
-core,S4,833,CyclePlus1_q9_2c3b_18obs,h,0.5540,0.554,0.5540,match,pnpla3_resistance_and_cycle_mc.csv
-core,S4,833,CyclePlus1_q9_2c3b_18obs,mae0,1.52,1.52,1.52,match,pnpla3_resistance_and_cycle_mc.csv
-core,S4,833,CyclePlus1_q9_2c3b_18obs,se0,0.05,0.052,0.05,match,pnpla3_resistance_and_cycle_mc.csv
-core,S4,833,CyclePlus1_q9_2c3b_18obs,res0,1.32,1.3159,1.32,match,pnpla3_resistance_and_cycle_mc.csv
-core,S4,833,CyclePlus1_q9_2c3b_18obs,mae3,3.05,3.052,3.05,match,pnpla3_resistance_and_cycle_mc.csv
-core,S4,833,CyclePlus1_q9_2c3b_18obs,se3,0.09,0.086,0.09,match,pnpla3_resistance_and_cycle_mc.csv
-core,S4,833,CyclePlus1_q9_2c3b_18obs,res3,2.47,2.4679,2.47,match,pnpla3_resistance_and_cycle_mc.csv
-core,S4,833,CyclePlus1_q9_2c3b_18obs,mae6,5.58,5.579,5.58,match,pnpla3_resistance_and_cycle_mc.csv
-core,S4,833,CyclePlus1_q9_2c3b_18obs,se6,0.16,0.163,0.16,match,pnpla3_resistance_and_cycle_mc.csv
-core,S4,833,CyclePlus1_q9_2c3b_18obs,res6,4.25,4.2481,4.25,match,pnpla3_resistance_and_cycle_mc.csv
-core,S4,834,CyclePlus2_q10_3c2b_18obs,q,10,10,10,match,pnpla3_resistance_and_cycle_mc.csv
-core,S4,834,CyclePlus2_q10_3c2b_18obs,dq,+2,2,2,match,pnpla3_resistance_and_cycle_mc.csv
-core,S4,834,CyclePlus2_q10_3c2b_18obs,anchor,3.174,3.1743,3.174,match,pnpla3_resistance_and_cycle_mc.csv
-core,S4,834,CyclePlus2_q10_3c2b_18obs,max_pair,6.587,6.5868,6.587,match,pnpla3_resistance_and_cycle_mc.csv
-core,S4,834,CyclePlus2_q10_3c2b_18obs,h,0.3785,0.3785,0.3785,match,pnpla3_resistance_and_cycle_mc.csv
-core,S4,834,CyclePlus2_q10_3c2b_18obs,mae0,1.42,1.424,1.42,match,pnpla3_resistance_and_cycle_mc.csv
-core,S4,834,CyclePlus2_q10_3c2b_18obs,se0,0.05,0.047,0.05,match,pnpla3_resistance_and_cycle_mc.csv
-core,S4,834,CyclePlus2_q10_3c2b_18obs,res0,2.05,2.0464,2.05,match,pnpla3_resistance_and_cycle_mc.csv
-core,S4,834,CyclePlus2_q10_3c2b_18obs,mae3,2.88,2.88,2.88,match,pnpla3_resistance_and_cycle_mc.csv
-core,S4,834,CyclePlus2_q10_3c2b_18obs,se3,0.09,0.086,0.09,match,pnpla3_resistance_and_cycle_mc.csv
-core,S4,834,CyclePlus2_q10_3c2b_18obs,res3,3.07,3.0741,3.07,match,pnpla3_resistance_and_cycle_mc.csv
-core,S4,834,CyclePlus2_q10_3c2b_18obs,mae6,5.12,5.115,5.12,match,pnpla3_resistance_and_cycle_mc.csv
-core,S4,834,CyclePlus2_q10_3c2b_18obs,se6,0.14,0.138,0.14,match,pnpla3_resistance_and_cycle_mc.csv
-core,S4,834,CyclePlus2_q10_3c2b_18obs,res6,4.97,4.9688,4.97,match,pnpla3_resistance_and_cycle_mc.csv
-core,S6,886,K1,patent_pairs,77,77,77,match,cmsirnadb_43078_duplicate_forensic.json
-core,S6,886,K1,keys,262,262,262,match,cmsirnadb_43078_duplicate_forensic.json
-core,S6,886,K1,rows,4721,4721,4721,match,cmsirnadb_43078_duplicate_forensic.json
-core,S6,886,K1,pct,10.96,10.96,10.96,match,cmsirnadb_43078_duplicate_forensic.json
-core,S6,887,K4,patent_pairs,2,2,2,match,cmsirnadb_43078_duplicate_forensic.json
-core,S6,887,K4,keys,138,138,138,match,cmsirnadb_43078_duplicate_forensic.json
-core,S6,887,K4,rows,276,276,276,match,cmsirnadb_43078_duplicate_forensic.json
-core,S6,887,K4,pct,0.64,0.64,0.64,match,cmsirnadb_43078_duplicate_forensic.json
-core,S6,887,CN116940681A <-> WO2023109935A1,K4,68,68,68,match,cmsirnadb_43078_duplicate_forensic.json
-core,S6,887,WO2023088427A1 <-> WO2023138663A1,K4,70,70,70,match,cmsirnadb_43078_duplicate_forensic.json
-core,S6,888,CN115176007A <-> WO2022256395A1,K4,0,0,0,match,cmsirnadb_43078_duplicate_forensic.json
-core,S6,888,PNPLA3,K1,89,89,89,match,cmsirnadb_43078_duplicate_forensic.json
-core,1,379,B2-B1 macro,orig,-1.8254,-1.8254092337692214,-1.8254,match,exp1_controlled_audit_intervention.json + _seeds.csv
-core,1,379,B2-B1 macro,match,-1.5540,-1.5540112871275986,-1.5540,match,exp1_controlled_audit_intervention.json + _seeds.csv
-core,1,379,B2-B1 macro,sd_m,0.1638,0.1637596288964063,0.1638,match,exp1_controlled_audit_intervention.json + _seeds.csv
-core,1,379,B2-B1 macro,purged,-1.0763,-1.076340494425267,-1.0763,match,exp1_controlled_audit_intervention.json + _seeds.csv
-core,1,379,B2-B1 macro,total,+0.7491,0.7490687393439543,0.7491,match,exp1_controlled_audit_intervention.json + _seeds.csv
-core,1,379,B2-B1 macro,increment,+0.4777,0.4776707927023316,0.4777,match,exp1_controlled_audit_intervention.json + _seeds.csv
-core,1,379,B2-B1 macro,sd_inc,0.1638,0.1637596288964063,0.1638,match,exp1_controlled_audit_intervention.json + _seeds.csv
-core,1,379,B2-B1 macro,control,+0.2714,0.27139794664162276,0.2714,match,exp1_controlled_audit_intervention.json + _seeds.csv
-core,1,380,B2-B1 row,orig,-0.1362,-0.13616551250009223,-0.1362,match,exp1_controlled_audit_intervention.json + _seeds.csv
-core,1,380,B2-B1 row,match,-0.1065,-0.10652729977045146,-0.1065,match,exp1_controlled_audit_intervention.json + _seeds.csv
-core,1,380,B2-B1 row,sd_m,0.0657,0.06570508322126328,0.0657,match,exp1_controlled_audit_intervention.json + _seeds.csv
-core,1,380,B2-B1 row,purged,+0.3994,0.39943246238490104,0.3994,match,exp1_controlled_audit_intervention.json + _seeds.csv
-core,1,380,B2-B1 row,total,+0.5356,0.5355979748849933,0.5356,match,exp1_controlled_audit_intervention.json + _seeds.csv
-core,1,380,B2-B1 row,increment,+0.5060,0.5059597621553525,0.5060,match,exp1_controlled_audit_intervention.json + _seeds.csv
-core,1,380,B2-B1 row,sd_inc,0.0657,0.06570508322126328,0.0657,match,exp1_controlled_audit_intervention.json + _seeds.csv
-core,1,380,B2-B1 row,control,+0.0296,0.029638212729640775,0.0296,match,exp1_controlled_audit_intervention.json + _seeds.csv
-core,1,381,B2-B1 medae,orig,-1.8977,-1.8977142897018027,-1.8977,match,exp1_controlled_audit_intervention.json + _seeds.csv
-core,1,381,B2-B1 medae,match,-1.8392,-1.8391500118313544,-1.8392,match,exp1_controlled_audit_intervention.json + _seeds.csv
-core,1,381,B2-B1 medae,sd_m,0.0858,0.08577643740804312,0.0858,match,exp1_controlled_audit_intervention.json + _seeds.csv
-core,1,381,B2-B1 medae,purged,-0.8983,-0.8982890118895739,-0.8983,match,exp1_controlled_audit_intervention.json + _seeds.csv
-core,1,381,B2-B1 medae,total,+0.9994,0.9994252778122288,0.9994,match,exp1_controlled_audit_intervention.json + _seeds.csv
-core,1,381,B2-B1 medae,increment,+0.9409,0.9408609999417805,0.9409,match,exp1_controlled_audit_intervention.json + _seeds.csv
-core,1,381,B2-B1 medae,sd_inc,0.0858,0.08577643740804312,0.0858,match,exp1_controlled_audit_intervention.json + _seeds.csv
-core,1,381,B2-B1 medae,control,+0.0586,0.05856427787044827,0.0586,match,exp1_controlled_audit_intervention.json + _seeds.csv
-core,1,383,M1_minus_B4 macro,orig,+1.3142,1.3141516183246251,1.3142,match,ext_a_neural_audit_results.json
-core,1,383,M1_minus_B4 macro,sd_o,0.3641,0.3640767234337096,0.3641,match,ext_a_neural_audit_results.json
-core,1,383,M1_minus_B4 macro,match,+1.0976,1.0976211975922172,1.0976,match,ext_a_neural_audit_results.json
-core,1,383,M1_minus_B4 macro,sd_m,0.9131,0.9130667054944807,0.9131,match,ext_a_neural_audit_results.json
-core,1,383,M1_minus_B4 macro,purged,+1.1357,1.1357152681002929,1.1357,match,ext_a_neural_audit_results.json
-core,1,383,M1_minus_B4 macro,sd_p,0.5963,0.5962925160864596,0.5963,match,ext_a_neural_audit_results.json
-core,1,383,M1_minus_B4 macro,total,-0.1784,-0.17843635022433213,-0.1784,match,ext_a_neural_audit_results.json
-core,1,383,M1_minus_B4 macro,increment,+0.0381,0.03809407050807577,0.0381,match,ext_a_neural_audit_results.json
-core,1,383,M1_minus_B4 macro,lo,-0.9523,-0.9522917919738227,-0.9523,match,ext_a_neural_audit_results.json
-core,1,383,M1_minus_B4 macro,hi,+1.0285,1.0284799329899743,1.0285,match,ext_a_neural_audit_results.json
-core,1,383,M1_minus_B4 macro,control,-0.2165,-0.21653042073240789,-0.2165,match,ext_a_neural_audit_results.json
-core,1,384,M1_minus_B4 row_w,orig,+0.5130,0.5130222793157341,0.5130,match,ext_a_neural_audit_results.json
-core,1,384,M1_minus_B4 row_w,sd_o,0.5147,0.5146604625922055,0.5147,match,ext_a_neural_audit_results.json
-core,1,384,M1_minus_B4 row_w,match,+0.7521,0.752061337700987,0.7521,match,ext_a_neural_audit_results.json
-core,1,384,M1_minus_B4 row_w,sd_m,0.3465,0.34649534811365407,0.3465,match,ext_a_neural_audit_results.json
-core,1,384,M1_minus_B4 row_w,purged,+0.1549,0.1548523411908279,0.1549,match,ext_a_neural_audit_results.json
-core,1,384,M1_minus_B4 row_w,sd_p,0.7504,0.7504260241204208,0.7504,match,ext_a_neural_audit_results.json
-core,1,384,M1_minus_B4 row_w,total,-0.3582,-0.3581699381249063,-0.3582,match,ext_a_neural_audit_results.json
-core,1,384,M1_minus_B4 row_w,increment,-0.5972,-0.5972089965101591,-0.5972,match,ext_a_neural_audit_results.json
-core,1,384,M1_minus_B4 row_w,lo,-1.0693,-1.0692513934870858,-1.0693,match,ext_a_neural_audit_results.json
-core,1,384,M1_minus_B4 row_w,hi,-0.1252,-0.12516659953323245,-0.1252,match,ext_a_neural_audit_results.json
-core,1,384,M1_minus_B4 row_w,control,+0.2390,0.23903905838525283,0.2390,match,ext_a_neural_audit_results.json
-core,1,385,M1_minus_B4 medae,orig,+0.2629,0.2629444444444427,0.2629,match,ext_a_neural_audit_results.json
-core,1,385,M1_minus_B4 medae,sd_o,0.8527,0.8526948510620783,0.8527,match,ext_a_neural_audit_results.json
-core,1,385,M1_minus_B4 medae,match,+0.4867,0.4867444444444469,0.4867,match,ext_a_neural_audit_results.json
-core,1,385,M1_minus_B4 medae,sd_m,0.5093,0.5093258077132728,0.5093,match,ext_a_neural_audit_results.json
-core,1,385,M1_minus_B4 medae,purged,-0.2068,-0.20678888888888894,-0.2068,match,ext_a_neural_audit_results.json
-core,1,385,M1_minus_B4 medae,sd_p,0.7617,0.7616850820622092,0.7617,match,ext_a_neural_audit_results.json
-core,1,385,M1_minus_B4 medae,total,-0.4697,-0.4697333333333316,-0.4697,match,ext_a_neural_audit_results.json
-core,1,385,M1_minus_B4 medae,increment,-0.6935,-0.6935333333333359,-0.6935,match,ext_a_neural_audit_results.json
-core,1,385,M1_minus_B4 medae,lo,-1.0561,-1.056060579509528,-1.0561,match,ext_a_neural_audit_results.json
-core,1,385,M1_minus_B4 medae,hi,-0.3310,-0.33100608715714375,-0.3310,match,ext_a_neural_audit_results.json
-core,1,385,M1_minus_B4 medae,control,+0.2238,0.22380000000000422,0.2238,match,ext_a_neural_audit_results.json
-core,1,386,B4_minus_B3 macro,orig,+1.4839,1.483871093024741,1.4839,match,ext_a_neural_audit_results.json
-core,1,386,B4_minus_B3 macro,sd_o,0.9084,0.9083710391305104,0.9084,match,ext_a_neural_audit_results.json
-core,1,386,B4_minus_B3 macro,match,+1.1300,1.1300427364232246,1.1300,match,ext_a_neural_audit_results.json
-core,1,386,B4_minus_B3 macro,sd_m,0.5836,0.5836262852697246,0.5836,match,ext_a_neural_audit_results.json
-core,1,386,B4_minus_B3 macro,purged,+0.9108,0.9107766419099852,0.9108,match,ext_a_neural_audit_results.json
-core,1,386,B4_minus_B3 macro,sd_p,0.6572,0.6571902672102317,0.6572,match,ext_a_neural_audit_results.json
-core,1,386,B4_minus_B3 macro,total,-0.5731,-0.5730944511147559,-0.5731,match,ext_a_neural_audit_results.json
-core,1,386,B4_minus_B3 macro,increment,-0.2193,-0.21926609451323945,-0.2193,match,ext_a_neural_audit_results.json
-core,1,386,B4_minus_B3 macro,lo,-1.0797,-1.0796508474393145,-1.0797,match,ext_a_neural_audit_results.json
-core,1,386,B4_minus_B3 macro,hi,+0.6411,0.6411186584128356,0.6411,match,ext_a_neural_audit_results.json
-core,1,386,B4_minus_B3 macro,control,-0.3538,-0.35382835660151646,-0.3538,match,ext_a_neural_audit_results.json
-core,1,387,B4_minus_B3 row_w,orig,+0.7342,0.7342281920625746,0.7342,match,ext_a_neural_audit_results.json
-core,1,387,B4_minus_B3 row_w,sd_o,0.7655,0.7654910836018801,0.7655,match,ext_a_neural_audit_results.json
-core,1,387,B4_minus_B3 row_w,match,+0.6447,0.6447062635151047,0.6447,match,ext_a_neural_audit_results.json
-core,1,387,B4_minus_B3 row_w,sd_m,0.8284,0.8283968321866457,0.8284,match,ext_a_neural_audit_results.json
-core,1,387,B4_minus_B3 row_w,purged,+0.4347,0.434695809693051,0.4347,match,ext_a_neural_audit_results.json
-core,1,387,B4_minus_B3 row_w,sd_p,0.4587,0.4586762670087873,0.4587,match,ext_a_neural_audit_results.json
-core,1,387,B4_minus_B3 row_w,total,-0.2995,-0.29953238236952356,-0.2995,match,ext_a_neural_audit_results.json
-core,1,387,B4_minus_B3 row_w,increment,-0.2100,-0.21001045382205386,-0.2100,match,ext_a_neural_audit_results.json
-core,1,387,B4_minus_B3 row_w,lo,-0.9165,-0.9164855239009786,-0.9165,match,ext_a_neural_audit_results.json
-core,1,387,B4_minus_B3 row_w,hi,+0.4965,0.4964646162568709,0.4965,match,ext_a_neural_audit_results.json
-core,1,387,B4_minus_B3 row_w,control,-0.0895,-0.08952192854746974,-0.0895,match,ext_a_neural_audit_results.json
-core,1,388,B4_minus_B3 medae,orig,+0.6403,0.6402611111111152,0.6403,match,ext_a_neural_audit_results.json
-core,1,388,B4_minus_B3 medae,sd_o,0.7713,0.7712588373795864,0.7713,match,ext_a_neural_audit_results.json
-core,1,388,B4_minus_B3 medae,match,+0.5132,0.5131666666666632,0.5132,match,ext_a_neural_audit_results.json
-core,1,388,B4_minus_B3 medae,sd_m,0.7906,0.7905888647868741,0.7906,match,ext_a_neural_audit_results.json
-core,1,388,B4_minus_B3 medae,purged,+0.2426,0.24257777777777811,0.2426,match,ext_a_neural_audit_results.json
-core,1,388,B4_minus_B3 medae,sd_p,0.4341,0.43405266249551305,0.4341,match,ext_a_neural_audit_results.json
-core,1,388,B4_minus_B3 medae,total,-0.3977,-0.3976833333333371,-0.3977,match,ext_a_neural_audit_results.json
-core,1,388,B4_minus_B3 medae,increment,-0.2706,-0.2705888888888851,-0.2706,match,ext_a_neural_audit_results.json
-core,1,388,B4_minus_B3 medae,lo,-0.7490,-0.7489544094491287,-0.7490,match,ext_a_neural_audit_results.json
-core,1,388,B4_minus_B3 medae,hi,+0.2078,0.20777663167135857,0.2078,match,ext_a_neural_audit_results.json
-core,1,388,B4_minus_B3 medae,control,-0.1271,-0.127094444444452,-0.1271,match,ext_a_neural_audit_results.json
-core,1,389,M1_minus_B3 macro,orig,+2.7980,2.798022711349366,2.7980,match,ext_a_neural_audit_results.json
-core,1,389,M1_minus_B3 macro,sd_o,0.8260,0.8260465141483784,0.8260,match,ext_a_neural_audit_results.json
-core,1,389,M1_minus_B3 macro,match,+2.2277,2.2276639340154416,2.2277,match,ext_a_neural_audit_results.json
-core,1,389,M1_minus_B3 macro,sd_m,0.4941,0.494077833766451,0.4941,match,ext_a_neural_audit_results.json
-core,1,389,M1_minus_B3 macro,purged,+2.0465,2.046491910010278,2.0465,match,ext_a_neural_audit_results.json
-core,1,389,M1_minus_B3 macro,sd_p,0.4972,0.49715659071736706,0.4972,match,ext_a_neural_audit_results.json
-core,1,389,M1_minus_B3 macro,total,-0.7515,-0.751530801339088,-0.7515,match,ext_a_neural_audit_results.json
-core,1,389,M1_minus_B3 macro,increment,-0.1812,-0.18117202400516383,-0.1812,match,ext_a_neural_audit_results.json
-core,1,389,M1_minus_B3 macro,lo,-0.8810,-0.8809760011997254,-0.8810,match,ext_a_neural_audit_results.json
-core,1,389,M1_minus_B3 macro,hi,+0.5186,0.5186319531893977,0.5186,match,ext_a_neural_audit_results.json
-core,1,389,M1_minus_B3 macro,control,-0.5704,-0.5703587773339244,-0.5704,match,ext_a_neural_audit_results.json
-core,1,390,M1_minus_B3 row_w,orig,+1.2473,1.247250471378309,1.2473,match,ext_a_neural_audit_results.json
-core,1,390,M1_minus_B3 row_w,sd_o,0.4605,0.4604736437714434,0.4605,match,ext_a_neural_audit_results.json
-core,1,390,M1_minus_B3 row_w,match,+1.3968,1.3967676012160917,1.3968,match,ext_a_neural_audit_results.json
-core,1,390,M1_minus_B3 row_w,sd_m,0.6012,0.6011820032840784,0.6012,match,ext_a_neural_audit_results.json
-core,1,390,M1_minus_B3 row_w,purged,+0.5895,0.5895481508838789,0.5895,match,ext_a_neural_audit_results.json
-core,1,390,M1_minus_B3 row_w,sd_p,0.6419,0.6418789342957382,0.6419,match,ext_a_neural_audit_results.json
-core,1,390,M1_minus_B3 row_w,total,-0.6577,-0.6577023204944299,-0.6577,match,ext_a_neural_audit_results.json
-core,1,390,M1_minus_B3 row_w,increment,-0.8072,-0.8072194503322129,-0.8072,match,ext_a_neural_audit_results.json
-core,1,390,M1_minus_B3 row_w,lo,-1.6552,-1.655227619040323,-1.6552,match,ext_a_neural_audit_results.json
-core,1,390,M1_minus_B3 row_w,hi,+0.0408,0.04078871837589737,0.0408,match,ext_a_neural_audit_results.json
-core,1,390,M1_minus_B3 row_w,control,+0.1495,0.14951712983778298,0.1495,match,ext_a_neural_audit_results.json
-core,1,391,M1_minus_B3 medae,orig,+0.9032,0.9032055555555579,0.9032,match,ext_a_neural_audit_results.json
-core,1,391,M1_minus_B3 medae,sd_o,0.5114,0.5113630171197161,0.5114,match,ext_a_neural_audit_results.json
-core,1,391,M1_minus_B3 medae,match,+0.9999,0.9999111111111101,0.9999,match,ext_a_neural_audit_results.json
-core,1,391,M1_minus_B3 medae,sd_m,0.4862,0.4862213621244007,0.4862,match,ext_a_neural_audit_results.json
-core,1,391,M1_minus_B3 medae,purged,+0.0358,0.03578888888888917,0.0358,match,ext_a_neural_audit_results.json
-core,1,391,M1_minus_B3 medae,sd_p,0.5752,0.5751668126388317,0.5752,match,ext_a_neural_audit_results.json
-core,1,391,M1_minus_B3 medae,total,-0.8674,-0.8674166666666687,-0.8674,match,ext_a_neural_audit_results.json
-core,1,391,M1_minus_B3 medae,increment,-0.9641,-0.964122222222221,-0.9641,match,ext_a_neural_audit_results.json
-core,1,391,M1_minus_B3 medae,lo,-1.7260,-1.7259740761520317,-1.7260,match,ext_a_neural_audit_results.json
-core,1,391,M1_minus_B3 medae,hi,-0.2023,-0.2022703682924104,-0.2023,match,ext_a_neural_audit_results.json
-core,1,391,M1_minus_B3 medae,control,+0.0967,0.09670555555555221,0.0967,match,ext_a_neural_audit_results.json
-new,2,425,B3,family,22.580,22.5797674873401,22.580,match,sap_unblinded_analysis.json
-new,2,425,B3,rank_f,1,1,1,match,sap_unblinded_analysis.json
-new,2,425,B3,row,24.137,24.137075347021504,24.137,match,sap_unblinded_analysis.json
-new,2,425,B3,rank_r,1,1,1,match,sap_unblinded_analysis.json
-new,2,425,B3,cluster,24.344,24.34447916861681,24.344,match,sap_unblinded_analysis.json
-new,2,425,B3,rank_c,2,2,2,match,sap_unblinded_analysis.json
-new,2,426,B4,family,23.491,23.490544129250086,23.491,match,sap_unblinded_analysis.json
-new,2,426,B4,rank_f,2,2,2,match,sap_unblinded_analysis.json
-new,2,426,B4,row,24.572,24.571771156714558,24.572,match,sap_unblinded_analysis.json
-new,2,426,B4,rank_r,2,2,2,match,sap_unblinded_analysis.json
-new,2,426,B4,cluster,24.610,24.610247738980295,24.610,match,sap_unblinded_analysis.json
-new,2,426,B4,rank_c,4,4,4,match,sap_unblinded_analysis.json
-new,2,427,M3,family,23.544,23.544302451304155,23.544,match,sap_unblinded_analysis.json
-new,2,427,M3,rank_f,3,3,3,match,sap_unblinded_analysis.json
-new,2,427,M3,row,24.692,24.692060129816376,24.692,match,sap_unblinded_analysis.json
-new,2,427,M3,rank_r,3,3,3,match,sap_unblinded_analysis.json
-new,2,427,M3,cluster,24.484,24.484479821670536,24.484,match,sap_unblinded_analysis.json
-new,2,427,M3,rank_c,3,3,3,match,sap_unblinded_analysis.json
-new,2,428,M2,family,24.591,24.590515205456256,24.591,match,sap_unblinded_analysis.json
-new,2,428,M2,rank_f,4,4,4,match,sap_unblinded_analysis.json
-new,2,428,M2,row,24.797,24.79717420229659,24.797,match,sap_unblinded_analysis.json
-new,2,428,M2,rank_r,5,5,5,match,sap_unblinded_analysis.json
-new,2,428,M2,cluster,25.166,25.166126277071985,25.166,match,sap_unblinded_analysis.json
-new,2,428,M2,rank_c,5,5,5,match,sap_unblinded_analysis.json
-new,2,429,M1,family,24.626,24.626259397350378,24.626,match,sap_unblinded_analysis.json
-new,2,429,M1,rank_f,5,5,5,match,sap_unblinded_analysis.json
-new,2,429,M1,row,24.727,24.726623497905383,24.727,match,sap_unblinded_analysis.json
-new,2,429,M1,rank_r,4,4,4,match,sap_unblinded_analysis.json
-new,2,429,M1,cluster,24.102,24.10220333892904,24.102,match,sap_unblinded_analysis.json
-new,2,429,M1,rank_c,1,1,1,match,sap_unblinded_analysis.json
-core,3,444,M1_minus_B4,mean,+1.1357,1.1357152681002924,1.1357,match,sap_unblinded_analysis.json + sap_eval_crosscheck/sap_report.json
-core,3,444,M1_minus_B4,lo,+0.5888,0.5888109579285344,0.5888,match,sap_unblinded_analysis.json + sap_eval_crosscheck/sap_report.json
-core,3,444,M1_minus_B4,hi,+1.6826,1.6826195782720506,1.6826,match,sap_unblinded_analysis.json + sap_eval_crosscheck/sap_report.json
-core,3,444,M1_minus_B4,row,+0.1549,0.1548523411908277,0.1549,match,sap_unblinded_analysis.json + sap_eval_crosscheck/sap_report.json
-core,3,444,M1_minus_B4,cluster,-0.508,-0.508044400051237,-0.508,match,sap_unblinded_analysis.json + sap_eval_crosscheck/sap_report.json
-core,3,444,M1_minus_B4,lo_c,-0.901,-0.9007181799124393,-0.901,match,sap_unblinded_analysis.json + sap_eval_crosscheck/sap_report.json
-core,3,444,M1_minus_B4,hi_c,-0.115,-0.11537062019003463,-0.115,match,sap_unblinded_analysis.json + sap_eval_crosscheck/sap_report.json
-core,3,444,M1_minus_B4,MedAE,-0.2068,-0.20678888888888736,-0.2068,match,sap_unblinded_analysis.json + sap_eval_crosscheck/sap_report.json
-core,3,444,M1_minus_B4,seed_width,0.731,0.7313238805433471,0.731,match,sap_unblinded_analysis.json + sap_eval_crosscheck/sap_report.json
-core,3,444,M1_minus_B4,family_width,3.469,3.4689046747079466,3.469,match,sap_unblinded_analysis.json + sap_eval_crosscheck/sap_report.json
-core,3,444,M1_minus_B4,ratio,4.74,4.743322031451614,4.74,match,sap_unblinded_analysis.json + sap_eval_crosscheck/sap_report.json
-core,3,444,M1_minus_B4,crossed_width,3.709,3.7094392881676135,3.709,match,sap_unblinded_analysis.json + sap_eval_crosscheck/sap_report.json
-core,3,445,M1_minus_M3,mean,+1.0820,1.0819569460462222,1.0820,match,sap_unblinded_analysis.json
-core,3,445,M1_minus_M3,lo,+0.5828,0.5827675497185045,0.5828,match,sap_unblinded_analysis.json
-core,3,445,M1_minus_M3,hi,+1.5811,1.5811463423739398,1.5811,match,sap_unblinded_analysis.json
-core,3,445,M1_minus_M3,row,+0.0346,0.034563368089009096,0.0346,match,sap_unblinded_analysis.json
-core,3,445,M1_minus_M3,MedAE,-0.3666,-0.36656111111111045,-0.3666,match,sap_unblinded_analysis.json
-core,3,445,M1_minus_M3,seed_width,0.668,0.6683406291725432,0.668,match,sap_unblinded_analysis.json
-core,3,445,M1_minus_M3,family_width,2.710,2.7102390453400504,2.710,match,sap_unblinded_analysis.json
-core,3,445,M1_minus_M3,ratio,4.06,4.055176248517966,4.06,match,sap_unblinded_analysis.json
-core,3,445,M1_minus_M3,crossed_width,2.952,2.952431091325572,2.952,match,sap_unblinded_analysis.json
-core,3,446,M1_minus_B3,mean,+2.0465,2.0464919100102783,2.0465,match,sap_unblinded_analysis.json
-core,3,446,M1_minus_B3,lo,+1.5905,1.5905125459254859,1.5905,match,sap_unblinded_analysis.json
-core,3,446,M1_minus_B3,hi,+2.5025,2.5024712740950705,2.5025,match,sap_unblinded_analysis.json
-core,3,446,M1_minus_B3,row,+0.5895,0.5895481508838792,0.5895,match,sap_unblinded_analysis.json
-core,3,446,M1_minus_B3,MedAE,+0.0358,0.035788888888891535,0.0358,match,sap_unblinded_analysis.json
-core,3,446,M1_minus_B3,crossed_lo,+0.1992,0.19924235025278206,0.1992,match,sap_unblinded_analysis.json
-core,3,446,M1_minus_B3,crossed_hi,+4.4978,4.497838928890615,4.4978,match,sap_unblinded_analysis.json
-core,3,447,M1_minus_M2,mean,+0.0357,0.03574419189412086,0.0357,match,sap_unblinded_analysis.json
-core,3,447,M1_minus_M2,lo,-0.5152,-0.5152316975278014,-0.5152,match,sap_unblinded_analysis.json
-core,3,447,M1_minus_M2,hi,+0.5867,0.586720081316043,0.5867,match,sap_unblinded_analysis.json
-core,3,448,B2-B1,macro,-1.6803,-1.6802978401854758,-1.6803,match,diagnostics_summary.json
-core,3,448,B2-B1,row_w,+0.4289,0.42890924404264885,0.4289,match,diagnostics_summary.json
-core,3,448,B2-B1,cov_over_nbar,+2.1092,2.1092070842281254,2.1092,match,diagnostics_summary.json
-core,4,484,M2,zero_shot_Ah_mean,0.6256,0.6256460342934109,0.6256,match,v120_out/ext_b_all5_unified_replay.json
-core,4,484,M2,zero_shot_Ah_sd,0.0200,0.019964030684091902,0.0200,match,v120_out/ext_b_all5_unified_replay.json
-core,4,484,M2,zero_shot_tau_b_mean,+0.2389,0.23893817599000147,0.2389,match,v120_out/ext_b_all5_unified_replay.json
-core,4,484,M2,perfit_raw_mae_mean,19.15,19.14578797138873,19.15,match,v120_out/ext_b_all5_unified_replay.json
-core,4,484,M2,perfit_raw_mae_sd,2.83,2.834176366021042,2.83,match,v120_out/ext_b_all5_unified_replay.json
-core,4,484,M2,perfit_shift_mae_mean,16.57,16.567744876198816,16.57,match,v120_out/ext_b_all5_unified_replay.json
-new,4,484,M2,perfit_shift_mae_sd,0.93,0.9305891400574818,0.93,match,v120_out/ext_b_all5_unified_replay.json
-core,4,484,M2,perfit_affine_mae_mean,15.11,15.114004168309938,15.11,match,v120_out/ext_b_all5_unified_replay.json
-new,4,484,M2,perfit_affine_mae_sd,0.37,0.3704676881640038,0.37,match,v120_out/ext_b_all5_unified_replay.json
-core,4,484,M2,perfit_G_calibration_mean,+4.03,4.031783803078789,4.03,match,v120_out/ext_b_all5_unified_replay.json
-core,4,484,M2,perfit_G_predictive_mean,+1.39,1.3947891878209848,1.39,match,v120_out/ext_b_all5_unified_replay.json
-core,4,478,M2,supervised_median_mae,16.51,16.508793356130923,16.51,match,v120_out/ext_b_all5_unified_replay.json
-new,4,478,M2,ensemble_affine,14.37,14.371619669238097,14.37,match,v120_out/ext_b_all5_unified_replay.json
-core,4,485,M1,zero_shot_Ah_mean,0.6036,0.6035728823969497,0.6036,match,v120_out/ext_b_all5_unified_replay.json
-core,4,485,M1,zero_shot_Ah_sd,0.0223,0.022285034609917986,0.0223,match,v120_out/ext_b_all5_unified_replay.json
-core,4,485,M1,zero_shot_tau_b_mean,+0.1963,0.19634069294987178,0.1963,match,v120_out/ext_b_all5_unified_replay.json
-core,4,485,M1,perfit_raw_mae_mean,16.82,16.8159069686883,16.82,match,v120_out/ext_b_all5_unified_replay.json
-core,4,485,M1,perfit_raw_mae_sd,1.10,1.0998985187172317,1.10,match,v120_out/ext_b_all5_unified_replay.json
-core,4,485,M1,perfit_shift_mae_mean,16.35,16.348228134471118,16.35,match,v120_out/ext_b_all5_unified_replay.json
-new,4,485,M1,perfit_shift_mae_sd,0.87,0.8681049276984322,0.87,match,v120_out/ext_b_all5_unified_replay.json
-core,4,485,M1,perfit_affine_mae_mean,15.54,15.542996382658142,15.54,match,v120_out/ext_b_all5_unified_replay.json
-new,4,485,M1,perfit_affine_mae_sd,0.38,0.3777507183010057,0.38,match,v120_out/ext_b_all5_unified_replay.json
-core,4,485,M1,perfit_G_calibration_mean,+1.27,1.2729105860301544,1.27,match,v120_out/ext_b_all5_unified_replay.json
-core,4,485,M1,perfit_G_predictive_mean,+0.97,0.9657969734727807,0.97,match,v120_out/ext_b_all5_unified_replay.json
-core,4,478,M1,supervised_median_mae,16.51,16.508793356130923,16.51,match,v120_out/ext_b_all5_unified_replay.json
-new,4,478,M1,ensemble_affine,14.85,14.846933073124394,14.85,match,v120_out/ext_b_all5_unified_replay.json
-core,4,486,B4,zero_shot_Ah_mean,0.5699,0.5698907311381036,0.5699,match,v120_out/ext_b_all5_unified_replay.json
-core,4,486,B4,zero_shot_Ah_sd,0.0387,0.038695004019179274,0.0387,match,v120_out/ext_b_all5_unified_replay.json
-core,4,486,B4,zero_shot_tau_b_mean,+0.1330,0.1330306185582099,0.1330,match,v120_out/ext_b_all5_unified_replay.json
-core,4,486,B4,perfit_raw_mae_mean,17.47,17.468553411330355,17.47,match,v120_out/ext_b_all5_unified_replay.json
-core,4,486,B4,perfit_raw_mae_sd,1.06,1.0621499932848155,1.06,match,v120_out/ext_b_all5_unified_replay.json
-core,4,486,B4,perfit_shift_mae_mean,16.58,16.575266150696905,16.58,match,v120_out/ext_b_all5_unified_replay.json
-new,4,486,B4,perfit_shift_mae_sd,0.91,0.9109096495805871,0.91,match,v120_out/ext_b_all5_unified_replay.json
-core,4,486,B4,perfit_affine_mae_mean,15.95,15.946261560671077,15.95,match,v120_out/ext_b_all5_unified_replay.json
-new,4,486,B4,perfit_affine_mae_sd,0.47,0.4724938574140744,0.47,match,v120_out/ext_b_all5_unified_replay.json
-core,4,486,B4,perfit_G_calibration_mean,+1.52,1.5222918506592809,1.52,match,v120_out/ext_b_all5_unified_replay.json
-core,4,486,B4,perfit_G_predictive_mean,+0.56,0.5625317954598454,0.56,match,v120_out/ext_b_all5_unified_replay.json
-core,4,478,B4,supervised_median_mae,16.51,16.508793356130923,16.51,match,v120_out/ext_b_all5_unified_replay.json
-new,4,478,B4,ensemble_affine,15.43,15.426512436453866,15.43,match,v120_out/ext_b_all5_unified_replay.json
-v120,4,488,B3,zero_shot_Ah_mean,0.6158,0.6158140469711978,0.6158,match,v120_out/ext_b_all5_unified_replay.json
-v120,4,488,B3,zero_shot_Ah_sd,0.0274,0.02738208964103026,0.0274,match,v120_out/ext_b_all5_unified_replay.json
-v120,4,488,B3,zero_shot_tau_b_mean,+0.2201,0.2200567280896239,0.2201,match,v120_out/ext_b_all5_unified_replay.json
-v120,4,488,B3,perfit_raw_mae_mean,16.56,16.560490874055347,16.56,match,v120_out/ext_b_all5_unified_replay.json
-v120,4,488,B3,perfit_raw_mae_sd,1.37,1.3718969448145142,1.37,match,v120_out/ext_b_all5_unified_replay.json
-v120,4,488,B3,perfit_shift_mae_mean,15.80,15.799762063997546,15.80,match,v120_out/ext_b_all5_unified_replay.json
-v120,4,488,B3,perfit_shift_mae_sd,0.88,0.8834725669136317,0.88,match,v120_out/ext_b_all5_unified_replay.json
-v120,4,488,B3,perfit_affine_mae_mean,15.38,15.378639426031908,15.38,match,v120_out/ext_b_all5_unified_replay.json
-v120,4,488,B3,perfit_affine_mae_sd,0.41,0.4064478641734553,0.41,match,v120_out/ext_b_all5_unified_replay.json
-v120,4,488,B3,perfit_G_calibration_mean,+1.18,1.181851448023438,1.18,match,v120_out/ext_b_all5_unified_replay.json
-v120,4,488,B3,perfit_G_predictive_mean,+1.13,1.1301539300990147,1.13,match,v120_out/ext_b_all5_unified_replay.json
-v120,4,478,B3,ensemble_affine,14.72,14.723048272702917,14.72,match,v120_out/ext_b_all5_unified_replay.json
-v120,4,489,M3,zero_shot_Ah_mean,0.5735,0.5734580215702093,0.5735,match,v120_out/ext_b_all5_unified_replay.json
-v120,4,489,M3,zero_shot_Ah_sd,0.0334,0.033439054221627504,0.0334,match,v120_out/ext_b_all5_unified_replay.json
-v120,4,489,M3,zero_shot_tau_b_mean,+0.1390,0.13896080764825472,0.1390,match,v120_out/ext_b_all5_unified_replay.json
-v120,4,489,M3,perfit_raw_mae_mean,17.16,17.15779731080857,17.16,match,v120_out/ext_b_all5_unified_replay.json
-v120,4,489,M3,perfit_raw_mae_sd,0.77,0.7711952341564801,0.77,match,v120_out/ext_b_all5_unified_replay.json
-v120,4,489,M3,perfit_shift_mae_mean,16.41,16.41303160373347,16.41,match,v120_out/ext_b_all5_unified_replay.json
-v120,4,489,M3,perfit_shift_mae_sd,0.70,0.7012057125247279,0.70,match,v120_out/ext_b_all5_unified_replay.json
-v120,4,489,M3,perfit_affine_mae_mean,15.90,15.902102627568278,15.90,match,v120_out/ext_b_all5_unified_replay.json
-v120,4,489,M3,perfit_affine_mae_sd,0.46,0.4624286679681574,0.46,match,v120_out/ext_b_all5_unified_replay.json
-v120,4,489,M3,perfit_G_calibration_mean,+1.26,1.2556946832402973,1.26,match,v120_out/ext_b_all5_unified_replay.json
-v120,4,489,M3,perfit_G_predictive_mean,+0.61,0.6066907285626453,0.61,match,v120_out/ext_b_all5_unified_replay.json
-v120,4,478,M3,ensemble_affine,15.38,15.379963359654086,15.38,match,v120_out/ext_b_all5_unified_replay.json
-core,S1,618,B4_Pos1D_SeqAnn,T2,-0.088,-0.08836903811408565,-0.088,match,sap_eval_crosscheck/sap_report.json
-core,S1,618,B4_Pos1D_SeqAnn,del10,-0.940,-0.9403120213035712,-0.940,match,sap_eval_crosscheck/sap_report.json
-core,S1,618,B4_Pos1D_SeqAnn,lo_del,-1.331,-1.3308836041425347,-1.331,match,sap_eval_crosscheck/sap_report.json
-core,S1,618,B4_Pos1D_SeqAnn,hi_del,-0.550,-0.5497404384646076,-0.550,match,sap_eval_crosscheck/sap_report.json
-core,S1,618,B4_Pos1D_SeqAnn,T1,+1.136,1.1357152681002682,1.136,match,sap_eval_crosscheck/sap_report.json
-core,S1,618,B4_Pos1D_SeqAnn,lo_ref,+0.589,0.5888109587110282,0.589,match,sap_eval_crosscheck/sap_report.json
-core,S1,618,B4_Pos1D_SeqAnn,hi_ref,+1.683,1.6826195774895083,1.683,match,sap_eval_crosscheck/sap_report.json
-core,S1,619,M2_Graph_NoAnn,T2,-0.930,-0.9300980983911143,-0.930,match,sap_eval_crosscheck/sap_report.json
-core,S1,619,M2_Graph_NoAnn,lo,-1.778,-1.7781471143060321,-1.778,match,sap_eval_crosscheck/sap_report.json
-core,S1,619,M2_Graph_NoAnn,hi,-0.082,-0.08204908247619658,-0.082,match,sap_eval_crosscheck/sap_report.json
-core,S1,619,M2_Graph_NoAnn,del10,-1.699,-1.698505125879851,-1.699,match,sap_eval_crosscheck/sap_report.json
-core,S1,619,M2_Graph_NoAnn,lo_del,-2.194,-2.1944154203898627,-2.194,match,sap_eval_crosscheck/sap_report.json
-core,S1,619,M2_Graph_NoAnn,hi_del,-1.203,-1.2025948313698394,-1.203,match,sap_eval_crosscheck/sap_report.json
-core,S1,619,M2_Graph_NoAnn,T1,+0.036,0.035744191894131125,0.036,match,sap_eval_crosscheck/sap_report.json
-core,S1,619,M2_Graph_NoAnn,lo_ref,-0.515,-0.5152316967394331,-0.515,match,sap_eval_crosscheck/sap_report.json
-core,S1,619,M2_Graph_NoAnn,hi_ref,+0.587,0.5867200805276954,0.587,match,sap_eval_crosscheck/sap_report.json
-v120,S3,808,PNPLA3,I,8,8,8,match,cmsirnadb_13genes_cycle_rank.csv
-v120,S3,808,PNPLA3,J,16,16,16,match,cmsirnadb_13genes_cycle_rank.csv
-v120,S3,808,PNPLA3,E,30,30,30,match,cmsirnadb_13genes_cycle_rank.csv
-v120,S3,808,PNPLA3,K,2,2,2,match,cmsirnadb_13genes_cycle_rank.csv
-v120,S3,808,PNPLA3,q,8,8,8,match,cmsirnadb_13genes_cycle_rank.csv
-v120,S3,808,PNPLA3,anchors,1,1,1,match,cmsirnadb_13genes_cycle_rank.csv
-v120,S3,809,AGT,I,17,17,17,match,cmsirnadb_13genes_cycle_rank.csv
-v120,S3,809,AGT,J,43,43,43,match,cmsirnadb_13genes_cycle_rank.csv
-v120,S3,809,AGT,E,76,76,76,match,cmsirnadb_13genes_cycle_rank.csv
-v120,S3,809,AGT,K,3,3,3,match,cmsirnadb_13genes_cycle_rank.csv
-v120,S3,809,AGT,q,19,19,19,match,cmsirnadb_13genes_cycle_rank.csv
-v120,S3,809,AGT,anchors,2,2,2,match,cmsirnadb_13genes_cycle_rank.csv
-v120,S3,810,APP,I,3,3,3,match,cmsirnadb_13genes_cycle_rank.csv
-v120,S3,810,APP,J,5,5,5,match,cmsirnadb_13genes_cycle_rank.csv
-v120,S3,810,APP,E,8,8,8,match,cmsirnadb_13genes_cycle_rank.csv
-v120,S3,810,APP,K,2,2,2,match,cmsirnadb_13genes_cycle_rank.csv
-v120,S3,810,APP,q,2,2,2,match,cmsirnadb_13genes_cycle_rank.csv
-v120,S3,810,APP,anchors,1,1,1,match,cmsirnadb_13genes_cycle_rank.csv
-v120,S3,811,MAPT,I,5,5,5,match,cmsirnadb_13genes_cycle_rank.csv
-v120,S3,811,MAPT,J,11,11,11,match,cmsirnadb_13genes_cycle_rank.csv
-v120,S3,811,MAPT,E,16,16,16,match,cmsirnadb_13genes_cycle_rank.csv
-v120,S3,811,MAPT,K,2,2,2,match,cmsirnadb_13genes_cycle_rank.csv
-v120,S3,811,MAPT,q,2,2,2,match,cmsirnadb_13genes_cycle_rank.csv
-v120,S3,811,MAPT,anchors,1,1,1,match,cmsirnadb_13genes_cycle_rank.csv
-v120,S3,812,CTNNB1,I,2,2,2,match,cmsirnadb_13genes_cycle_rank.csv
-v120,S3,812,CTNNB1,J,4,4,4,match,cmsirnadb_13genes_cycle_rank.csv
-v120,S3,812,CTNNB1,E,4,4,4,match,cmsirnadb_13genes_cycle_rank.csv
-v120,S3,812,CTNNB1,K,2,2,2,match,cmsirnadb_13genes_cycle_rank.csv
-v120,S3,812,CTNNB1,q,0,0,0,match,cmsirnadb_13genes_cycle_rank.csv
-v120,S3,812,CTNNB1,anchors,1,1,1,match,cmsirnadb_13genes_cycle_rank.csv
-v120,S3,813,ANGPTL3,I,17,17,17,match,cmsirnadb_13genes_cycle_rank.csv
-v120,S3,813,ANGPTL3,J,13,13,13,match,cmsirnadb_13genes_cycle_rank.csv
-v120,S3,813,ANGPTL3,E,31,31,31,match,cmsirnadb_13genes_cycle_rank.csv
-v120,S3,813,ANGPTL3,K,3,3,3,match,cmsirnadb_13genes_cycle_rank.csv
-v120,S3,813,ANGPTL3,q,4,4,4,match,cmsirnadb_13genes_cycle_rank.csv
-v120,S3,813,ANGPTL3,anchors,2,2,2,match,cmsirnadb_13genes_cycle_rank.csv
-v120,S3,814,MSTN,I,2,2,2,match,cmsirnadb_13genes_cycle_rank.csv
-v120,S3,814,MSTN,J,4,4,4,match,cmsirnadb_13genes_cycle_rank.csv
-v120,S3,814,MSTN,E,4,4,4,match,cmsirnadb_13genes_cycle_rank.csv
-v120,S3,814,MSTN,K,2,2,2,match,cmsirnadb_13genes_cycle_rank.csv
-v120,S3,814,MSTN,q,0,0,0,match,cmsirnadb_13genes_cycle_rank.csv
-v120,S3,814,MSTN,anchors,1,1,1,match,cmsirnadb_13genes_cycle_rank.csv
-v120,S10,966,tau2=0,tau2,0,0.0,0,match,v120_out/v120_cpu_diagnostics_and_a2.json
-v120,S10,966,tau2=0,s10,0.0032,0.0032,0.0032,match,v120_out/v120_cpu_diagnostics_and_a2.json
-v120,S10,966,tau2=0,lam10,1.00,1.0,1.00,match,v120_out/v120_cpu_diagnostics_and_a2.json
-v120,S10,966,tau2=0,b4,+0.1549,0.1549,0.1549,match,v120_out/v120_cpu_diagnostics_and_a2.json
-v120,S10,966,tau2=0,lo,-0.5334,-0.5334,-0.5334,match,v120_out/v120_cpu_diagnostics_and_a2.json
-v120,S10,966,tau2=0,hi,+0.8431,0.8431,0.8431,match,v120_out/v120_cpu_diagnostics_and_a2.json
-v120,S10,966,tau2=0,wfb,0.769,0.769,0.769,match,v120_out/v120_cpu_diagnostics_and_a2.json
-v120,S10,966,tau2=0,m3,+0.0346,0.0346,0.0346,match,v120_out/v120_cpu_diagnostics_and_a2.json
-v120,S10,966,tau2=0,lo,-0.5741,-0.5741,-0.5741,match,v120_out/v120_cpu_diagnostics_and_a2.json
-v120,S10,966,tau2=0,hi,+0.6432,0.6432,0.6432,match,v120_out/v120_cpu_diagnostics_and_a2.json
-v120,S10,966,tau2=0,wfb,1.145,1.145,1.145,match,v120_out/v120_cpu_diagnostics_and_a2.json
-v120,S10,967,tau2=0.01,tau2,0.01,0.01,0.01,match,v120_out/v120_cpu_diagnostics_and_a2.json
-v120,S10,967,tau2=0.01,s10,0.0363,0.0363,0.0363,match,v120_out/v120_cpu_diagnostics_and_a2.json
-v120,S10,967,tau2=0.01,lam10,11.31,11.31,11.31,match,v120_out/v120_cpu_diagnostics_and_a2.json
-v120,S10,967,tau2=0.01,b4,+0.1023,0.1023,0.1023,match,v120_out/v120_cpu_diagnostics_and_a2.json
-v120,S10,967,tau2=0.01,lo,-0.4096,-0.4096,-0.4096,match,v120_out/v120_cpu_diagnostics_and_a2.json
-v120,S10,967,tau2=0.01,hi,+0.6142,0.6142,0.6142,match,v120_out/v120_cpu_diagnostics_and_a2.json
-v120,S10,967,tau2=0.01,wfb,1.396,1.396,1.396,match,v120_out/v120_cpu_diagnostics_and_a2.json
-v120,S10,967,tau2=0.01,m3,+0.0297,0.0297,0.0297,match,v120_out/v120_cpu_diagnostics_and_a2.json
-v120,S10,967,tau2=0.01,lo,-0.4098,-0.4098,-0.4098,match,v120_out/v120_cpu_diagnostics_and_a2.json
-v120,S10,967,tau2=0.01,hi,+0.4692,0.4692,0.4692,match,v120_out/v120_cpu_diagnostics_and_a2.json
-v120,S10,967,tau2=0.01,wfb,1.470,1.47,1.470,match,v120_out/v120_cpu_diagnostics_and_a2.json
-v120,S10,968,tau2=0.051497,tau2,0.051497,0.051497,0.051497,match,v120_out/v120_cpu_diagnostics_and_a2.json
-v120,S10,968,tau2=0.051497,s10,0.1364,0.1364,0.1364,match,v120_out/v120_cpu_diagnostics_and_a2.json
-v120,S10,968,tau2=0.051497,lam10,42.48,42.48,42.48,match,v120_out/v120_cpu_diagnostics_and_a2.json
-v120,S10,968,tau2=0.051497,b4,+0.2578,0.2578,0.2578,match,v120_out/v120_cpu_diagnostics_and_a2.json
-v120,S10,968,tau2=0.051497,lo,-0.1559,-0.1559,-0.1559,match,v120_out/v120_cpu_diagnostics_and_a2.json
-v120,S10,968,tau2=0.051497,hi,+0.6715,0.6715,0.6715,match,v120_out/v120_cpu_diagnostics_and_a2.json
-v120,S10,968,tau2=0.051497,wfb,1.627,1.627,1.627,match,v120_out/v120_cpu_diagnostics_and_a2.json
-v120,S10,968,tau2=0.051497,m3,+0.2419,0.2419,0.2419,match,v120_out/v120_cpu_diagnostics_and_a2.json
-v120,S10,968,tau2=0.051497,lo,-0.1513,-0.1513,-0.1513,match,v120_out/v120_cpu_diagnostics_and_a2.json
-v120,S10,968,tau2=0.051497,hi,+0.6352,0.6352,0.6352,match,v120_out/v120_cpu_diagnostics_and_a2.json
-v120,S10,968,tau2=0.051497,wfb,1.529,1.529,1.529,match,v120_out/v120_cpu_diagnostics_and_a2.json
-v120,S10,969,tau2=0.25,tau2,0.25,0.25,0.25,match,v120_out/v120_cpu_diagnostics_and_a2.json
-v120,S10,969,tau2=0.25,s10,0.4866,0.4866,0.4866,match,v120_out/v120_cpu_diagnostics_and_a2.json
-v120,S10,969,tau2=0.25,lam10,151.52,151.52,151.52,match,v120_out/v120_cpu_diagnostics_and_a2.json
-v120,S10,969,tau2=0.25,b4,+0.4690,0.469,0.4690,match,v120_out/v120_cpu_diagnostics_and_a2.json
-v120,S10,969,tau2=0.25,lo,+0.0505,0.0505,0.0505,match,v120_out/v120_cpu_diagnostics_and_a2.json
-v120,S10,969,tau2=0.25,hi,+0.8874,0.8874,0.8874,match,v120_out/v120_cpu_diagnostics_and_a2.json
-v120,S10,969,tau2=0.25,wfb,1.866,1.866,1.866,match,v120_out/v120_cpu_diagnostics_and_a2.json
-v120,S10,969,tau2=0.25,m3,+0.5080,0.508,0.5080,match,v120_out/v120_cpu_diagnostics_and_a2.json
-v120,S10,969,tau2=0.25,lo,+0.1281,0.1281,0.1281,match,v120_out/v120_cpu_diagnostics_and_a2.json
-v120,S10,969,tau2=0.25,hi,+0.8879,0.8879,0.8879,match,v120_out/v120_cpu_diagnostics_and_a2.json
-v120,S10,969,tau2=0.25,wfb,1.655,1.655,1.655,match,v120_out/v120_cpu_diagnostics_and_a2.json
-v120,S10,970,tau2=0.5,tau2,0.5,0.5,0.5,match,v120_out/v120_cpu_diagnostics_and_a2.json
-v120,S10,970,tau2=0.5,s10,0.7841,0.7841,0.7841,match,v120_out/v120_cpu_diagnostics_and_a2.json
-v120,S10,970,tau2=0.5,lam10,244.16,244.16,244.16,match,v120_out/v120_cpu_diagnostics_and_a2.json
-v120,S10,970,tau2=0.5,b4,+0.5969,0.5969,0.5969,match,v120_out/v120_cpu_diagnostics_and_a2.json
-v120,S10,970,tau2=0.5,lo,+0.1535,0.1535,0.1535,match,v120_out/v120_cpu_diagnostics_and_a2.json
-v120,S10,970,tau2=0.5,hi,+1.0403,1.0403,1.0403,match,v120_out/v120_cpu_diagnostics_and_a2.json
-v120,S10,970,tau2=0.5,wfb,2.068,2.068,2.068,match,v120_out/v120_cpu_diagnostics_and_a2.json
-v120,S10,970,tau2=0.5,m3,+0.6353,0.6353,0.6353,match,v120_out/v120_cpu_diagnostics_and_a2.json
-v120,S10,970,tau2=0.5,lo,+0.2402,0.2402,0.2402,match,v120_out/v120_cpu_diagnostics_and_a2.json
-v120,S10,970,tau2=0.5,hi,+1.0305,1.0305,1.0305,match,v120_out/v120_cpu_diagnostics_and_a2.json
-v120,S10,970,tau2=0.5,wfb,1.778,1.778,1.778,match,v120_out/v120_cpu_diagnostics_and_a2.json
-v120,S10,971,tau2=1,tau2,1,1.0,1,match,v120_out/v120_cpu_diagnostics_and_a2.json
-v120,S10,971,tau2=1,s10,1.1497,1.1497,1.1497,match,v120_out/v120_cpu_diagnostics_and_a2.json
-v120,S10,971,tau2=1,lam10,358.01,358.01,358.01,match,v120_out/v120_cpu_diagnostics_and_a2.json
-v120,S10,971,tau2=1,b4,+0.7404,0.7404,0.7404,match,v120_out/v120_cpu_diagnostics_and_a2.json
-v120,S10,971,tau2=1,lo,+0.2680,0.268,0.2680,match,v120_out/v120_cpu_diagnostics_and_a2.json
-v120,S10,971,tau2=1,hi,+1.2128,1.2128,1.2128,match,v120_out/v120_cpu_diagnostics_and_a2.json
-v120,S10,971,tau2=1,wfb,2.375,2.375,2.375,match,v120_out/v120_cpu_diagnostics_and_a2.json
-v120,S10,971,tau2=1,m3,+0.7627,0.7627,0.7627,match,v120_out/v120_cpu_diagnostics_and_a2.json
-v120,S10,971,tau2=1,lo,+0.3436,0.3436,0.3436,match,v120_out/v120_cpu_diagnostics_and_a2.json
-v120,S10,971,tau2=1,hi,+1.1818,1.1818,1.1818,match,v120_out/v120_cpu_diagnostics_and_a2.json
-v120,S10,971,tau2=1,wfb,1.985,1.985,1.985,match,v120_out/v120_cpu_diagnostics_and_a2.json
-v120,S10,972,tau2=5,tau2,5,5.0,5,match,v120_out/v120_cpu_diagnostics_and_a2.json
-v120,S10,972,tau2=5,s10,1.8681,1.8681,1.8681,match,v120_out/v120_cpu_diagnostics_and_a2.json
-v120,S10,972,tau2=5,lam10,581.68,581.68,581.68,match,v120_out/v120_cpu_diagnostics_and_a2.json
-v120,S10,972,tau2=5,b4,+1.0073,1.0073,1.0073,match,v120_out/v120_cpu_diagnostics_and_a2.json
-v120,S10,972,tau2=5,lo,+0.4840,0.484,0.4840,match,v120_out/v120_cpu_diagnostics_and_a2.json
-v120,S10,972,tau2=5,hi,+1.5306,1.5306,1.5306,match,v120_out/v120_cpu_diagnostics_and_a2.json
-v120,S10,972,tau2=5,wfb,3.050,3.05,3.050,match,v120_out/v120_cpu_diagnostics_and_a2.json
-v120,S10,972,tau2=5,m3,+0.9809,0.9809,0.9809,match,v120_out/v120_cpu_diagnostics_and_a2.json
-v120,S10,972,tau2=5,lo,+0.5094,0.5094,0.5094,match,v120_out/v120_cpu_diagnostics_and_a2.json
-v120,S10,972,tau2=5,hi,+1.4524,1.4524,1.4524,match,v120_out/v120_cpu_diagnostics_and_a2.json
-v120,S10,972,tau2=5,wfb,2.461,2.461,2.461,match,v120_out/v120_cpu_diagnostics_and_a2.json
-v120,S10,973,tau2=inf,tau2,inf,inf,inf,match,v120_out/v120_cpu_diagnostics_and_a2.json
-v120,S10,973,tau2=inf,s10,2.2222,2.2222,2.2222,match,v120_out/v120_cpu_diagnostics_and_a2.json
-v120,S10,973,tau2=inf,lam10,691.96,691.96,691.96,match,v120_out/v120_cpu_diagnostics_and_a2.json
-v120,S10,973,tau2=inf,b4,+1.1357,1.1357,1.1357,match,v120_out/v120_cpu_diagnostics_and_a2.json
-v120,S10,973,tau2=inf,lo,+0.5888,0.5888,0.5888,match,v120_out/v120_cpu_diagnostics_and_a2.json
-v120,S10,973,tau2=inf,hi,+1.6826,1.6826,1.6826,match,v120_out/v120_cpu_diagnostics_and_a2.json
-v120,S10,973,tau2=inf,wfb,3.403,3.403,3.403,match,v120_out/v120_cpu_diagnostics_and_a2.json
-v120,S10,973,tau2=inf,m3,+1.0820,1.082,1.0820,match,v120_out/v120_cpu_diagnostics_and_a2.json
-v120,S10,973,tau2=inf,lo,+0.5828,0.5828,0.5828,match,v120_out/v120_cpu_diagnostics_and_a2.json
-v120,S10,973,tau2=inf,hi,+1.5811,1.5811,1.5811,match,v120_out/v120_cpu_diagnostics_and_a2.json
-v120,S10,973,tau2=inf,wfb,2.719,2.719,2.719,match,v120_out/v120_cpu_diagnostics_and_a2.json
-v120,S7,904,Family_Macro_MAE,mean,+0.4777,0.4777,0.4777,match,v120_out/v120_cpu_diagnostics_and_a2.json + exp1_controlled_audit_intervention
-v120,S7,904,Family_Macro_MAE,sd,0.1638,0.1638,0.1638,match,v120_out/v120_cpu_diagnostics_and_a2.json + exp1_controlled_audit_intervention
-v120,S7,904,Family_Macro_MAE,lo,+0.4010,0.401,0.4010,match,v120_out/v120_cpu_diagnostics_and_a2.json + exp1_controlled_audit_intervention
-v120,S7,904,Family_Macro_MAE,hi,+0.5543,0.5543,0.5543,match,v120_out/v120_cpu_diagnostics_and_a2.json + exp1_controlled_audit_intervention
-v120,S7,905,Row_Weighted_MAE,mean,+0.5060,0.506,0.5060,match,v120_out/v120_cpu_diagnostics_and_a2.json + exp1_controlled_audit_intervention
-v120,S7,905,Row_Weighted_MAE,sd,0.0657,0.0657,0.0657,match,v120_out/v120_cpu_diagnostics_and_a2.json + exp1_controlled_audit_intervention
-v120,S7,905,Row_Weighted_MAE,lo,+0.4752,0.4752,0.4752,match,v120_out/v120_cpu_diagnostics_and_a2.json + exp1_controlled_audit_intervention
-v120,S7,905,Row_Weighted_MAE,hi,+0.5367,0.5367,0.5367,match,v120_out/v120_cpu_diagnostics_and_a2.json + exp1_controlled_audit_intervention
-v120,S7,906,MedAE,mean,+0.9409,0.9409,0.9409,match,v120_out/v120_cpu_diagnostics_and_a2.json + exp1_controlled_audit_intervention
-v120,S7,906,MedAE,sd,0.0858,0.0858,0.0858,match,v120_out/v120_cpu_diagnostics_and_a2.json + exp1_controlled_audit_intervention
-v120,S7,906,MedAE,lo,+0.9007,0.9007,0.9007,match,v120_out/v120_cpu_diagnostics_and_a2.json + exp1_controlled_audit_intervention
-v120,S7,906,MedAE,hi,+0.9810,0.981,0.9810,match,v120_out/v120_cpu_diagnostics_and_a2.json + exp1_controlled_audit_intervention
-v120,S9,942,101,seed,101,101,101,match,v120_out/v120_cpu_diagnostics_and_a2.json + sap_unblinded_analysis.json
-v120,S9,942,101,b4,+1.3235,1.3235,1.3235,match,v120_out/v120_cpu_diagnostics_and_a2.json + sap_unblinded_analysis.json
-v120,S9,942,101,m3,+0.5799,0.5799,0.5799,match,v120_out/v120_cpu_diagnostics_and_a2.json + sap_unblinded_analysis.json
-v120,S9,943,103,seed,103,103,103,match,v120_out/v120_cpu_diagnostics_and_a2.json + sap_unblinded_analysis.json
-v120,S9,943,103,b4,+1.6670,1.667,1.6670,match,v120_out/v120_cpu_diagnostics_and_a2.json + sap_unblinded_analysis.json
-v120,S9,943,103,m3,+1.4654,1.4654,1.4654,match,v120_out/v120_cpu_diagnostics_and_a2.json + sap_unblinded_analysis.json
-v120,S9,944,107,seed,107,107,107,match,v120_out/v120_cpu_diagnostics_and_a2.json + sap_unblinded_analysis.json
-v120,S9,944,107,b4,+0.0565,0.0565,0.0565,match,v120_out/v120_cpu_diagnostics_and_a2.json + sap_unblinded_analysis.json
-v120,S9,944,107,m3,+1.0692,1.0692,1.0692,match,v120_out/v120_cpu_diagnostics_and_a2.json + sap_unblinded_analysis.json
-v120,S9,945,109,seed,109,109,109,match,v120_out/v120_cpu_diagnostics_and_a2.json + sap_unblinded_analysis.json
-v120,S9,945,109,b4,+1.2970,1.297,1.2970,match,v120_out/v120_cpu_diagnostics_and_a2.json + sap_unblinded_analysis.json
-v120,S9,945,109,m3,+1.7072,1.7072,1.7072,match,v120_out/v120_cpu_diagnostics_and_a2.json + sap_unblinded_analysis.json
-v120,S9,946,113,seed,113,113,113,match,v120_out/v120_cpu_diagnostics_and_a2.json + sap_unblinded_analysis.json
-v120,S9,946,113,b4,+1.0800,1.08,1.0800,match,v120_out/v120_cpu_diagnostics_and_a2.json + sap_unblinded_analysis.json
-v120,S9,946,113,m3,+1.8678,1.8678,1.8678,match,v120_out/v120_cpu_diagnostics_and_a2.json + sap_unblinded_analysis.json
-v120,S9,947,127,seed,127,127,127,match,v120_out/v120_cpu_diagnostics_and_a2.json + sap_unblinded_analysis.json
-v120,S9,947,127,b4,+0.4126,0.4126,0.4126,match,v120_out/v120_cpu_diagnostics_and_a2.json + sap_unblinded_analysis.json
-v120,S9,947,127,m3,+0.3044,0.3044,0.3044,match,v120_out/v120_cpu_diagnostics_and_a2.json + sap_unblinded_analysis.json
-v120,S9,948,131,seed,131,131,131,match,v120_out/v120_cpu_diagnostics_and_a2.json + sap_unblinded_analysis.json
-v120,S9,948,131,b4,+0.8896,0.8896,0.8896,match,v120_out/v120_cpu_diagnostics_and_a2.json + sap_unblinded_analysis.json
-v120,S9,948,131,m3,+0.8396,0.8396,0.8396,match,v120_out/v120_cpu_diagnostics_and_a2.json + sap_unblinded_analysis.json
-v120,S9,949,137,seed,137,137,137,match,v120_out/v120_cpu_diagnostics_and_a2.json + sap_unblinded_analysis.json
-v120,S9,949,137,b4,+1.7685,1.7685,1.7685,match,v120_out/v120_cpu_diagnostics_and_a2.json + sap_unblinded_analysis.json
-v120,S9,949,137,m3,+0.5881,0.5881,0.5881,match,v120_out/v120_cpu_diagnostics_and_a2.json + sap_unblinded_analysis.json
-v120,S9,950,139,seed,139,139,139,match,v120_out/v120_cpu_diagnostics_and_a2.json + sap_unblinded_analysis.json
-v120,S9,950,139,b4,+1.7268,1.7268,1.7268,match,v120_out/v120_cpu_diagnostics_and_a2.json + sap_unblinded_analysis.json
-v120,S9,950,139,m3,+1.3160,1.316,1.3160,match,v120_out/v120_cpu_diagnostics_and_a2.json + sap_unblinded_analysis.json
-v120,S4,846,Unbridged_q8_0obs,df,779,779,779,match,v120_out/pnpla3_ftest_rejection_rates.json
-v120,S4,846,Unbridged_q8_0obs,size,0.055,0.055,0.055,match,v120_out/pnpla3_ftest_rejection_rates.json
-v120,S4,846,Unbridged_q8_0obs,all3,0.990,0.99,0.990,match,v120_out/pnpla3_ftest_rejection_rates.json
-v120,S4,846,Unbridged_q8_0obs,all6,1.000,1.0,1.000,match,v120_out/pnpla3_ftest_rejection_rates.json
-v120,S4,846,Unbridged_q8_0obs,br3,NA,NA,NA,match,v120_out/pnpla3_ftest_rejection_rates.json
-v120,S4,846,Unbridged_q8_0obs,br6,NA,NA,NA,match,v120_out/pnpla3_ftest_rejection_rates.json
-v120,S4,847,Span_Hub_q8_1c6b_18obs,df,796,796,796,match,v120_out/pnpla3_ftest_rejection_rates.json
-v120,S4,847,Span_Hub_q8_1c6b_18obs,size,0.045,0.045,0.045,match,v120_out/pnpla3_ftest_rejection_rates.json
-v120,S4,847,Span_Hub_q8_1c6b_18obs,all3,0.970,0.97,0.970,match,v120_out/pnpla3_ftest_rejection_rates.json
-v120,S4,847,Span_Hub_q8_1c6b_18obs,all6,1.000,1.0,1.000,match,v120_out/pnpla3_ftest_rejection_rates.json
-v120,S4,847,Span_Hub_q8_1c6b_18obs,br3,0.030,0.03,0.030,match,v120_out/pnpla3_ftest_rejection_rates.json
-v120,S4,847,Span_Hub_q8_1c6b_18obs,br6,0.030,0.03,0.030,match,v120_out/pnpla3_ftest_rejection_rates.json
-v120,S4,848,Span_Periph_q8_1c6b_18obs,df,796,796,796,match,v120_out/pnpla3_ftest_rejection_rates.json
-v120,S4,848,Span_Periph_q8_1c6b_18obs,size,0.045,0.045,0.045,match,v120_out/pnpla3_ftest_rejection_rates.json
-v120,S4,848,Span_Periph_q8_1c6b_18obs,all3,0.970,0.97,0.970,match,v120_out/pnpla3_ftest_rejection_rates.json
-v120,S4,848,Span_Periph_q8_1c6b_18obs,all6,1.000,1.0,1.000,match,v120_out/pnpla3_ftest_rejection_rates.json
-v120,S4,848,Span_Periph_q8_1c6b_18obs,br3,0.030,0.03,0.030,match,v120_out/pnpla3_ftest_rejection_rates.json
-v120,S4,848,Span_Periph_q8_1c6b_18obs,br6,0.030,0.03,0.030,match,v120_out/pnpla3_ftest_rejection_rates.json
-v120,S4,849,CyclePlus1_q9_2c3b_18obs,df,795,795,795,match,v120_out/pnpla3_ftest_rejection_rates.json
-v120,S4,849,CyclePlus1_q9_2c3b_18obs,size,0.055,0.055,0.055,match,v120_out/pnpla3_ftest_rejection_rates.json
-v120,S4,849,CyclePlus1_q9_2c3b_18obs,all3,0.975,0.975,0.975,match,v120_out/pnpla3_ftest_rejection_rates.json
-v120,S4,849,CyclePlus1_q9_2c3b_18obs,all6,1.000,1.0,1.000,match,v120_out/pnpla3_ftest_rejection_rates.json
-v120,S4,849,CyclePlus1_q9_2c3b_18obs,br3,0.175,0.175,0.175,match,v120_out/pnpla3_ftest_rejection_rates.json
-v120,S4,849,CyclePlus1_q9_2c3b_18obs,br6,0.430,0.43,0.430,match,v120_out/pnpla3_ftest_rejection_rates.json
-v120,S4,850,CyclePlus2_q10_3c2b_18obs,df,794,794,794,match,v120_out/pnpla3_ftest_rejection_rates.json
-v120,S4,850,CyclePlus2_q10_3c2b_18obs,size,0.105,0.105,0.105,match,v120_out/pnpla3_ftest_rejection_rates.json
-v120,S4,850,CyclePlus2_q10_3c2b_18obs,all3,0.990,0.99,0.990,match,v120_out/pnpla3_ftest_rejection_rates.json
-v120,S4,850,CyclePlus2_q10_3c2b_18obs,all6,1.000,1.0,1.000,match,v120_out/pnpla3_ftest_rejection_rates.json
-v120,S4,850,CyclePlus2_q10_3c2b_18obs,br3,0.275,0.275,0.275,match,v120_out/pnpla3_ftest_rejection_rates.json
-v120,S4,850,CyclePlus2_q10_3c2b_18obs,br6,0.545,0.545,0.545,match,v120_out/pnpla3_ftest_rejection_rates.json
-v122,S5,866,Unbridged_q8_0obs,q,8,8,8,match,v120_out/pnpla3_ftest_rejection_rates.json
-v122,S5,866,Unbridged_q8_0obs,size,0.050,0.05,0.050,match,v120_out/pnpla3_ftest_rejection_rates.json
-v122,S5,866,Unbridged_q8_0obs,all3,0.995,0.995,0.995,match,v120_out/pnpla3_ftest_rejection_rates.json
-v122,S5,866,Unbridged_q8_0obs,all6,1.000,1.0,1.000,match,v120_out/pnpla3_ftest_rejection_rates.json
-v122,S5,866,Unbridged_q8_0obs,br3,NA,NA,NA,match,v120_out/pnpla3_ftest_rejection_rates.json
-v122,S5,866,Unbridged_q8_0obs,br6,NA,NA,NA,match,v120_out/pnpla3_ftest_rejection_rates.json
-v122,S5,867,Span_Hub_q8_1c6b_18obs,q,8,8,8,match,v120_out/pnpla3_ftest_rejection_rates.json
-v122,S5,867,Span_Hub_q8_1c6b_18obs,size,0.045,0.045,0.045,match,v120_out/pnpla3_ftest_rejection_rates.json
-v122,S5,867,Span_Hub_q8_1c6b_18obs,all3,0.975,0.975,0.975,match,v120_out/pnpla3_ftest_rejection_rates.json
-v122,S5,867,Span_Hub_q8_1c6b_18obs,all6,1.000,1.0,1.000,match,v120_out/pnpla3_ftest_rejection_rates.json
-v122,S5,867,Span_Hub_q8_1c6b_18obs,br3,0.030,0.03,0.030,match,v120_out/pnpla3_ftest_rejection_rates.json
-v122,S5,867,Span_Hub_q8_1c6b_18obs,br6,0.030,0.03,0.030,match,v120_out/pnpla3_ftest_rejection_rates.json
-v122,S5,868,Span_Periph_q8_1c6b_18obs,q,8,8,8,match,v120_out/pnpla3_ftest_rejection_rates.json
-v122,S5,868,Span_Periph_q8_1c6b_18obs,size,0.045,0.045,0.045,match,v120_out/pnpla3_ftest_rejection_rates.json
-v122,S5,868,Span_Periph_q8_1c6b_18obs,all3,0.975,0.975,0.975,match,v120_out/pnpla3_ftest_rejection_rates.json
-v122,S5,868,Span_Periph_q8_1c6b_18obs,all6,1.000,1.0,1.000,match,v120_out/pnpla3_ftest_rejection_rates.json
-v122,S5,868,Span_Periph_q8_1c6b_18obs,br3,0.030,0.03,0.030,match,v120_out/pnpla3_ftest_rejection_rates.json
-v122,S5,868,Span_Periph_q8_1c6b_18obs,br6,0.030,0.03,0.030,match,v120_out/pnpla3_ftest_rejection_rates.json
-v122,S5,869,CyclePlus1_q9_2c3b_18obs,q,9,9,9,match,v120_out/pnpla3_ftest_rejection_rates.json
-v122,S5,869,CyclePlus1_q9_2c3b_18obs,size,0.045,0.045,0.045,match,v120_out/pnpla3_ftest_rejection_rates.json
-v122,S5,869,CyclePlus1_q9_2c3b_18obs,all3,0.970,0.97,0.970,match,v120_out/pnpla3_ftest_rejection_rates.json
-v122,S5,869,CyclePlus1_q9_2c3b_18obs,all6,1.000,1.0,1.000,match,v120_out/pnpla3_ftest_rejection_rates.json
-v122,S5,869,CyclePlus1_q9_2c3b_18obs,br3,0.100,0.1,0.100,match,v120_out/pnpla3_ftest_rejection_rates.json
-v122,S5,869,CyclePlus1_q9_2c3b_18obs,br6,0.290,0.29,0.290,match,v120_out/pnpla3_ftest_rejection_rates.json
-v122,S5,870,CyclePlus2_q10_3c2b_18obs,q,10,10,10,match,v120_out/pnpla3_ftest_rejection_rates.json
-v122,S5,870,CyclePlus2_q10_3c2b_18obs,size,0.040,0.04,0.040,match,v120_out/pnpla3_ftest_rejection_rates.json
-v122,S5,870,CyclePlus2_q10_3c2b_18obs,all3,0.990,0.99,0.990,match,v120_out/pnpla3_ftest_rejection_rates.json
-v122,S5,870,CyclePlus2_q10_3c2b_18obs,all6,1.000,1.0,1.000,match,v120_out/pnpla3_ftest_rejection_rates.json
-v122,S5,870,CyclePlus2_q10_3c2b_18obs,br3,0.115,0.115,0.115,match,v120_out/pnpla3_ftest_rejection_rates.json
-v122,S5,870,CyclePlus2_q10_3c2b_18obs,br6,0.400,0.4,0.400,match,v120_out/pnpla3_ftest_rejection_rates.json
-v122,S11,998,M2_minus_M1,ah,+0.0221,0.022073151896461196,0.0221,match,v120_out/ext_b_all5_unified_replay.json
-v122,S11,998,M2_minus_M1,ah_lo,+0.0063,0.006324494577381448,0.0063,match,v120_out/ext_b_all5_unified_replay.json
-v122,S11,998,M2_minus_M1,ah_hi,+0.0378,0.037799657061722405,0.0378,match,v120_out/ext_b_all5_unified_replay.json
-v122,S11,998,M2_minus_M1,loso_ah_lo,+0.0173,0.017343886002060938,0.0173,match,v120_out/ext_b_all5_unified_replay.json
-v122,S11,998,M2_minus_M1,loso_ah_hi,+0.0268,0.026771309576950064,0.0268,match,v120_out/ext_b_all5_unified_replay.json
-v122,S11,998,M2_minus_M1,aff,-0.429,-0.4289922143482041,-0.429,match,v120_out/ext_b_all5_unified_replay.json
-v122,S11,998,M2_minus_M1,aff_lo,-0.608,-0.6080370604775627,-0.608,match,v120_out/ext_b_all5_unified_replay.json
-v122,S11,998,M2_minus_M1,aff_hi,-0.293,-0.29336253286781455,-0.293,match,v120_out/ext_b_all5_unified_replay.json
-v122,S11,998,M2_minus_M1,loso_aff_lo,-0.496,-0.495646091776889,-0.496,match,v120_out/ext_b_all5_unified_replay.json
-v122,S11,998,M2_minus_M1,loso_aff_hi,-0.307,-0.30701475029724534,-0.307,match,v120_out/ext_b_all5_unified_replay.json
-v122,S11,999,M2_minus_B3,ah,+0.0098,0.009831987322213132,0.0098,match,v120_out/ext_b_all5_unified_replay.json
-v122,S11,999,M2_minus_B3,ah_lo,-0.0099,-0.009939928969437562,-0.0099,match,v120_out/ext_b_all5_unified_replay.json
-v122,S11,999,M2_minus_B3,ah_hi,+0.0330,0.0329530396514264,0.0330,match,v120_out/ext_b_all5_unified_replay.json
-v122,S11,999,M2_minus_B3,loso_ah_lo,+0.0056,0.00564511802722345,0.0056,match,v120_out/ext_b_all5_unified_replay.json
-v122,S11,999,M2_minus_B3,loso_ah_hi,+0.0182,0.018165613404862002,0.0182,match,v120_out/ext_b_all5_unified_replay.json
-v122,S11,999,M2_minus_B3,aff,-0.265,-0.26463525772197016,-0.265,match,v120_out/ext_b_all5_unified_replay.json
-v122,S11,999,M2_minus_B3,aff_lo,-0.466,-0.46572543114221776,-0.466,match,v120_out/ext_b_all5_unified_replay.json
-v122,S11,999,M2_minus_B3,aff_hi,-0.103,-0.10313765301248533,-0.103,match,v120_out/ext_b_all5_unified_replay.json
-v122,S11,999,M2_minus_B3,loso_aff_lo,-0.327,-0.32701934046914793,-0.327,match,v120_out/ext_b_all5_unified_replay.json
-v122,S11,999,M2_minus_B3,loso_aff_hi,-0.029,-0.02904666924792565,-0.029,match,v120_out/ext_b_all5_unified_replay.json
-v122,S11,1000,M2_minus_B4,ah,+0.0558,0.0557553031553073,0.0558,match,v120_out/ext_b_all5_unified_replay.json
-v122,S11,1000,M2_minus_B4,ah_lo,+0.0383,0.03834503927303971,0.0383,match,v120_out/ext_b_all5_unified_replay.json
-v122,S11,1000,M2_minus_B4,ah_hi,+0.0745,0.07445341902753896,0.0745,match,v120_out/ext_b_all5_unified_replay.json
-v122,S11,1000,M2_minus_B4,loso_ah_lo,+0.0503,0.050338221372235536,0.0503,match,v120_out/ext_b_all5_unified_replay.json
-v122,S11,1000,M2_minus_B4,loso_ah_hi,+0.0619,0.06186807400807892,0.0619,match,v120_out/ext_b_all5_unified_replay.json
-v122,S11,1000,M2_minus_B4,aff,-0.832,-0.8322573923611394,-0.832,match,v120_out/ext_b_all5_unified_replay.json
-v122,S11,1000,M2_minus_B4,aff_lo,-0.976,-0.9761747901795663,-0.976,match,v120_out/ext_b_all5_unified_replay.json
-v122,S11,1000,M2_minus_B4,aff_hi,-0.725,-0.7248124146681841,-0.725,match,v120_out/ext_b_all5_unified_replay.json
-v122,S11,1000,M2_minus_B4,loso_aff_lo,-1.020,-1.0196143772215365,-1.020,match,v120_out/ext_b_all5_unified_replay.json
-v122,S11,1000,M2_minus_B4,loso_aff_hi,-0.681,-0.6813884757916497,-0.681,match,v120_out/ext_b_all5_unified_replay.json
-v122,S11,1001,M1_minus_B4,ah,+0.0337,0.033682151258846105,0.0337,match,v120_out/ext_b_all5_unified_replay.json
-v122,S11,1001,M1_minus_B4,ah_lo,+0.0237,0.02371371388077098,0.0237,match,v120_out/ext_b_all5_unified_replay.json
-v122,S11,1001,M1_minus_B4,ah_hi,+0.0439,0.043930283127395706,0.0439,match,v120_out/ext_b_all5_unified_replay.json
-v122,S11,1001,M1_minus_B4,loso_ah_lo,+0.0313,0.03128951982388439,0.0313,match,v120_out/ext_b_all5_unified_replay.json
-v122,S11,1001,M1_minus_B4,loso_ah_hi,+0.0358,0.03583301528957761,0.0358,match,v120_out/ext_b_all5_unified_replay.json
-v122,S11,1001,M1_minus_B4,aff,-0.403,-0.40326517801293527,-0.403,match,v120_out/ext_b_all5_unified_replay.json
-v122,S11,1001,M1_minus_B4,aff_lo,-0.480,-0.47992787840236256,-0.480,match,v120_out/ext_b_all5_unified_replay.json
-v122,S11,1001,M1_minus_B4,aff_hi,-0.303,-0.3030612873262664,-0.303,match,v120_out/ext_b_all5_unified_replay.json
-v122,S11,1001,M1_minus_B4,loso_aff_lo,-0.713,-0.7125996269242911,-0.713,match,v120_out/ext_b_all5_unified_replay.json
-v122,S11,1001,M1_minus_B4,loso_aff_hi,-0.336,-0.3357793244893479,-0.336,match,v120_out/ext_b_all5_unified_replay.json
-v125,S12,1018,iscore_2007_calibrated,eq_row,11.99,11.9872,11.99,match,v120_out/plan_a_sirbench_baselines_v1_audit.json
-v125,S12,1018,iscore_2007_calibrated,rk_row,1,1,1,match,v120_out/plan_a_sirbench_baselines_v1_audit.json
-v125,S12,1018,iscore_2007_calibrated,eq_src,20.41,20.4085,20.41,match,v120_out/plan_a_sirbench_baselines_v1_audit.json
-v125,S12,1018,iscore_2007_calibrated,rk_src,2,2,2,match,v120_out/plan_a_sirbench_baselines_v1_audit.json
-v125,S12,1018,iscore_2007_calibrated,eq_clust,11.80,11.7998,11.80,match,v120_out/plan_a_sirbench_baselines_v1_audit.json
-v125,S12,1018,iscore_2007_calibrated,rk_clust,1,1,1,match,v120_out/plan_a_sirbench_baselines_v1_audit.json
-v125,S12,1018,iscore_2007_calibrated,medae,9.61,9.6122,9.61,match,v120_out/plan_a_sirbench_baselines_v1_audit.json
-v125,S12,1018,iscore_2007_calibrated,rk_medae,1,1,1,match,v120_out/plan_a_sirbench_baselines_v1_audit.json
-v125,S12,1018,iscore_2007_calibrated,ah,0.7052,0.7052,0.7052,match,v120_out/plan_a_sirbench_baselines_v1_audit.json
-v125,S12,1018,iscore_2007_calibrated,rk_ah,5,5,5,match,v120_out/plan_a_sirbench_baselines_v1_audit.json
-v125,S12,1019,guide_thermodynamic_ridge,eq_row,12.24,12.2416,12.24,match,v120_out/plan_a_sirbench_baselines_v1_audit.json
-v125,S12,1019,guide_thermodynamic_ridge,rk_row,2,2,2,match,v120_out/plan_a_sirbench_baselines_v1_audit.json
-v125,S12,1019,guide_thermodynamic_ridge,eq_src,20.05,20.048,20.05,match,v120_out/plan_a_sirbench_baselines_v1_audit.json
-v125,S12,1019,guide_thermodynamic_ridge,rk_src,1,1,1,match,v120_out/plan_a_sirbench_baselines_v1_audit.json
-v125,S12,1019,guide_thermodynamic_ridge,eq_clust,12.11,12.1059,12.11,match,v120_out/plan_a_sirbench_baselines_v1_audit.json
-v125,S12,1019,guide_thermodynamic_ridge,rk_clust,3,3,3,match,v120_out/plan_a_sirbench_baselines_v1_audit.json
-v125,S12,1019,guide_thermodynamic_ridge,medae,10.14,10.1433,10.14,match,v120_out/plan_a_sirbench_baselines_v1_audit.json
-v125,S12,1019,guide_thermodynamic_ridge,rk_medae,3,3,3,match,v120_out/plan_a_sirbench_baselines_v1_audit.json
-v125,S12,1019,guide_thermodynamic_ridge,ah,0.7073,0.7073,0.7073,match,v120_out/plan_a_sirbench_baselines_v1_audit.json
-v125,S12,1019,guide_thermodynamic_ridge,rk_ah,4,4,4,match,v120_out/plan_a_sirbench_baselines_v1_audit.json
-v125,S12,1020,iscore_2007_fixed,eq_row,12.30,12.296,12.30,match,v120_out/plan_a_sirbench_baselines_v1_audit.json
-v125,S12,1020,iscore_2007_fixed,rk_row,3,3,3,match,v120_out/plan_a_sirbench_baselines_v1_audit.json
-v125,S12,1020,iscore_2007_fixed,eq_src,21.29,21.2902,21.29,match,v120_out/plan_a_sirbench_baselines_v1_audit.json
-v125,S12,1020,iscore_2007_fixed,rk_src,5,5,5,match,v120_out/plan_a_sirbench_baselines_v1_audit.json
-v125,S12,1020,iscore_2007_fixed,eq_clust,11.86,11.8634,11.86,match,v120_out/plan_a_sirbench_baselines_v1_audit.json
-v125,S12,1020,iscore_2007_fixed,rk_clust,2,2,2,match,v120_out/plan_a_sirbench_baselines_v1_audit.json
-v125,S12,1020,iscore_2007_fixed,medae,9.80,9.8012,9.80,match,v120_out/plan_a_sirbench_baselines_v1_audit.json
-v125,S12,1020,iscore_2007_fixed,rk_medae,2,2,2,match,v120_out/plan_a_sirbench_baselines_v1_audit.json
-v125,S12,1020,iscore_2007_fixed,ah,0.7079,0.7079,0.7079,match,v120_out/plan_a_sirbench_baselines_v1_audit.json
-v125,S12,1020,iscore_2007_fixed,rk_ah,2,2,2,match,v120_out/plan_a_sirbench_baselines_v1_audit.json
-v125,S12,1021,guide_ridge,eq_row,12.30,12.3015,12.30,match,v120_out/plan_a_sirbench_baselines_v1_audit.json
-v125,S12,1021,guide_ridge,rk_row,4,4,4,match,v120_out/plan_a_sirbench_baselines_v1_audit.json
-v125,S12,1021,guide_ridge,eq_src,20.58,20.5786,20.58,match,v120_out/plan_a_sirbench_baselines_v1_audit.json
-v125,S12,1021,guide_ridge,rk_src,4,4,4,match,v120_out/plan_a_sirbench_baselines_v1_audit.json
-v125,S12,1021,guide_ridge,eq_clust,12.20,12.2041,12.20,match,v120_out/plan_a_sirbench_baselines_v1_audit.json
-v125,S12,1021,guide_ridge,rk_clust,4,4,4,match,v120_out/plan_a_sirbench_baselines_v1_audit.json
-v125,S12,1021,guide_ridge,medae,10.17,10.1704,10.17,match,v120_out/plan_a_sirbench_baselines_v1_audit.json
-v125,S12,1021,guide_ridge,rk_medae,4,4,4,match,v120_out/plan_a_sirbench_baselines_v1_audit.json
-v125,S12,1021,guide_ridge,ah,0.7096,0.7096,0.7096,match,v120_out/plan_a_sirbench_baselines_v1_audit.json
-v125,S12,1021,guide_ridge,rk_ah,1,1,1,match,v120_out/plan_a_sirbench_baselines_v1_audit.json
-v125,S12,1022,thermodynamic_ridge,eq_row,12.54,12.5413,12.54,match,v120_out/plan_a_sirbench_baselines_v1_audit.json
-v125,S12,1022,thermodynamic_ridge,rk_row,5,5,5,match,v120_out/plan_a_sirbench_baselines_v1_audit.json
-v125,S12,1022,thermodynamic_ridge,eq_src,20.43,20.4279,20.43,match,v120_out/plan_a_sirbench_baselines_v1_audit.json
-v125,S12,1022,thermodynamic_ridge,rk_src,3,3,3,match,v120_out/plan_a_sirbench_baselines_v1_audit.json
-v125,S12,1022,thermodynamic_ridge,eq_clust,12.45,12.445,12.45,match,v120_out/plan_a_sirbench_baselines_v1_audit.json
-v125,S12,1022,thermodynamic_ridge,rk_clust,5,5,5,match,v120_out/plan_a_sirbench_baselines_v1_audit.json
-v125,S12,1022,thermodynamic_ridge,medae,10.26,10.2644,10.26,match,v120_out/plan_a_sirbench_baselines_v1_audit.json
-v125,S12,1022,thermodynamic_ridge,rk_medae,5,5,5,match,v120_out/plan_a_sirbench_baselines_v1_audit.json
-v125,S12,1022,thermodynamic_ridge,ah,0.7078,0.7078,0.7078,match,v120_out/plan_a_sirbench_baselines_v1_audit.json
-v125,S12,1022,thermodynamic_ridge,rk_ah,3,3,3,match,v120_out/plan_a_sirbench_baselines_v1_audit.json
-v125,S12,1023,uitei_sidirect_calibrated,eq_row,14.67,14.6717,14.67,match,v120_out/plan_a_sirbench_baselines_v1_audit.json
-v125,S12,1023,uitei_sidirect_calibrated,rk_row,6,6,6,match,v120_out/plan_a_sirbench_baselines_v1_audit.json
-v125,S12,1023,uitei_sidirect_calibrated,eq_src,23.11,23.1145,23.11,match,v120_out/plan_a_sirbench_baselines_v1_audit.json
-v125,S12,1023,uitei_sidirect_calibrated,rk_src,6,6,6,match,v120_out/plan_a_sirbench_baselines_v1_audit.json
-v125,S12,1023,uitei_sidirect_calibrated,eq_clust,14.62,14.6201,14.62,match,v120_out/plan_a_sirbench_baselines_v1_audit.json
-v125,S12,1023,uitei_sidirect_calibrated,rk_clust,6,6,6,match,v120_out/plan_a_sirbench_baselines_v1_audit.json
-v125,S12,1023,uitei_sidirect_calibrated,medae,12.49,12.4862,12.49,match,v120_out/plan_a_sirbench_baselines_v1_audit.json
-v125,S12,1023,uitei_sidirect_calibrated,rk_medae,6,6,6,match,v120_out/plan_a_sirbench_baselines_v1_audit.json
-v125,S12,1023,uitei_sidirect_calibrated,ah,0.5596,0.5596,0.5596,match,v120_out/plan_a_sirbench_baselines_v1_audit.json
-v125,S12,1023,uitei_sidirect_calibrated,rk_ah,6,6,6,match,v120_out/plan_a_sirbench_baselines_v1_audit.json
-v125,S12,1024,training_mean,eq_row,15.56,15.5642,15.56,match,v120_out/plan_a_sirbench_baselines_v1_audit.json
-v125,S12,1024,training_mean,rk_row,7,7,7,match,v120_out/plan_a_sirbench_baselines_v1_audit.json
-v125,S12,1024,training_mean,eq_src,24.40,24.4004,24.40,match,v120_out/plan_a_sirbench_baselines_v1_audit.json
-v125,S12,1024,training_mean,rk_src,7,7,7,match,v120_out/plan_a_sirbench_baselines_v1_audit.json
-v125,S12,1024,training_mean,eq_clust,15.64,15.6362,15.64,match,v120_out/plan_a_sirbench_baselines_v1_audit.json
-v125,S12,1024,training_mean,rk_clust,7,7,7,match,v120_out/plan_a_sirbench_baselines_v1_audit.json
-v125,S12,1024,training_mean,medae,13.12,13.1185,13.12,match,v120_out/plan_a_sirbench_baselines_v1_audit.json
-v125,S12,1024,training_mean,rk_medae,7,7,7,match,v120_out/plan_a_sirbench_baselines_v1_audit.json
-v125,S12,1024,training_mean,ah,0.4722,0.4722,0.4722,match,v120_out/plan_a_sirbench_baselines_v1_audit.json
-v125,S12,1024,training_mean,rk_ah,7,7,7,match,v120_out/plan_a_sirbench_baselines_v1_audit.json
-v126,S13,1040,arm_a_repr_fix_locked_y:M1_minus_B4,ef,-0.27,-0.2669,-0.27,match,v120_out/ae2_posthoc_sensitivity_4080.json
-v126,S13,1040,arm_a_repr_fix_locked_y:M1_minus_B4,ef_lo,-0.55,-0.5481,-0.55,match,v120_out/ae2_posthoc_sensitivity_4080.json
-v126,S13,1040,arm_a_repr_fix_locked_y:M1_minus_B4,ef_hi,+0.01,0.0143,0.01,match,v120_out/ae2_posthoc_sensitivity_4080.json
-v126,S13,1040,arm_a_repr_fix_locked_y:M1_minus_B4,lofo_no10,-0.07,-0.068,-0.07,match,v120_out/ae2_posthoc_sensitivity_4080.json
-v126,S13,1040,arm_a_repr_fix_locked_y:M1_minus_B4,fam10,-9.02,-9.0192,-9.02,match,v120_out/ae2_posthoc_sensitivity_4080.json
-v126,S13,1040,arm_a_repr_fix_locked_y:M1_minus_B4,fam06,-1.11,-1.1138,-1.11,match,v120_out/ae2_posthoc_sensitivity_4080.json
-v126,S13,1040,arm_a_repr_fix_locked_y:M1_minus_B4,er,+0.04,0.0375,0.04,match,v120_out/ae2_posthoc_sensitivity_4080.json
-v126,S13,1040,arm_a_repr_fix_locked_y:M1_minus_B4,ec,+0.02,0.0213,0.02,match,v120_out/ae2_posthoc_sensitivity_4080.json
-v126,S13,1040,arm_a_repr_fix_locked_y:M1_minus_B4,eb,-0.01,-0.0074,-0.01,match,v120_out/ae2_posthoc_sensitivity_4080.json
-v126,S13,1041,arm_a_repr_fix_locked_y:M1_minus_M3,ef,-0.33,-0.3272,-0.33,match,v120_out/ae2_posthoc_sensitivity_4080.json
-v126,S13,1041,arm_a_repr_fix_locked_y:M1_minus_M3,ef_lo,-0.77,-0.7665,-0.77,match,v120_out/ae2_posthoc_sensitivity_4080.json
-v126,S13,1041,arm_a_repr_fix_locked_y:M1_minus_M3,ef_hi,+0.11,0.1121,0.11,match,v120_out/ae2_posthoc_sensitivity_4080.json
-v126,S13,1041,arm_a_repr_fix_locked_y:M1_minus_M3,lofo_no10,-0.01,-0.007,-0.01,match,v120_out/ae2_posthoc_sensitivity_4080.json
-v126,S13,1041,arm_a_repr_fix_locked_y:M1_minus_M3,fam10,-14.42,-14.4155,-14.42,match,v120_out/ae2_posthoc_sensitivity_4080.json
-v126,S13,1041,arm_a_repr_fix_locked_y:M1_minus_M3,fam06,+0.33,0.3263,0.33,match,v120_out/ae2_posthoc_sensitivity_4080.json
-v126,S13,1041,arm_a_repr_fix_locked_y:M1_minus_M3,er,-0.04,-0.0401,-0.04,match,v120_out/ae2_posthoc_sensitivity_4080.json
-v126,S13,1041,arm_a_repr_fix_locked_y:M1_minus_M3,ec,-0.02,-0.0176,-0.02,match,v120_out/ae2_posthoc_sensitivity_4080.json
-v126,S13,1041,arm_a_repr_fix_locked_y:M1_minus_M3,eb,-0.09,-0.0871,-0.09,match,v120_out/ae2_posthoc_sensitivity_4080.json
-v126,S13,1042,arm_a_repr_fix_locked_y:M1_minus_M2,ef,-1.12,-1.1189,-1.12,match,v120_out/ae2_posthoc_sensitivity_4080.json
-v126,S13,1042,arm_a_repr_fix_locked_y:M1_minus_M2,ef_lo,-1.67,-1.6652,-1.67,match,v120_out/ae2_posthoc_sensitivity_4080.json
-v126,S13,1042,arm_a_repr_fix_locked_y:M1_minus_M2,ef_hi,-0.57,-0.5725,-0.57,match,v120_out/ae2_posthoc_sensitivity_4080.json
-v126,S13,1042,arm_a_repr_fix_locked_y:M1_minus_M2,lofo_no10,-1.06,-1.063,-1.06,match,v120_out/ae2_posthoc_sensitivity_4080.json
-v126,S13,1042,arm_a_repr_fix_locked_y:M1_minus_M2,fam10,-3.58,-3.5771,-3.58,match,v120_out/ae2_posthoc_sensitivity_4080.json
-v126,S13,1042,arm_a_repr_fix_locked_y:M1_minus_M2,fam06,+2.95,2.9484,2.95,match,v120_out/ae2_posthoc_sensitivity_4080.json
-v126,S13,1042,arm_a_repr_fix_locked_y:M1_minus_M2,er,-0.02,-0.0228,-0.02,match,v120_out/ae2_posthoc_sensitivity_4080.json
-v126,S13,1042,arm_a_repr_fix_locked_y:M1_minus_M2,ec,-0.72,-0.7164,-0.72,match,v120_out/ae2_posthoc_sensitivity_4080.json
-v126,S13,1042,arm_a_repr_fix_locked_y:M1_minus_M2,eb,-0.88,-0.8787,-0.88,match,v120_out/ae2_posthoc_sensitivity_4080.json
-v126,S13,1044,arm_b_repr_fix_ukey_mean_y:M1_minus_B4,ef,-0.19,-0.19,-0.19,match,v120_out/ae2_posthoc_sensitivity_4080.json
-v126,S13,1044,arm_b_repr_fix_ukey_mean_y:M1_minus_B4,ef_lo,-0.68,-0.6842,-0.68,match,v120_out/ae2_posthoc_sensitivity_4080.json
-v126,S13,1044,arm_b_repr_fix_ukey_mean_y:M1_minus_B4,ef_hi,+0.30,0.3043,0.30,match,v120_out/ae2_posthoc_sensitivity_4080.json
-v126,S13,1044,arm_b_repr_fix_ukey_mean_y:M1_minus_B4,lofo_no10,+0.03,0.0262,0.03,match,v120_out/ae2_posthoc_sensitivity_4080.json
-v126,S13,1044,arm_b_repr_fix_ukey_mean_y:M1_minus_B4,fam10,-9.70,-9.7007,-9.70,match,v120_out/ae2_posthoc_sensitivity_4080.json
-v126,S13,1044,arm_b_repr_fix_ukey_mean_y:M1_minus_B4,fam06,-0.84,-0.8358,-0.84,match,v120_out/ae2_posthoc_sensitivity_4080.json
-v126,S13,1044,arm_b_repr_fix_ukey_mean_y:M1_minus_B4,er,+0.10,0.0989,0.10,match,v120_out/ae2_posthoc_sensitivity_4080.json
-v126,S13,1044,arm_b_repr_fix_ukey_mean_y:M1_minus_B4,ec,-0.05,-0.0453,-0.05,match,v120_out/ae2_posthoc_sensitivity_4080.json
-v126,S13,1044,arm_b_repr_fix_ukey_mean_y:M1_minus_B4,eb,+0.07,0.0682,0.07,match,v120_out/ae2_posthoc_sensitivity_4080.json
-v126,S13,1045,arm_b_repr_fix_ukey_mean_y:M1_minus_M3,ef,-0.25,-0.2536,-0.25,match,v120_out/ae2_posthoc_sensitivity_4080.json
-v126,S13,1045,arm_b_repr_fix_ukey_mean_y:M1_minus_M3,ef_lo,-0.93,-0.9334,-0.93,match,v120_out/ae2_posthoc_sensitivity_4080.json
-v126,S13,1045,arm_b_repr_fix_ukey_mean_y:M1_minus_M3,ef_hi,+0.43,0.4262,0.43,match,v120_out/ae2_posthoc_sensitivity_4080.json
-v126,S13,1045,arm_b_repr_fix_ukey_mean_y:M1_minus_M3,lofo_no10,+0.02,0.017,0.02,match,v120_out/ae2_posthoc_sensitivity_4080.json
-v126,S13,1045,arm_b_repr_fix_ukey_mean_y:M1_minus_M3,fam10,-12.16,-12.159,-12.16,match,v120_out/ae2_posthoc_sensitivity_4080.json
-v126,S13,1045,arm_b_repr_fix_ukey_mean_y:M1_minus_M3,fam06,+0.82,0.823,0.82,match,v120_out/ae2_posthoc_sensitivity_4080.json
-v126,S13,1045,arm_b_repr_fix_ukey_mean_y:M1_minus_M3,er,-0.04,-0.0371,-0.04,match,v120_out/ae2_posthoc_sensitivity_4080.json
-v126,S13,1045,arm_b_repr_fix_ukey_mean_y:M1_minus_M3,ec,-0.12,-0.1247,-0.12,match,v120_out/ae2_posthoc_sensitivity_4080.json
-v126,S13,1045,arm_b_repr_fix_ukey_mean_y:M1_minus_M3,eb,-0.08,-0.0799,-0.08,match,v120_out/ae2_posthoc_sensitivity_4080.json
-v127,5,527,B3,a_fam,22.544,22.54355458702707,22.544,match,reviewer/v127/ranks.csv
-v127,5,527,B3,a_fam_rk,1,1,1,match,reviewer/v127/ranks.csv
-v127,5,527,B3,a_row,24.184,24.183639487657093,24.184,match,reviewer/v127/ranks.csv
-v127,5,527,B3,a_row_rk,1,1,1,match,reviewer/v127/ranks.csv
-v127,5,527,B3,a_clu,24.355,24.354849267103862,24.355,match,reviewer/v127/ranks.csv
-v127,5,527,B3,a_clu_rk,1,1,1,match,reviewer/v127/ranks.csv
-v127,5,527,B3,b_fam,22.411,22.410956819454604,22.411,match,reviewer/v127/ranks.csv
-v127,5,527,B3,b_fam_rk,1,1,1,match,reviewer/v127/ranks.csv
-v127,5,527,B3,b_row,24.156,24.15583502579913,24.156,match,reviewer/v127/ranks.csv
-v127,5,527,B3,b_row_rk,1,1,1,match,reviewer/v127/ranks.csv
-v127,5,527,B3,b_clu,24.280,24.28022564933603,24.280,match,reviewer/v127/ranks.csv
-v127,5,527,B3,b_clu_rk,1,1,1,match,reviewer/v127/ranks.csv
-v127,5,528,B4,a_fam,23.279,23.278994271124127,23.279,match,reviewer/v127/ranks.csv
-v127,5,528,B4,a_fam_rk,3,3,3,match,reviewer/v127/ranks.csv
-v127,5,528,B4,a_row,24.699,24.698938232670336,24.699,match,reviewer/v127/ranks.csv
-v127,5,528,B4,a_row_rk,2,2,2,match,reviewer/v127/ranks.csv
-v127,5,528,B4,a_clu,24.598,24.597571404068,24.598,match,reviewer/v127/ranks.csv
-v127,5,528,B4,a_clu_rk,2,2,2,match,reviewer/v127/ranks.csv
-v127,5,528,B4,b_fam,23.286,23.28600256052285,23.286,match,reviewer/v127/ranks.csv
-v127,5,528,B4,b_fam_rk,3,3,3,match,reviewer/v127/ranks.csv
-v127,5,528,B4,b_row,24.598,24.597627803469855,24.598,match,reviewer/v127/ranks.csv
-v127,5,528,B4,b_row_rk,2,2,2,match,reviewer/v127/ranks.csv
-v127,5,528,B4,b_clu,24.550,24.55042325363992,24.550,match,reviewer/v127/ranks.csv
-v127,5,528,B4,b_clu_rk,3,3,3,match,reviewer/v127/ranks.csv
-v127,5,529,M3,a_fam,23.339,23.339286637090265,23.339,match,reviewer/v127/ranks.csv
-v127,5,529,M3,a_fam_rk,4,4,4,match,reviewer/v127/ranks.csv
-v127,5,529,M3,a_row,24.776,24.776485763019107,24.776,match,reviewer/v127/ranks.csv
-v127,5,529,M3,a_row_rk,5,5,5,match,reviewer/v127/ranks.csv
-v127,5,529,M3,a_clu,24.637,24.636524278933177,24.637,match,reviewer/v127/ranks.csv
-v127,5,529,M3,a_clu_rk,4,4,4,match,reviewer/v127/ranks.csv
-v127,5,529,M3,b_fam,23.350,23.349632280758936,23.350,match,reviewer/v127/ranks.csv
-v127,5,529,M3,b_fam_rk,4,4,4,match,reviewer/v127/ranks.csv
-v127,5,529,M3,b_row,24.734,24.733658971531742,24.734,match,reviewer/v127/ranks.csv
-v127,5,529,M3,b_row_rk,4,4,4,match,reviewer/v127/ranks.csv
-v127,5,529,M3,b_clu,24.630,24.629873033619404,24.630,match,reviewer/v127/ranks.csv
-v127,5,529,M3,b_clu_rk,4,4,4,match,reviewer/v127/ranks.csv
-v127,5,530,M2,a_fam,24.131,24.130969178398832,24.131,match,reviewer/v127/ranks.csv
-v127,5,530,M2,a_fam_rk,5,5,5,match,reviewer/v127/ranks.csv
-v127,5,530,M2,a_row,24.759,24.75924386815681,24.759,match,reviewer/v127/ranks.csv
-v127,5,530,M2,a_row_rk,4,4,4,match,reviewer/v127/ranks.csv
-v127,5,530,M2,a_clu,25.335,25.33531844723693,25.335,match,reviewer/v127/ranks.csv
-v127,5,530,M2,a_clu_rk,5,5,5,match,reviewer/v127/ranks.csv
-v127,5,531,M1,a_fam,23.012,23.01208974652015,23.012,match,reviewer/v127/ranks.csv
-v127,5,531,M1,a_fam_rk,2,2,2,match,reviewer/v127/ranks.csv
-v127,5,531,M1,a_row,24.736,24.736400640874677,24.736,match,reviewer/v127/ranks.csv
-v127,5,531,M1,a_row_rk,3,3,3,match,reviewer/v127/ranks.csv
-v127,5,531,M1,a_clu,24.619,24.61888868939716,24.619,match,reviewer/v127/ranks.csv
-v127,5,531,M1,a_clu_rk,3,3,3,match,reviewer/v127/ranks.csv
-v127,5,531,M1,b_fam,23.096,23.09604897104098,23.096,match,reviewer/v127/ranks.csv
-v127,5,531,M1,b_fam_rk,2,2,2,match,reviewer/v127/ranks.csv
-v127,5,531,M1,b_row,24.697,24.696527148678644,24.697,match,reviewer/v127/ranks.csv
-v127,5,531,M1,b_row_rk,3,3,3,match,reviewer/v127/ranks.csv
-v127,5,531,M1,b_clu,24.505,24.50517200686676,24.505,match,reviewer/v127/ranks.csv
-v127,5,531,M1,b_clu_rk,2,2,2,match,reviewer/v127/ranks.csv
+core,S2,642,B3,nominal,18049,18049,18049,match,model_capacity_and_architecture_table.csv
+core,S2,642,B3,active,18049,18049,18049,match,model_capacity_and_architecture_table.csv
+core,S2,642,B3,masked,0,0,0,match,model_capacity_and_architecture_table.csv
+core,S2,643,B4,nominal,56194,56194,56194,match,model_capacity_and_architecture_table.csv
+core,S2,643,B4,active,56194,56194,56194,match,model_capacity_and_architecture_table.csv
+core,S2,643,B4,masked,0,0,0,match,model_capacity_and_architecture_table.csv
+core,S2,644,M2,nominal,80770,80770,80770,match,model_capacity_and_architecture_table.csv
+core,S2,644,M2,active,67778,67778,67778,match,model_capacity_and_architecture_table.csv
+core,S2,644,M2,masked,12992,12992,12992,match,model_capacity_and_architecture_table.csv
+core,S2,645,M3,nominal,80770,80770,80770,match,model_capacity_and_architecture_table.csv
+core,S2,645,M3,active,56194,56194,56194,match,model_capacity_and_architecture_table.csv
+core,S2,645,M3,masked,24576,24576,24576,match,model_capacity_and_architecture_table.csv
+core,S2,646,M1,nominal,80770,80770,80770,match,model_capacity_and_architecture_table.csv
+core,S2,646,M1,active,80770,80770,80770,match,model_capacity_and_architecture_table.csv
+core,S2,646,M1,masked,0,0,0,match,model_capacity_and_architecture_table.csv
+core,S4,837,Unbridged_q8_0obs,q,8,8,8,match,pnpla3_resistance_and_cycle_mc.csv
+core,S4,837,Unbridged_q8_0obs,dq,+0,0,0,match,pnpla3_resistance_and_cycle_mc.csv
+core,S4,837,Unbridged_q8_0obs,anchor,inf,inf,inf,match,pnpla3_resistance_and_cycle_mc.csv
+core,S4,837,Unbridged_q8_0obs,max_pair,inf,inf,inf,match,pnpla3_resistance_and_cycle_mc.csv
+core,S4,837,Unbridged_q8_0obs,h,NA,NA,NA,match,pnpla3_resistance_and_cycle_mc.csv
+core,S4,837,Unbridged_q8_0obs,mae0,18.67,18.669,18.67,match,pnpla3_resistance_and_cycle_mc.csv
+core,S4,837,Unbridged_q8_0obs,se0,0.17,0.173,0.17,match,pnpla3_resistance_and_cycle_mc.csv
+core,S4,837,Unbridged_q8_0obs,res0,NA,NA,NA,match,pnpla3_resistance_and_cycle_mc.csv
+core,S4,837,Unbridged_q8_0obs,mae3,19.05,19.053,19.05,match,pnpla3_resistance_and_cycle_mc.csv
+core,S4,837,Unbridged_q8_0obs,se3,0.18,0.183,0.18,match,pnpla3_resistance_and_cycle_mc.csv
+core,S4,837,Unbridged_q8_0obs,res3,NA,NA,NA,match,pnpla3_resistance_and_cycle_mc.csv
+core,S4,837,Unbridged_q8_0obs,mae6,20.05,20.052,20.05,match,pnpla3_resistance_and_cycle_mc.csv
+core,S4,837,Unbridged_q8_0obs,se6,0.20,0.197,0.20,match,pnpla3_resistance_and_cycle_mc.csv
+core,S4,837,Unbridged_q8_0obs,res6,NA,NA,NA,match,pnpla3_resistance_and_cycle_mc.csv
+core,S4,838,Span_Hub_q8_1c6b_18obs,q,8,8,8,match,pnpla3_resistance_and_cycle_mc.csv
+core,S4,838,Span_Hub_q8_1c6b_18obs,dq,+0,0,0,match,pnpla3_resistance_and_cycle_mc.csv
+core,S4,838,Span_Hub_q8_1c6b_18obs,anchor,3.562,3.5623,3.562,match,pnpla3_resistance_and_cycle_mc.csv
+core,S4,838,Span_Hub_q8_1c6b_18obs,max_pair,7.187,7.187,7.187,match,pnpla3_resistance_and_cycle_mc.csv
+core,S4,838,Span_Hub_q8_1c6b_18obs,h,1.0000,1.0,1.0000,match,pnpla3_resistance_and_cycle_mc.csv
+core,S4,838,Span_Hub_q8_1c6b_18obs,mae0,1.59,1.586,1.59,match,pnpla3_resistance_and_cycle_mc.csv
+core,S4,838,Span_Hub_q8_1c6b_18obs,se0,0.06,0.055,0.06,match,pnpla3_resistance_and_cycle_mc.csv
+core,S4,838,Span_Hub_q8_1c6b_18obs,res0,0.0025,0.0025,0.0025,match,pnpla3_resistance_and_cycle_mc.csv
+core,S4,838,Span_Hub_q8_1c6b_18obs,mae3,3.51,3.512,3.51,match,pnpla3_resistance_and_cycle_mc.csv
+core,S4,838,Span_Hub_q8_1c6b_18obs,se3,0.12,0.115,0.12,match,pnpla3_resistance_and_cycle_mc.csv
+core,S4,838,Span_Hub_q8_1c6b_18obs,res3,0.0025,0.0025,0.0025,match,pnpla3_resistance_and_cycle_mc.csv
+core,S4,838,Span_Hub_q8_1c6b_18obs,mae6,6.58,6.579,6.58,match,pnpla3_resistance_and_cycle_mc.csv
+core,S4,838,Span_Hub_q8_1c6b_18obs,se6,0.22,0.224,0.22,match,pnpla3_resistance_and_cycle_mc.csv
+core,S4,838,Span_Hub_q8_1c6b_18obs,res6,0.0025,0.0025,0.0025,match,pnpla3_resistance_and_cycle_mc.csv
+core,S4,839,Span_Periph_q8_1c6b_18obs,q,8,8,8,match,pnpla3_resistance_and_cycle_mc.csv
+core,S4,839,Span_Periph_q8_1c6b_18obs,dq,+0,0,0,match,pnpla3_resistance_and_cycle_mc.csv
+core,S4,839,Span_Periph_q8_1c6b_18obs,anchor,5.935,5.9354,5.935,match,pnpla3_resistance_and_cycle_mc.csv
+core,S4,839,Span_Periph_q8_1c6b_18obs,max_pair,11.936,11.9358,11.936,match,pnpla3_resistance_and_cycle_mc.csv
+core,S4,839,Span_Periph_q8_1c6b_18obs,h,1.0000,1.0,1.0000,match,pnpla3_resistance_and_cycle_mc.csv
+core,S4,839,Span_Periph_q8_1c6b_18obs,mae0,1.91,1.905,1.91,match,pnpla3_resistance_and_cycle_mc.csv
+core,S4,839,Span_Periph_q8_1c6b_18obs,se0,0.08,0.08,0.08,match,pnpla3_resistance_and_cycle_mc.csv
+core,S4,839,Span_Periph_q8_1c6b_18obs,res0,0.0025,0.0025,0.0025,match,pnpla3_resistance_and_cycle_mc.csv
+core,S4,839,Span_Periph_q8_1c6b_18obs,mae3,4.11,4.112,4.11,match,pnpla3_resistance_and_cycle_mc.csv
+core,S4,839,Span_Periph_q8_1c6b_18obs,se3,0.15,0.149,0.15,match,pnpla3_resistance_and_cycle_mc.csv
+core,S4,839,Span_Periph_q8_1c6b_18obs,res3,0.0025,0.0025,0.0025,match,pnpla3_resistance_and_cycle_mc.csv
+core,S4,839,Span_Periph_q8_1c6b_18obs,mae6,7.69,7.694,7.69,match,pnpla3_resistance_and_cycle_mc.csv
+core,S4,839,Span_Periph_q8_1c6b_18obs,se6,0.27,0.273,0.27,match,pnpla3_resistance_and_cycle_mc.csv
+core,S4,839,Span_Periph_q8_1c6b_18obs,res6,0.0024,0.0024,0.0024,match,pnpla3_resistance_and_cycle_mc.csv
+core,S4,840,CyclePlus1_q9_2c3b_18obs,q,9,9,9,match,pnpla3_resistance_and_cycle_mc.csv
+core,S4,840,CyclePlus1_q9_2c3b_18obs,dq,+1,1,1,match,pnpla3_resistance_and_cycle_mc.csv
+core,S4,840,CyclePlus1_q9_2c3b_18obs,anchor,3.347,3.3466,3.347,match,pnpla3_resistance_and_cycle_mc.csv
+core,S4,840,CyclePlus1_q9_2c3b_18obs,max_pair,6.538,6.5381,6.538,match,pnpla3_resistance_and_cycle_mc.csv
+core,S4,840,CyclePlus1_q9_2c3b_18obs,h,0.5540,0.554,0.5540,match,pnpla3_resistance_and_cycle_mc.csv
+core,S4,840,CyclePlus1_q9_2c3b_18obs,mae0,1.52,1.52,1.52,match,pnpla3_resistance_and_cycle_mc.csv
+core,S4,840,CyclePlus1_q9_2c3b_18obs,se0,0.05,0.052,0.05,match,pnpla3_resistance_and_cycle_mc.csv
+core,S4,840,CyclePlus1_q9_2c3b_18obs,res0,1.32,1.3159,1.32,match,pnpla3_resistance_and_cycle_mc.csv
+core,S4,840,CyclePlus1_q9_2c3b_18obs,mae3,3.05,3.052,3.05,match,pnpla3_resistance_and_cycle_mc.csv
+core,S4,840,CyclePlus1_q9_2c3b_18obs,se3,0.09,0.086,0.09,match,pnpla3_resistance_and_cycle_mc.csv
+core,S4,840,CyclePlus1_q9_2c3b_18obs,res3,2.47,2.4679,2.47,match,pnpla3_resistance_and_cycle_mc.csv
+core,S4,840,CyclePlus1_q9_2c3b_18obs,mae6,5.58,5.579,5.58,match,pnpla3_resistance_and_cycle_mc.csv
+core,S4,840,CyclePlus1_q9_2c3b_18obs,se6,0.16,0.163,0.16,match,pnpla3_resistance_and_cycle_mc.csv
+core,S4,840,CyclePlus1_q9_2c3b_18obs,res6,4.25,4.2481,4.25,match,pnpla3_resistance_and_cycle_mc.csv
+core,S4,841,CyclePlus2_q10_3c2b_18obs,q,10,10,10,match,pnpla3_resistance_and_cycle_mc.csv
+core,S4,841,CyclePlus2_q10_3c2b_18obs,dq,+2,2,2,match,pnpla3_resistance_and_cycle_mc.csv
+core,S4,841,CyclePlus2_q10_3c2b_18obs,anchor,3.174,3.1743,3.174,match,pnpla3_resistance_and_cycle_mc.csv
+core,S4,841,CyclePlus2_q10_3c2b_18obs,max_pair,6.587,6.5868,6.587,match,pnpla3_resistance_and_cycle_mc.csv
+core,S4,841,CyclePlus2_q10_3c2b_18obs,h,0.3785,0.3785,0.3785,match,pnpla3_resistance_and_cycle_mc.csv
+core,S4,841,CyclePlus2_q10_3c2b_18obs,mae0,1.42,1.424,1.42,match,pnpla3_resistance_and_cycle_mc.csv
+core,S4,841,CyclePlus2_q10_3c2b_18obs,se0,0.05,0.047,0.05,match,pnpla3_resistance_and_cycle_mc.csv
+core,S4,841,CyclePlus2_q10_3c2b_18obs,res0,2.05,2.0464,2.05,match,pnpla3_resistance_and_cycle_mc.csv
+core,S4,841,CyclePlus2_q10_3c2b_18obs,mae3,2.88,2.88,2.88,match,pnpla3_resistance_and_cycle_mc.csv
+core,S4,841,CyclePlus2_q10_3c2b_18obs,se3,0.09,0.086,0.09,match,pnpla3_resistance_and_cycle_mc.csv
+core,S4,841,CyclePlus2_q10_3c2b_18obs,res3,3.07,3.0741,3.07,match,pnpla3_resistance_and_cycle_mc.csv
+core,S4,841,CyclePlus2_q10_3c2b_18obs,mae6,5.12,5.115,5.12,match,pnpla3_resistance_and_cycle_mc.csv
+core,S4,841,CyclePlus2_q10_3c2b_18obs,se6,0.14,0.138,0.14,match,pnpla3_resistance_and_cycle_mc.csv
+core,S4,841,CyclePlus2_q10_3c2b_18obs,res6,4.97,4.9688,4.97,match,pnpla3_resistance_and_cycle_mc.csv
+core,S6,893,K1,patent_pairs,77,77,77,match,cmsirnadb_43078_duplicate_forensic.json
+core,S6,893,K1,keys,262,262,262,match,cmsirnadb_43078_duplicate_forensic.json
+core,S6,893,K1,rows,4721,4721,4721,match,cmsirnadb_43078_duplicate_forensic.json
+core,S6,893,K1,pct,10.96,10.96,10.96,match,cmsirnadb_43078_duplicate_forensic.json
+core,S6,894,K4,patent_pairs,2,2,2,match,cmsirnadb_43078_duplicate_forensic.json
+core,S6,894,K4,keys,138,138,138,match,cmsirnadb_43078_duplicate_forensic.json
+core,S6,894,K4,rows,276,276,276,match,cmsirnadb_43078_duplicate_forensic.json
+core,S6,894,K4,pct,0.64,0.64,0.64,match,cmsirnadb_43078_duplicate_forensic.json
+core,S6,894,CN116940681A <-> WO2023109935A1,K4,68,68,68,match,cmsirnadb_43078_duplicate_forensic.json
+core,S6,894,WO2023088427A1 <-> WO2023138663A1,K4,70,70,70,match,cmsirnadb_43078_duplicate_forensic.json
+core,S6,895,CN115176007A <-> WO2022256395A1,K4,0,0,0,match,cmsirnadb_43078_duplicate_forensic.json
+core,S6,895,PNPLA3,K1,89,89,89,match,cmsirnadb_43078_duplicate_forensic.json
+core,1,382,B2-B1 macro,orig,-1.8254,-1.8254092337692214,-1.8254,match,exp1_controlled_audit_intervention.json + _seeds.csv
+core,1,382,B2-B1 macro,match,-1.5540,-1.5540112871275986,-1.5540,match,exp1_controlled_audit_intervention.json + _seeds.csv
+core,1,382,B2-B1 macro,sd_m,0.1638,0.1637596288964063,0.1638,match,exp1_controlled_audit_intervention.json + _seeds.csv
+core,1,382,B2-B1 macro,purged,-1.0763,-1.076340494425267,-1.0763,match,exp1_controlled_audit_intervention.json + _seeds.csv
+core,1,382,B2-B1 macro,total,+0.7491,0.7490687393439543,0.7491,match,exp1_controlled_audit_intervention.json + _seeds.csv
+core,1,382,B2-B1 macro,increment,+0.4777,0.4776707927023316,0.4777,match,exp1_controlled_audit_intervention.json + _seeds.csv
+core,1,382,B2-B1 macro,sd_inc,0.1638,0.1637596288964063,0.1638,match,exp1_controlled_audit_intervention.json + _seeds.csv
+core,1,382,B2-B1 macro,control,+0.2714,0.27139794664162276,0.2714,match,exp1_controlled_audit_intervention.json + _seeds.csv
+core,1,383,B2-B1 row,orig,-0.1362,-0.13616551250009223,-0.1362,match,exp1_controlled_audit_intervention.json + _seeds.csv
+core,1,383,B2-B1 row,match,-0.1065,-0.10652729977045146,-0.1065,match,exp1_controlled_audit_intervention.json + _seeds.csv
+core,1,383,B2-B1 row,sd_m,0.0657,0.06570508322126328,0.0657,match,exp1_controlled_audit_intervention.json + _seeds.csv
+core,1,383,B2-B1 row,purged,+0.3994,0.39943246238490104,0.3994,match,exp1_controlled_audit_intervention.json + _seeds.csv
+core,1,383,B2-B1 row,total,+0.5356,0.5355979748849933,0.5356,match,exp1_controlled_audit_intervention.json + _seeds.csv
+core,1,383,B2-B1 row,increment,+0.5060,0.5059597621553525,0.5060,match,exp1_controlled_audit_intervention.json + _seeds.csv
+core,1,383,B2-B1 row,sd_inc,0.0657,0.06570508322126328,0.0657,match,exp1_controlled_audit_intervention.json + _seeds.csv
+core,1,383,B2-B1 row,control,+0.0296,0.029638212729640775,0.0296,match,exp1_controlled_audit_intervention.json + _seeds.csv
+core,1,384,B2-B1 medae,orig,-1.8977,-1.8977142897018027,-1.8977,match,exp1_controlled_audit_intervention.json + _seeds.csv
+core,1,384,B2-B1 medae,match,-1.8392,-1.8391500118313544,-1.8392,match,exp1_controlled_audit_intervention.json + _seeds.csv
+core,1,384,B2-B1 medae,sd_m,0.0858,0.08577643740804312,0.0858,match,exp1_controlled_audit_intervention.json + _seeds.csv
+core,1,384,B2-B1 medae,purged,-0.8983,-0.8982890118895739,-0.8983,match,exp1_controlled_audit_intervention.json + _seeds.csv
+core,1,384,B2-B1 medae,total,+0.9994,0.9994252778122288,0.9994,match,exp1_controlled_audit_intervention.json + _seeds.csv
+core,1,384,B2-B1 medae,increment,+0.9409,0.9408609999417805,0.9409,match,exp1_controlled_audit_intervention.json + _seeds.csv
+core,1,384,B2-B1 medae,sd_inc,0.0858,0.08577643740804312,0.0858,match,exp1_controlled_audit_intervention.json + _seeds.csv
+core,1,384,B2-B1 medae,control,+0.0586,0.05856427787044827,0.0586,match,exp1_controlled_audit_intervention.json + _seeds.csv
+core,1,386,M1_minus_B4 macro,orig,+1.3142,1.3141516183246251,1.3142,match,ext_a_neural_audit_results.json
+core,1,386,M1_minus_B4 macro,sd_o,0.3641,0.3640767234337096,0.3641,match,ext_a_neural_audit_results.json
+core,1,386,M1_minus_B4 macro,match,+1.0976,1.0976211975922172,1.0976,match,ext_a_neural_audit_results.json
+core,1,386,M1_minus_B4 macro,sd_m,0.9131,0.9130667054944807,0.9131,match,ext_a_neural_audit_results.json
+core,1,386,M1_minus_B4 macro,purged,+1.1357,1.1357152681002929,1.1357,match,ext_a_neural_audit_results.json
+core,1,386,M1_minus_B4 macro,sd_p,0.5963,0.5962925160864596,0.5963,match,ext_a_neural_audit_results.json
+core,1,386,M1_minus_B4 macro,total,-0.1784,-0.17843635022433213,-0.1784,match,ext_a_neural_audit_results.json
+core,1,386,M1_minus_B4 macro,increment,+0.0381,0.03809407050807577,0.0381,match,ext_a_neural_audit_results.json
+core,1,386,M1_minus_B4 macro,lo,-0.9523,-0.9522917919738227,-0.9523,match,ext_a_neural_audit_results.json
+core,1,386,M1_minus_B4 macro,hi,+1.0285,1.0284799329899743,1.0285,match,ext_a_neural_audit_results.json
+core,1,386,M1_minus_B4 macro,control,-0.2165,-0.21653042073240789,-0.2165,match,ext_a_neural_audit_results.json
+core,1,387,M1_minus_B4 row_w,orig,+0.5130,0.5130222793157341,0.5130,match,ext_a_neural_audit_results.json
+core,1,387,M1_minus_B4 row_w,sd_o,0.5147,0.5146604625922055,0.5147,match,ext_a_neural_audit_results.json
+core,1,387,M1_minus_B4 row_w,match,+0.7521,0.752061337700987,0.7521,match,ext_a_neural_audit_results.json
+core,1,387,M1_minus_B4 row_w,sd_m,0.3465,0.34649534811365407,0.3465,match,ext_a_neural_audit_results.json
+core,1,387,M1_minus_B4 row_w,purged,+0.1549,0.1548523411908279,0.1549,match,ext_a_neural_audit_results.json
+core,1,387,M1_minus_B4 row_w,sd_p,0.7504,0.7504260241204208,0.7504,match,ext_a_neural_audit_results.json
+core,1,387,M1_minus_B4 row_w,total,-0.3582,-0.3581699381249063,-0.3582,match,ext_a_neural_audit_results.json
+core,1,387,M1_minus_B4 row_w,increment,-0.5972,-0.5972089965101591,-0.5972,match,ext_a_neural_audit_results.json
+core,1,387,M1_minus_B4 row_w,lo,-1.0693,-1.0692513934870858,-1.0693,match,ext_a_neural_audit_results.json
+core,1,387,M1_minus_B4 row_w,hi,-0.1252,-0.12516659953323245,-0.1252,match,ext_a_neural_audit_results.json
+core,1,387,M1_minus_B4 row_w,control,+0.2390,0.23903905838525283,0.2390,match,ext_a_neural_audit_results.json
+core,1,388,M1_minus_B4 medae,orig,+0.2629,0.2629444444444427,0.2629,match,ext_a_neural_audit_results.json
+core,1,388,M1_minus_B4 medae,sd_o,0.8527,0.8526948510620783,0.8527,match,ext_a_neural_audit_results.json
+core,1,388,M1_minus_B4 medae,match,+0.4867,0.4867444444444469,0.4867,match,ext_a_neural_audit_results.json
+core,1,388,M1_minus_B4 medae,sd_m,0.5093,0.5093258077132728,0.5093,match,ext_a_neural_audit_results.json
+core,1,388,M1_minus_B4 medae,purged,-0.2068,-0.20678888888888894,-0.2068,match,ext_a_neural_audit_results.json
+core,1,388,M1_minus_B4 medae,sd_p,0.7617,0.7616850820622092,0.7617,match,ext_a_neural_audit_results.json
+core,1,388,M1_minus_B4 medae,total,-0.4697,-0.4697333333333316,-0.4697,match,ext_a_neural_audit_results.json
+core,1,388,M1_minus_B4 medae,increment,-0.6935,-0.6935333333333359,-0.6935,match,ext_a_neural_audit_results.json
+core,1,388,M1_minus_B4 medae,lo,-1.0561,-1.056060579509528,-1.0561,match,ext_a_neural_audit_results.json
+core,1,388,M1_minus_B4 medae,hi,-0.3310,-0.33100608715714375,-0.3310,match,ext_a_neural_audit_results.json
+core,1,388,M1_minus_B4 medae,control,+0.2238,0.22380000000000422,0.2238,match,ext_a_neural_audit_results.json
+core,1,389,B4_minus_B3 macro,orig,+1.4839,1.483871093024741,1.4839,match,ext_a_neural_audit_results.json
+core,1,389,B4_minus_B3 macro,sd_o,0.9084,0.9083710391305104,0.9084,match,ext_a_neural_audit_results.json
+core,1,389,B4_minus_B3 macro,match,+1.1300,1.1300427364232246,1.1300,match,ext_a_neural_audit_results.json
+core,1,389,B4_minus_B3 macro,sd_m,0.5836,0.5836262852697246,0.5836,match,ext_a_neural_audit_results.json
+core,1,389,B4_minus_B3 macro,purged,+0.9108,0.9107766419099852,0.9108,match,ext_a_neural_audit_results.json
+core,1,389,B4_minus_B3 macro,sd_p,0.6572,0.6571902672102317,0.6572,match,ext_a_neural_audit_results.json
+core,1,389,B4_minus_B3 macro,total,-0.5731,-0.5730944511147559,-0.5731,match,ext_a_neural_audit_results.json
+core,1,389,B4_minus_B3 macro,increment,-0.2193,-0.21926609451323945,-0.2193,match,ext_a_neural_audit_results.json
+core,1,389,B4_minus_B3 macro,lo,-1.0797,-1.0796508474393145,-1.0797,match,ext_a_neural_audit_results.json
+core,1,389,B4_minus_B3 macro,hi,+0.6411,0.6411186584128356,0.6411,match,ext_a_neural_audit_results.json
+core,1,389,B4_minus_B3 macro,control,-0.3538,-0.35382835660151646,-0.3538,match,ext_a_neural_audit_results.json
+core,1,390,B4_minus_B3 row_w,orig,+0.7342,0.7342281920625746,0.7342,match,ext_a_neural_audit_results.json
+core,1,390,B4_minus_B3 row_w,sd_o,0.7655,0.7654910836018801,0.7655,match,ext_a_neural_audit_results.json
+core,1,390,B4_minus_B3 row_w,match,+0.6447,0.6447062635151047,0.6447,match,ext_a_neural_audit_results.json
+core,1,390,B4_minus_B3 row_w,sd_m,0.8284,0.8283968321866457,0.8284,match,ext_a_neural_audit_results.json
+core,1,390,B4_minus_B3 row_w,purged,+0.4347,0.434695809693051,0.4347,match,ext_a_neural_audit_results.json
+core,1,390,B4_minus_B3 row_w,sd_p,0.4587,0.4586762670087873,0.4587,match,ext_a_neural_audit_results.json
+core,1,390,B4_minus_B3 row_w,total,-0.2995,-0.29953238236952356,-0.2995,match,ext_a_neural_audit_results.json
+core,1,390,B4_minus_B3 row_w,increment,-0.2100,-0.21001045382205386,-0.2100,match,ext_a_neural_audit_results.json
+core,1,390,B4_minus_B3 row_w,lo,-0.9165,-0.9164855239009786,-0.9165,match,ext_a_neural_audit_results.json
+core,1,390,B4_minus_B3 row_w,hi,+0.4965,0.4964646162568709,0.4965,match,ext_a_neural_audit_results.json
+core,1,390,B4_minus_B3 row_w,control,-0.0895,-0.08952192854746974,-0.0895,match,ext_a_neural_audit_results.json
+core,1,391,B4_minus_B3 medae,orig,+0.6403,0.6402611111111152,0.6403,match,ext_a_neural_audit_results.json
+core,1,391,B4_minus_B3 medae,sd_o,0.7713,0.7712588373795864,0.7713,match,ext_a_neural_audit_results.json
+core,1,391,B4_minus_B3 medae,match,+0.5132,0.5131666666666632,0.5132,match,ext_a_neural_audit_results.json
+core,1,391,B4_minus_B3 medae,sd_m,0.7906,0.7905888647868741,0.7906,match,ext_a_neural_audit_results.json
+core,1,391,B4_minus_B3 medae,purged,+0.2426,0.24257777777777811,0.2426,match,ext_a_neural_audit_results.json
+core,1,391,B4_minus_B3 medae,sd_p,0.4341,0.43405266249551305,0.4341,match,ext_a_neural_audit_results.json
+core,1,391,B4_minus_B3 medae,total,-0.3977,-0.3976833333333371,-0.3977,match,ext_a_neural_audit_results.json
+core,1,391,B4_minus_B3 medae,increment,-0.2706,-0.2705888888888851,-0.2706,match,ext_a_neural_audit_results.json
+core,1,391,B4_minus_B3 medae,lo,-0.7490,-0.7489544094491287,-0.7490,match,ext_a_neural_audit_results.json
+core,1,391,B4_minus_B3 medae,hi,+0.2078,0.20777663167135857,0.2078,match,ext_a_neural_audit_results.json
+core,1,391,B4_minus_B3 medae,control,-0.1271,-0.127094444444452,-0.1271,match,ext_a_neural_audit_results.json
+core,1,392,M1_minus_B3 macro,orig,+2.7980,2.798022711349366,2.7980,match,ext_a_neural_audit_results.json
+core,1,392,M1_minus_B3 macro,sd_o,0.8260,0.8260465141483784,0.8260,match,ext_a_neural_audit_results.json
+core,1,392,M1_minus_B3 macro,match,+2.2277,2.2276639340154416,2.2277,match,ext_a_neural_audit_results.json
+core,1,392,M1_minus_B3 macro,sd_m,0.4941,0.494077833766451,0.4941,match,ext_a_neural_audit_results.json
+core,1,392,M1_minus_B3 macro,purged,+2.0465,2.046491910010278,2.0465,match,ext_a_neural_audit_results.json
+core,1,392,M1_minus_B3 macro,sd_p,0.4972,0.49715659071736706,0.4972,match,ext_a_neural_audit_results.json
+core,1,392,M1_minus_B3 macro,total,-0.7515,-0.751530801339088,-0.7515,match,ext_a_neural_audit_results.json
+core,1,392,M1_minus_B3 macro,increment,-0.1812,-0.18117202400516383,-0.1812,match,ext_a_neural_audit_results.json
+core,1,392,M1_minus_B3 macro,lo,-0.8810,-0.8809760011997254,-0.8810,match,ext_a_neural_audit_results.json
+core,1,392,M1_minus_B3 macro,hi,+0.5186,0.5186319531893977,0.5186,match,ext_a_neural_audit_results.json
+core,1,392,M1_minus_B3 macro,control,-0.5704,-0.5703587773339244,-0.5704,match,ext_a_neural_audit_results.json
+core,1,393,M1_minus_B3 row_w,orig,+1.2473,1.247250471378309,1.2473,match,ext_a_neural_audit_results.json
+core,1,393,M1_minus_B3 row_w,sd_o,0.4605,0.4604736437714434,0.4605,match,ext_a_neural_audit_results.json
+core,1,393,M1_minus_B3 row_w,match,+1.3968,1.3967676012160917,1.3968,match,ext_a_neural_audit_results.json
+core,1,393,M1_minus_B3 row_w,sd_m,0.6012,0.6011820032840784,0.6012,match,ext_a_neural_audit_results.json
+core,1,393,M1_minus_B3 row_w,purged,+0.5895,0.5895481508838789,0.5895,match,ext_a_neural_audit_results.json
+core,1,393,M1_minus_B3 row_w,sd_p,0.6419,0.6418789342957382,0.6419,match,ext_a_neural_audit_results.json
+core,1,393,M1_minus_B3 row_w,total,-0.6577,-0.6577023204944299,-0.6577,match,ext_a_neural_audit_results.json
+core,1,393,M1_minus_B3 row_w,increment,-0.8072,-0.8072194503322129,-0.8072,match,ext_a_neural_audit_results.json
+core,1,393,M1_minus_B3 row_w,lo,-1.6552,-1.655227619040323,-1.6552,match,ext_a_neural_audit_results.json
+core,1,393,M1_minus_B3 row_w,hi,+0.0408,0.04078871837589737,0.0408,match,ext_a_neural_audit_results.json
+core,1,393,M1_minus_B3 row_w,control,+0.1495,0.14951712983778298,0.1495,match,ext_a_neural_audit_results.json
+core,1,394,M1_minus_B3 medae,orig,+0.9032,0.9032055555555579,0.9032,match,ext_a_neural_audit_results.json
+core,1,394,M1_minus_B3 medae,sd_o,0.5114,0.5113630171197161,0.5114,match,ext_a_neural_audit_results.json
+core,1,394,M1_minus_B3 medae,match,+0.9999,0.9999111111111101,0.9999,match,ext_a_neural_audit_results.json
+core,1,394,M1_minus_B3 medae,sd_m,0.4862,0.4862213621244007,0.4862,match,ext_a_neural_audit_results.json
+core,1,394,M1_minus_B3 medae,purged,+0.0358,0.03578888888888917,0.0358,match,ext_a_neural_audit_results.json
+core,1,394,M1_minus_B3 medae,sd_p,0.5752,0.5751668126388317,0.5752,match,ext_a_neural_audit_results.json
+core,1,394,M1_minus_B3 medae,total,-0.8674,-0.8674166666666687,-0.8674,match,ext_a_neural_audit_results.json
+core,1,394,M1_minus_B3 medae,increment,-0.9641,-0.964122222222221,-0.9641,match,ext_a_neural_audit_results.json
+core,1,394,M1_minus_B3 medae,lo,-1.7260,-1.7259740761520317,-1.7260,match,ext_a_neural_audit_results.json
+core,1,394,M1_minus_B3 medae,hi,-0.2023,-0.2022703682924104,-0.2023,match,ext_a_neural_audit_results.json
+core,1,394,M1_minus_B3 medae,control,+0.0967,0.09670555555555221,0.0967,match,ext_a_neural_audit_results.json
+new,2,429,B3,family,22.580,22.5797674873401,22.580,match,sap_unblinded_analysis.json
+new,2,429,B3,rank_f,1,1,1,match,sap_unblinded_analysis.json
+new,2,429,B3,row,24.137,24.137075347021504,24.137,match,sap_unblinded_analysis.json
+new,2,429,B3,rank_r,1,1,1,match,sap_unblinded_analysis.json
+new,2,429,B3,cluster,24.344,24.34447916861681,24.344,match,sap_unblinded_analysis.json
+new,2,429,B3,rank_c,2,2,2,match,sap_unblinded_analysis.json
+new,2,430,B4,family,23.491,23.490544129250086,23.491,match,sap_unblinded_analysis.json
+new,2,430,B4,rank_f,2,2,2,match,sap_unblinded_analysis.json
+new,2,430,B4,row,24.572,24.571771156714558,24.572,match,sap_unblinded_analysis.json
+new,2,430,B4,rank_r,2,2,2,match,sap_unblinded_analysis.json
+new,2,430,B4,cluster,24.610,24.610247738980295,24.610,match,sap_unblinded_analysis.json
+new,2,430,B4,rank_c,4,4,4,match,sap_unblinded_analysis.json
+new,2,431,M3,family,23.544,23.544302451304155,23.544,match,sap_unblinded_analysis.json
+new,2,431,M3,rank_f,3,3,3,match,sap_unblinded_analysis.json
+new,2,431,M3,row,24.692,24.692060129816376,24.692,match,sap_unblinded_analysis.json
+new,2,431,M3,rank_r,3,3,3,match,sap_unblinded_analysis.json
+new,2,431,M3,cluster,24.484,24.484479821670536,24.484,match,sap_unblinded_analysis.json
+new,2,431,M3,rank_c,3,3,3,match,sap_unblinded_analysis.json
+new,2,432,M2,family,24.591,24.590515205456256,24.591,match,sap_unblinded_analysis.json
+new,2,432,M2,rank_f,4,4,4,match,sap_unblinded_analysis.json
+new,2,432,M2,row,24.797,24.79717420229659,24.797,match,sap_unblinded_analysis.json
+new,2,432,M2,rank_r,5,5,5,match,sap_unblinded_analysis.json
+new,2,432,M2,cluster,25.166,25.166126277071985,25.166,match,sap_unblinded_analysis.json
+new,2,432,M2,rank_c,5,5,5,match,sap_unblinded_analysis.json
+new,2,433,M1,family,24.626,24.626259397350378,24.626,match,sap_unblinded_analysis.json
+new,2,433,M1,rank_f,5,5,5,match,sap_unblinded_analysis.json
+new,2,433,M1,row,24.727,24.726623497905383,24.727,match,sap_unblinded_analysis.json
+new,2,433,M1,rank_r,4,4,4,match,sap_unblinded_analysis.json
+new,2,433,M1,cluster,24.102,24.10220333892904,24.102,match,sap_unblinded_analysis.json
+new,2,433,M1,rank_c,1,1,1,match,sap_unblinded_analysis.json
+core,3,448,M1_minus_B4,mean,+1.1357,1.1357152681002924,1.1357,match,sap_unblinded_analysis.json + sap_eval_crosscheck/sap_report.json
+core,3,448,M1_minus_B4,lo,+0.5888,0.5888109579285344,0.5888,match,sap_unblinded_analysis.json + sap_eval_crosscheck/sap_report.json
+core,3,448,M1_minus_B4,hi,+1.6826,1.6826195782720506,1.6826,match,sap_unblinded_analysis.json + sap_eval_crosscheck/sap_report.json
+core,3,448,M1_minus_B4,row,+0.1549,0.1548523411908277,0.1549,match,sap_unblinded_analysis.json + sap_eval_crosscheck/sap_report.json
+core,3,448,M1_minus_B4,cluster,-0.508,-0.508044400051237,-0.508,match,sap_unblinded_analysis.json + sap_eval_crosscheck/sap_report.json
+core,3,448,M1_minus_B4,lo_c,-0.901,-0.9007181799124393,-0.901,match,sap_unblinded_analysis.json + sap_eval_crosscheck/sap_report.json
+core,3,448,M1_minus_B4,hi_c,-0.115,-0.11537062019003463,-0.115,match,sap_unblinded_analysis.json + sap_eval_crosscheck/sap_report.json
+core,3,448,M1_minus_B4,MedAE,-0.2068,-0.20678888888888736,-0.2068,match,sap_unblinded_analysis.json + sap_eval_crosscheck/sap_report.json
+core,3,448,M1_minus_B4,seed_width,0.731,0.7313238805433471,0.731,match,sap_unblinded_analysis.json + sap_eval_crosscheck/sap_report.json
+core,3,448,M1_minus_B4,family_width,3.469,3.4689046747079466,3.469,match,sap_unblinded_analysis.json + sap_eval_crosscheck/sap_report.json
+core,3,448,M1_minus_B4,ratio,4.74,4.743322031451614,4.74,match,sap_unblinded_analysis.json + sap_eval_crosscheck/sap_report.json
+core,3,448,M1_minus_B4,crossed_width,3.709,3.7094392881676135,3.709,match,sap_unblinded_analysis.json + sap_eval_crosscheck/sap_report.json
+core,3,449,M1_minus_M3,mean,+1.0820,1.0819569460462222,1.0820,match,sap_unblinded_analysis.json
+core,3,449,M1_minus_M3,lo,+0.5828,0.5827675497185045,0.5828,match,sap_unblinded_analysis.json
+core,3,449,M1_minus_M3,hi,+1.5811,1.5811463423739398,1.5811,match,sap_unblinded_analysis.json
+core,3,449,M1_minus_M3,row,+0.0346,0.034563368089009096,0.0346,match,sap_unblinded_analysis.json
+core,3,449,M1_minus_M3,MedAE,-0.3666,-0.36656111111111045,-0.3666,match,sap_unblinded_analysis.json
+core,3,449,M1_minus_M3,seed_width,0.668,0.6683406291725432,0.668,match,sap_unblinded_analysis.json
+core,3,449,M1_minus_M3,family_width,2.710,2.7102390453400504,2.710,match,sap_unblinded_analysis.json
+core,3,449,M1_minus_M3,ratio,4.06,4.055176248517966,4.06,match,sap_unblinded_analysis.json
+core,3,449,M1_minus_M3,crossed_width,2.952,2.952431091325572,2.952,match,sap_unblinded_analysis.json
+core,3,450,M1_minus_B3,mean,+2.0465,2.0464919100102783,2.0465,match,sap_unblinded_analysis.json
+core,3,450,M1_minus_B3,lo,+1.5905,1.5905125459254859,1.5905,match,sap_unblinded_analysis.json
+core,3,450,M1_minus_B3,hi,+2.5025,2.5024712740950705,2.5025,match,sap_unblinded_analysis.json
+core,3,450,M1_minus_B3,row,+0.5895,0.5895481508838792,0.5895,match,sap_unblinded_analysis.json
+core,3,450,M1_minus_B3,MedAE,+0.0358,0.035788888888891535,0.0358,match,sap_unblinded_analysis.json
+core,3,450,M1_minus_B3,crossed_lo,+0.1992,0.19924235025278206,0.1992,match,sap_unblinded_analysis.json
+core,3,450,M1_minus_B3,crossed_hi,+4.4978,4.497838928890615,4.4978,match,sap_unblinded_analysis.json
+core,3,451,M1_minus_M2,mean,+0.0357,0.03574419189412086,0.0357,match,sap_unblinded_analysis.json
+core,3,451,M1_minus_M2,lo,-0.5152,-0.5152316975278014,-0.5152,match,sap_unblinded_analysis.json
+core,3,451,M1_minus_M2,hi,+0.5867,0.586720081316043,0.5867,match,sap_unblinded_analysis.json
+core,3,452,B2-B1,macro,-1.6803,-1.6802978401854758,-1.6803,match,diagnostics_summary.json
+core,3,452,B2-B1,row_w,+0.4289,0.42890924404264885,0.4289,match,diagnostics_summary.json
+core,3,452,B2-B1,cov_over_nbar,+2.1092,2.1092070842281254,2.1092,match,diagnostics_summary.json
+core,4,488,M2,zero_shot_Ah_mean,0.6256,0.6256460342934109,0.6256,match,v120_out/ext_b_all5_unified_replay.json
+core,4,488,M2,zero_shot_Ah_sd,0.0200,0.019964030684091902,0.0200,match,v120_out/ext_b_all5_unified_replay.json
+core,4,488,M2,zero_shot_tau_b_mean,+0.2389,0.23893817599000147,0.2389,match,v120_out/ext_b_all5_unified_replay.json
+core,4,488,M2,perfit_raw_mae_mean,19.15,19.14578797138873,19.15,match,v120_out/ext_b_all5_unified_replay.json
+core,4,488,M2,perfit_raw_mae_sd,2.83,2.834176366021042,2.83,match,v120_out/ext_b_all5_unified_replay.json
+core,4,488,M2,perfit_shift_mae_mean,16.57,16.567744876198816,16.57,match,v120_out/ext_b_all5_unified_replay.json
+new,4,488,M2,perfit_shift_mae_sd,0.93,0.9305891400574818,0.93,match,v120_out/ext_b_all5_unified_replay.json
+core,4,488,M2,perfit_affine_mae_mean,15.11,15.114004168309938,15.11,match,v120_out/ext_b_all5_unified_replay.json
+new,4,488,M2,perfit_affine_mae_sd,0.37,0.3704676881640038,0.37,match,v120_out/ext_b_all5_unified_replay.json
+core,4,488,M2,perfit_G_calibration_mean,+4.03,4.031783803078789,4.03,match,v120_out/ext_b_all5_unified_replay.json
+core,4,488,M2,perfit_G_predictive_mean,+1.39,1.3947891878209848,1.39,match,v120_out/ext_b_all5_unified_replay.json
+core,4,482,M2,supervised_median_mae,16.51,16.508793356130923,16.51,match,v120_out/ext_b_all5_unified_replay.json
+new,4,482,M2,ensemble_affine,14.37,14.371619669238097,14.37,match,v120_out/ext_b_all5_unified_replay.json
+core,4,489,M1,zero_shot_Ah_mean,0.6036,0.6035728823969497,0.6036,match,v120_out/ext_b_all5_unified_replay.json
+core,4,489,M1,zero_shot_Ah_sd,0.0223,0.022285034609917986,0.0223,match,v120_out/ext_b_all5_unified_replay.json
+core,4,489,M1,zero_shot_tau_b_mean,+0.1963,0.19634069294987178,0.1963,match,v120_out/ext_b_all5_unified_replay.json
+core,4,489,M1,perfit_raw_mae_mean,16.82,16.8159069686883,16.82,match,v120_out/ext_b_all5_unified_replay.json
+core,4,489,M1,perfit_raw_mae_sd,1.10,1.0998985187172317,1.10,match,v120_out/ext_b_all5_unified_replay.json
+core,4,489,M1,perfit_shift_mae_mean,16.35,16.348228134471118,16.35,match,v120_out/ext_b_all5_unified_replay.json
+new,4,489,M1,perfit_shift_mae_sd,0.87,0.8681049276984322,0.87,match,v120_out/ext_b_all5_unified_replay.json
+core,4,489,M1,perfit_affine_mae_mean,15.54,15.542996382658142,15.54,match,v120_out/ext_b_all5_unified_replay.json
+new,4,489,M1,perfit_affine_mae_sd,0.38,0.3777507183010057,0.38,match,v120_out/ext_b_all5_unified_replay.json
+core,4,489,M1,perfit_G_calibration_mean,+1.27,1.2729105860301544,1.27,match,v120_out/ext_b_all5_unified_replay.json
+core,4,489,M1,perfit_G_predictive_mean,+0.97,0.9657969734727807,0.97,match,v120_out/ext_b_all5_unified_replay.json
+core,4,482,M1,supervised_median_mae,16.51,16.508793356130923,16.51,match,v120_out/ext_b_all5_unified_replay.json
+new,4,482,M1,ensemble_affine,14.85,14.846933073124394,14.85,match,v120_out/ext_b_all5_unified_replay.json
+core,4,490,B4,zero_shot_Ah_mean,0.5699,0.5698907311381036,0.5699,match,v120_out/ext_b_all5_unified_replay.json
+core,4,490,B4,zero_shot_Ah_sd,0.0387,0.038695004019179274,0.0387,match,v120_out/ext_b_all5_unified_replay.json
+core,4,490,B4,zero_shot_tau_b_mean,+0.1330,0.1330306185582099,0.1330,match,v120_out/ext_b_all5_unified_replay.json
+core,4,490,B4,perfit_raw_mae_mean,17.47,17.468553411330355,17.47,match,v120_out/ext_b_all5_unified_replay.json
+core,4,490,B4,perfit_raw_mae_sd,1.06,1.0621499932848155,1.06,match,v120_out/ext_b_all5_unified_replay.json
+core,4,490,B4,perfit_shift_mae_mean,16.58,16.575266150696905,16.58,match,v120_out/ext_b_all5_unified_replay.json
+new,4,490,B4,perfit_shift_mae_sd,0.91,0.9109096495805871,0.91,match,v120_out/ext_b_all5_unified_replay.json
+core,4,490,B4,perfit_affine_mae_mean,15.95,15.946261560671077,15.95,match,v120_out/ext_b_all5_unified_replay.json
+new,4,490,B4,perfit_affine_mae_sd,0.47,0.4724938574140744,0.47,match,v120_out/ext_b_all5_unified_replay.json
+core,4,490,B4,perfit_G_calibration_mean,+1.52,1.5222918506592809,1.52,match,v120_out/ext_b_all5_unified_replay.json
+core,4,490,B4,perfit_G_predictive_mean,+0.56,0.5625317954598454,0.56,match,v120_out/ext_b_all5_unified_replay.json
+core,4,482,B4,supervised_median_mae,16.51,16.508793356130923,16.51,match,v120_out/ext_b_all5_unified_replay.json
+new,4,482,B4,ensemble_affine,15.43,15.426512436453866,15.43,match,v120_out/ext_b_all5_unified_replay.json
+v120,4,492,B3,zero_shot_Ah_mean,0.6158,0.6158140469711978,0.6158,match,v120_out/ext_b_all5_unified_replay.json
+v120,4,492,B3,zero_shot_Ah_sd,0.0274,0.02738208964103026,0.0274,match,v120_out/ext_b_all5_unified_replay.json
+v120,4,492,B3,zero_shot_tau_b_mean,+0.2201,0.2200567280896239,0.2201,match,v120_out/ext_b_all5_unified_replay.json
+v120,4,492,B3,perfit_raw_mae_mean,16.56,16.560490874055347,16.56,match,v120_out/ext_b_all5_unified_replay.json
+v120,4,492,B3,perfit_raw_mae_sd,1.37,1.3718969448145142,1.37,match,v120_out/ext_b_all5_unified_replay.json
+v120,4,492,B3,perfit_shift_mae_mean,15.80,15.799762063997546,15.80,match,v120_out/ext_b_all5_unified_replay.json
+v120,4,492,B3,perfit_shift_mae_sd,0.88,0.8834725669136317,0.88,match,v120_out/ext_b_all5_unified_replay.json
+v120,4,492,B3,perfit_affine_mae_mean,15.38,15.378639426031908,15.38,match,v120_out/ext_b_all5_unified_replay.json
+v120,4,492,B3,perfit_affine_mae_sd,0.41,0.4064478641734553,0.41,match,v120_out/ext_b_all5_unified_replay.json
+v120,4,492,B3,perfit_G_calibration_mean,+1.18,1.181851448023438,1.18,match,v120_out/ext_b_all5_unified_replay.json
+v120,4,492,B3,perfit_G_predictive_mean,+1.13,1.1301539300990147,1.13,match,v120_out/ext_b_all5_unified_replay.json
+v120,4,482,B3,ensemble_affine,14.72,14.723048272702917,14.72,match,v120_out/ext_b_all5_unified_replay.json
+v120,4,493,M3,zero_shot_Ah_mean,0.5735,0.5734580215702093,0.5735,match,v120_out/ext_b_all5_unified_replay.json
+v120,4,493,M3,zero_shot_Ah_sd,0.0334,0.033439054221627504,0.0334,match,v120_out/ext_b_all5_unified_replay.json
+v120,4,493,M3,zero_shot_tau_b_mean,+0.1390,0.13896080764825472,0.1390,match,v120_out/ext_b_all5_unified_replay.json
+v120,4,493,M3,perfit_raw_mae_mean,17.16,17.15779731080857,17.16,match,v120_out/ext_b_all5_unified_replay.json
+v120,4,493,M3,perfit_raw_mae_sd,0.77,0.7711952341564801,0.77,match,v120_out/ext_b_all5_unified_replay.json
+v120,4,493,M3,perfit_shift_mae_mean,16.41,16.41303160373347,16.41,match,v120_out/ext_b_all5_unified_replay.json
+v120,4,493,M3,perfit_shift_mae_sd,0.70,0.7012057125247279,0.70,match,v120_out/ext_b_all5_unified_replay.json
+v120,4,493,M3,perfit_affine_mae_mean,15.90,15.902102627568278,15.90,match,v120_out/ext_b_all5_unified_replay.json
+v120,4,493,M3,perfit_affine_mae_sd,0.46,0.4624286679681574,0.46,match,v120_out/ext_b_all5_unified_replay.json
+v120,4,493,M3,perfit_G_calibration_mean,+1.26,1.2556946832402973,1.26,match,v120_out/ext_b_all5_unified_replay.json
+v120,4,493,M3,perfit_G_predictive_mean,+0.61,0.6066907285626453,0.61,match,v120_out/ext_b_all5_unified_replay.json
+v120,4,482,M3,ensemble_affine,15.38,15.379963359654086,15.38,match,v120_out/ext_b_all5_unified_replay.json
+core,S1,625,B4_Pos1D_SeqAnn,T2,-0.088,-0.08836903811408565,-0.088,match,sap_eval_crosscheck/sap_report.json
+core,S1,625,B4_Pos1D_SeqAnn,del10,-0.940,-0.9403120213035712,-0.940,match,sap_eval_crosscheck/sap_report.json
+core,S1,625,B4_Pos1D_SeqAnn,lo_del,-1.331,-1.3308836041425347,-1.331,match,sap_eval_crosscheck/sap_report.json
+core,S1,625,B4_Pos1D_SeqAnn,hi_del,-0.550,-0.5497404384646076,-0.550,match,sap_eval_crosscheck/sap_report.json
+core,S1,625,B4_Pos1D_SeqAnn,T1,+1.136,1.1357152681002682,1.136,match,sap_eval_crosscheck/sap_report.json
+core,S1,625,B4_Pos1D_SeqAnn,lo_ref,+0.589,0.5888109587110282,0.589,match,sap_eval_crosscheck/sap_report.json
+core,S1,625,B4_Pos1D_SeqAnn,hi_ref,+1.683,1.6826195774895083,1.683,match,sap_eval_crosscheck/sap_report.json
+core,S1,626,M2_Graph_NoAnn,T2,-0.930,-0.9300980983911143,-0.930,match,sap_eval_crosscheck/sap_report.json
+core,S1,626,M2_Graph_NoAnn,lo,-1.778,-1.7781471143060321,-1.778,match,sap_eval_crosscheck/sap_report.json
+core,S1,626,M2_Graph_NoAnn,hi,-0.082,-0.08204908247619658,-0.082,match,sap_eval_crosscheck/sap_report.json
+core,S1,626,M2_Graph_NoAnn,del10,-1.699,-1.698505125879851,-1.699,match,sap_eval_crosscheck/sap_report.json
+core,S1,626,M2_Graph_NoAnn,lo_del,-2.194,-2.1944154203898627,-2.194,match,sap_eval_crosscheck/sap_report.json
+core,S1,626,M2_Graph_NoAnn,hi_del,-1.203,-1.2025948313698394,-1.203,match,sap_eval_crosscheck/sap_report.json
+core,S1,626,M2_Graph_NoAnn,T1,+0.036,0.035744191894131125,0.036,match,sap_eval_crosscheck/sap_report.json
+core,S1,626,M2_Graph_NoAnn,lo_ref,-0.515,-0.5152316967394331,-0.515,match,sap_eval_crosscheck/sap_report.json
+core,S1,626,M2_Graph_NoAnn,hi_ref,+0.587,0.5867200805276954,0.587,match,sap_eval_crosscheck/sap_report.json
+v120,S3,815,PNPLA3,I,8,8,8,match,cmsirnadb_13genes_cycle_rank.csv
+v120,S3,815,PNPLA3,J,16,16,16,match,cmsirnadb_13genes_cycle_rank.csv
+v120,S3,815,PNPLA3,E,30,30,30,match,cmsirnadb_13genes_cycle_rank.csv
+v120,S3,815,PNPLA3,K,2,2,2,match,cmsirnadb_13genes_cycle_rank.csv
+v120,S3,815,PNPLA3,q,8,8,8,match,cmsirnadb_13genes_cycle_rank.csv
+v120,S3,815,PNPLA3,anchors,1,1,1,match,cmsirnadb_13genes_cycle_rank.csv
+v120,S3,816,AGT,I,17,17,17,match,cmsirnadb_13genes_cycle_rank.csv
+v120,S3,816,AGT,J,43,43,43,match,cmsirnadb_13genes_cycle_rank.csv
+v120,S3,816,AGT,E,76,76,76,match,cmsirnadb_13genes_cycle_rank.csv
+v120,S3,816,AGT,K,3,3,3,match,cmsirnadb_13genes_cycle_rank.csv
+v120,S3,816,AGT,q,19,19,19,match,cmsirnadb_13genes_cycle_rank.csv
+v120,S3,816,AGT,anchors,2,2,2,match,cmsirnadb_13genes_cycle_rank.csv
+v120,S3,817,APP,I,3,3,3,match,cmsirnadb_13genes_cycle_rank.csv
+v120,S3,817,APP,J,5,5,5,match,cmsirnadb_13genes_cycle_rank.csv
+v120,S3,817,APP,E,8,8,8,match,cmsirnadb_13genes_cycle_rank.csv
+v120,S3,817,APP,K,2,2,2,match,cmsirnadb_13genes_cycle_rank.csv
+v120,S3,817,APP,q,2,2,2,match,cmsirnadb_13genes_cycle_rank.csv
+v120,S3,817,APP,anchors,1,1,1,match,cmsirnadb_13genes_cycle_rank.csv
+v120,S3,818,MAPT,I,5,5,5,match,cmsirnadb_13genes_cycle_rank.csv
+v120,S3,818,MAPT,J,11,11,11,match,cmsirnadb_13genes_cycle_rank.csv
+v120,S3,818,MAPT,E,16,16,16,match,cmsirnadb_13genes_cycle_rank.csv
+v120,S3,818,MAPT,K,2,2,2,match,cmsirnadb_13genes_cycle_rank.csv
+v120,S3,818,MAPT,q,2,2,2,match,cmsirnadb_13genes_cycle_rank.csv
+v120,S3,818,MAPT,anchors,1,1,1,match,cmsirnadb_13genes_cycle_rank.csv
+v120,S3,819,CTNNB1,I,2,2,2,match,cmsirnadb_13genes_cycle_rank.csv
+v120,S3,819,CTNNB1,J,4,4,4,match,cmsirnadb_13genes_cycle_rank.csv
+v120,S3,819,CTNNB1,E,4,4,4,match,cmsirnadb_13genes_cycle_rank.csv
+v120,S3,819,CTNNB1,K,2,2,2,match,cmsirnadb_13genes_cycle_rank.csv
+v120,S3,819,CTNNB1,q,0,0,0,match,cmsirnadb_13genes_cycle_rank.csv
+v120,S3,819,CTNNB1,anchors,1,1,1,match,cmsirnadb_13genes_cycle_rank.csv
+v120,S3,820,ANGPTL3,I,17,17,17,match,cmsirnadb_13genes_cycle_rank.csv
+v120,S3,820,ANGPTL3,J,13,13,13,match,cmsirnadb_13genes_cycle_rank.csv
+v120,S3,820,ANGPTL3,E,31,31,31,match,cmsirnadb_13genes_cycle_rank.csv
+v120,S3,820,ANGPTL3,K,3,3,3,match,cmsirnadb_13genes_cycle_rank.csv
+v120,S3,820,ANGPTL3,q,4,4,4,match,cmsirnadb_13genes_cycle_rank.csv
+v120,S3,820,ANGPTL3,anchors,2,2,2,match,cmsirnadb_13genes_cycle_rank.csv
+v120,S3,821,MSTN,I,2,2,2,match,cmsirnadb_13genes_cycle_rank.csv
+v120,S3,821,MSTN,J,4,4,4,match,cmsirnadb_13genes_cycle_rank.csv
+v120,S3,821,MSTN,E,4,4,4,match,cmsirnadb_13genes_cycle_rank.csv
+v120,S3,821,MSTN,K,2,2,2,match,cmsirnadb_13genes_cycle_rank.csv
+v120,S3,821,MSTN,q,0,0,0,match,cmsirnadb_13genes_cycle_rank.csv
+v120,S3,821,MSTN,anchors,1,1,1,match,cmsirnadb_13genes_cycle_rank.csv
+v120,S10,973,tau2=0,tau2,0,0.0,0,match,v120_out/v120_cpu_diagnostics_and_a2.json
+v120,S10,973,tau2=0,s10,0.0032,0.0032,0.0032,match,v120_out/v120_cpu_diagnostics_and_a2.json
+v120,S10,973,tau2=0,lam10,1.00,1.0,1.00,match,v120_out/v120_cpu_diagnostics_and_a2.json
+v120,S10,973,tau2=0,b4,+0.1549,0.1549,0.1549,match,v120_out/v120_cpu_diagnostics_and_a2.json
+v120,S10,973,tau2=0,lo,-0.5334,-0.5334,-0.5334,match,v120_out/v120_cpu_diagnostics_and_a2.json
+v120,S10,973,tau2=0,hi,+0.8431,0.8431,0.8431,match,v120_out/v120_cpu_diagnostics_and_a2.json
+v120,S10,973,tau2=0,wfb,0.769,0.769,0.769,match,v120_out/v120_cpu_diagnostics_and_a2.json
+v120,S10,973,tau2=0,m3,+0.0346,0.0346,0.0346,match,v120_out/v120_cpu_diagnostics_and_a2.json
+v120,S10,973,tau2=0,lo,-0.5741,-0.5741,-0.5741,match,v120_out/v120_cpu_diagnostics_and_a2.json
+v120,S10,973,tau2=0,hi,+0.6432,0.6432,0.6432,match,v120_out/v120_cpu_diagnostics_and_a2.json
+v120,S10,973,tau2=0,wfb,1.145,1.145,1.145,match,v120_out/v120_cpu_diagnostics_and_a2.json
+v120,S10,974,tau2=0.01,tau2,0.01,0.01,0.01,match,v120_out/v120_cpu_diagnostics_and_a2.json
+v120,S10,974,tau2=0.01,s10,0.0363,0.0363,0.0363,match,v120_out/v120_cpu_diagnostics_and_a2.json
+v120,S10,974,tau2=0.01,lam10,11.31,11.31,11.31,match,v120_out/v120_cpu_diagnostics_and_a2.json
+v120,S10,974,tau2=0.01,b4,+0.1023,0.1023,0.1023,match,v120_out/v120_cpu_diagnostics_and_a2.json
+v120,S10,974,tau2=0.01,lo,-0.4096,-0.4096,-0.4096,match,v120_out/v120_cpu_diagnostics_and_a2.json
+v120,S10,974,tau2=0.01,hi,+0.6142,0.6142,0.6142,match,v120_out/v120_cpu_diagnostics_and_a2.json
+v120,S10,974,tau2=0.01,wfb,1.396,1.396,1.396,match,v120_out/v120_cpu_diagnostics_and_a2.json
+v120,S10,974,tau2=0.01,m3,+0.0297,0.0297,0.0297,match,v120_out/v120_cpu_diagnostics_and_a2.json
+v120,S10,974,tau2=0.01,lo,-0.4098,-0.4098,-0.4098,match,v120_out/v120_cpu_diagnostics_and_a2.json
+v120,S10,974,tau2=0.01,hi,+0.4692,0.4692,0.4692,match,v120_out/v120_cpu_diagnostics_and_a2.json
+v120,S10,974,tau2=0.01,wfb,1.470,1.47,1.470,match,v120_out/v120_cpu_diagnostics_and_a2.json
+v120,S10,975,tau2=0.051497,tau2,0.051497,0.051497,0.051497,match,v120_out/v120_cpu_diagnostics_and_a2.json
+v120,S10,975,tau2=0.051497,s10,0.1364,0.1364,0.1364,match,v120_out/v120_cpu_diagnostics_and_a2.json
+v120,S10,975,tau2=0.051497,lam10,42.48,42.48,42.48,match,v120_out/v120_cpu_diagnostics_and_a2.json
+v120,S10,975,tau2=0.051497,b4,+0.2578,0.2578,0.2578,match,v120_out/v120_cpu_diagnostics_and_a2.json
+v120,S10,975,tau2=0.051497,lo,-0.1559,-0.1559,-0.1559,match,v120_out/v120_cpu_diagnostics_and_a2.json
+v120,S10,975,tau2=0.051497,hi,+0.6715,0.6715,0.6715,match,v120_out/v120_cpu_diagnostics_and_a2.json
+v120,S10,975,tau2=0.051497,wfb,1.627,1.627,1.627,match,v120_out/v120_cpu_diagnostics_and_a2.json
+v120,S10,975,tau2=0.051497,m3,+0.2419,0.2419,0.2419,match,v120_out/v120_cpu_diagnostics_and_a2.json
+v120,S10,975,tau2=0.051497,lo,-0.1513,-0.1513,-0.1513,match,v120_out/v120_cpu_diagnostics_and_a2.json
+v120,S10,975,tau2=0.051497,hi,+0.6352,0.6352,0.6352,match,v120_out/v120_cpu_diagnostics_and_a2.json
+v120,S10,975,tau2=0.051497,wfb,1.529,1.529,1.529,match,v120_out/v120_cpu_diagnostics_and_a2.json
+v120,S10,976,tau2=0.25,tau2,0.25,0.25,0.25,match,v120_out/v120_cpu_diagnostics_and_a2.json
+v120,S10,976,tau2=0.25,s10,0.4866,0.4866,0.4866,match,v120_out/v120_cpu_diagnostics_and_a2.json
+v120,S10,976,tau2=0.25,lam10,151.52,151.52,151.52,match,v120_out/v120_cpu_diagnostics_and_a2.json
+v120,S10,976,tau2=0.25,b4,+0.4690,0.469,0.4690,match,v120_out/v120_cpu_diagnostics_and_a2.json
+v120,S10,976,tau2=0.25,lo,+0.0505,0.0505,0.0505,match,v120_out/v120_cpu_diagnostics_and_a2.json
+v120,S10,976,tau2=0.25,hi,+0.8874,0.8874,0.8874,match,v120_out/v120_cpu_diagnostics_and_a2.json
+v120,S10,976,tau2=0.25,wfb,1.866,1.866,1.866,match,v120_out/v120_cpu_diagnostics_and_a2.json
+v120,S10,976,tau2=0.25,m3,+0.5080,0.508,0.5080,match,v120_out/v120_cpu_diagnostics_and_a2.json
+v120,S10,976,tau2=0.25,lo,+0.1281,0.1281,0.1281,match,v120_out/v120_cpu_diagnostics_and_a2.json
+v120,S10,976,tau2=0.25,hi,+0.8879,0.8879,0.8879,match,v120_out/v120_cpu_diagnostics_and_a2.json
+v120,S10,976,tau2=0.25,wfb,1.655,1.655,1.655,match,v120_out/v120_cpu_diagnostics_and_a2.json
+v120,S10,977,tau2=0.5,tau2,0.5,0.5,0.5,match,v120_out/v120_cpu_diagnostics_and_a2.json
+v120,S10,977,tau2=0.5,s10,0.7841,0.7841,0.7841,match,v120_out/v120_cpu_diagnostics_and_a2.json
+v120,S10,977,tau2=0.5,lam10,244.16,244.16,244.16,match,v120_out/v120_cpu_diagnostics_and_a2.json
+v120,S10,977,tau2=0.5,b4,+0.5969,0.5969,0.5969,match,v120_out/v120_cpu_diagnostics_and_a2.json
+v120,S10,977,tau2=0.5,lo,+0.1535,0.1535,0.1535,match,v120_out/v120_cpu_diagnostics_and_a2.json
+v120,S10,977,tau2=0.5,hi,+1.0403,1.0403,1.0403,match,v120_out/v120_cpu_diagnostics_and_a2.json
+v120,S10,977,tau2=0.5,wfb,2.068,2.068,2.068,match,v120_out/v120_cpu_diagnostics_and_a2.json
+v120,S10,977,tau2=0.5,m3,+0.6353,0.6353,0.6353,match,v120_out/v120_cpu_diagnostics_and_a2.json
+v120,S10,977,tau2=0.5,lo,+0.2402,0.2402,0.2402,match,v120_out/v120_cpu_diagnostics_and_a2.json
+v120,S10,977,tau2=0.5,hi,+1.0305,1.0305,1.0305,match,v120_out/v120_cpu_diagnostics_and_a2.json
+v120,S10,977,tau2=0.5,wfb,1.778,1.778,1.778,match,v120_out/v120_cpu_diagnostics_and_a2.json
+v120,S10,978,tau2=1,tau2,1,1.0,1,match,v120_out/v120_cpu_diagnostics_and_a2.json
+v120,S10,978,tau2=1,s10,1.1497,1.1497,1.1497,match,v120_out/v120_cpu_diagnostics_and_a2.json
+v120,S10,978,tau2=1,lam10,358.01,358.01,358.01,match,v120_out/v120_cpu_diagnostics_and_a2.json
+v120,S10,978,tau2=1,b4,+0.7404,0.7404,0.7404,match,v120_out/v120_cpu_diagnostics_and_a2.json
+v120,S10,978,tau2=1,lo,+0.2680,0.268,0.2680,match,v120_out/v120_cpu_diagnostics_and_a2.json
+v120,S10,978,tau2=1,hi,+1.2128,1.2128,1.2128,match,v120_out/v120_cpu_diagnostics_and_a2.json
+v120,S10,978,tau2=1,wfb,2.375,2.375,2.375,match,v120_out/v120_cpu_diagnostics_and_a2.json
+v120,S10,978,tau2=1,m3,+0.7627,0.7627,0.7627,match,v120_out/v120_cpu_diagnostics_and_a2.json
+v120,S10,978,tau2=1,lo,+0.3436,0.3436,0.3436,match,v120_out/v120_cpu_diagnostics_and_a2.json
+v120,S10,978,tau2=1,hi,+1.1818,1.1818,1.1818,match,v120_out/v120_cpu_diagnostics_and_a2.json
+v120,S10,978,tau2=1,wfb,1.985,1.985,1.985,match,v120_out/v120_cpu_diagnostics_and_a2.json
+v120,S10,979,tau2=5,tau2,5,5.0,5,match,v120_out/v120_cpu_diagnostics_and_a2.json
+v120,S10,979,tau2=5,s10,1.8681,1.8681,1.8681,match,v120_out/v120_cpu_diagnostics_and_a2.json
+v120,S10,979,tau2=5,lam10,581.68,581.68,581.68,match,v120_out/v120_cpu_diagnostics_and_a2.json
+v120,S10,979,tau2=5,b4,+1.0073,1.0073,1.0073,match,v120_out/v120_cpu_diagnostics_and_a2.json
+v120,S10,979,tau2=5,lo,+0.4840,0.484,0.4840,match,v120_out/v120_cpu_diagnostics_and_a2.json
+v120,S10,979,tau2=5,hi,+1.5306,1.5306,1.5306,match,v120_out/v120_cpu_diagnostics_and_a2.json
+v120,S10,979,tau2=5,wfb,3.050,3.05,3.050,match,v120_out/v120_cpu_diagnostics_and_a2.json
+v120,S10,979,tau2=5,m3,+0.9809,0.9809,0.9809,match,v120_out/v120_cpu_diagnostics_and_a2.json
+v120,S10,979,tau2=5,lo,+0.5094,0.5094,0.5094,match,v120_out/v120_cpu_diagnostics_and_a2.json
+v120,S10,979,tau2=5,hi,+1.4524,1.4524,1.4524,match,v120_out/v120_cpu_diagnostics_and_a2.json
+v120,S10,979,tau2=5,wfb,2.461,2.461,2.461,match,v120_out/v120_cpu_diagnostics_and_a2.json
+v120,S10,980,tau2=inf,tau2,inf,inf,inf,match,v120_out/v120_cpu_diagnostics_and_a2.json
+v120,S10,980,tau2=inf,s10,2.2222,2.2222,2.2222,match,v120_out/v120_cpu_diagnostics_and_a2.json
+v120,S10,980,tau2=inf,lam10,691.96,691.96,691.96,match,v120_out/v120_cpu_diagnostics_and_a2.json
+v120,S10,980,tau2=inf,b4,+1.1357,1.1357,1.1357,match,v120_out/v120_cpu_diagnostics_and_a2.json
+v120,S10,980,tau2=inf,lo,+0.5888,0.5888,0.5888,match,v120_out/v120_cpu_diagnostics_and_a2.json
+v120,S10,980,tau2=inf,hi,+1.6826,1.6826,1.6826,match,v120_out/v120_cpu_diagnostics_and_a2.json
+v120,S10,980,tau2=inf,wfb,3.403,3.403,3.403,match,v120_out/v120_cpu_diagnostics_and_a2.json
+v120,S10,980,tau2=inf,m3,+1.0820,1.082,1.0820,match,v120_out/v120_cpu_diagnostics_and_a2.json
+v120,S10,980,tau2=inf,lo,+0.5828,0.5828,0.5828,match,v120_out/v120_cpu_diagnostics_and_a2.json
+v120,S10,980,tau2=inf,hi,+1.5811,1.5811,1.5811,match,v120_out/v120_cpu_diagnostics_and_a2.json
+v120,S10,980,tau2=inf,wfb,2.719,2.719,2.719,match,v120_out/v120_cpu_diagnostics_and_a2.json
+v120,S7,911,Family_Macro_MAE,mean,+0.4777,0.4777,0.4777,match,v120_out/v120_cpu_diagnostics_and_a2.json + exp1_controlled_audit_intervention
+v120,S7,911,Family_Macro_MAE,sd,0.1638,0.1638,0.1638,match,v120_out/v120_cpu_diagnostics_and_a2.json + exp1_controlled_audit_intervention
+v120,S7,911,Family_Macro_MAE,lo,+0.4010,0.401,0.4010,match,v120_out/v120_cpu_diagnostics_and_a2.json + exp1_controlled_audit_intervention
+v120,S7,911,Family_Macro_MAE,hi,+0.5543,0.5543,0.5543,match,v120_out/v120_cpu_diagnostics_and_a2.json + exp1_controlled_audit_intervention
+v120,S7,912,Row_Weighted_MAE,mean,+0.5060,0.506,0.5060,match,v120_out/v120_cpu_diagnostics_and_a2.json + exp1_controlled_audit_intervention
+v120,S7,912,Row_Weighted_MAE,sd,0.0657,0.0657,0.0657,match,v120_out/v120_cpu_diagnostics_and_a2.json + exp1_controlled_audit_intervention
+v120,S7,912,Row_Weighted_MAE,lo,+0.4752,0.4752,0.4752,match,v120_out/v120_cpu_diagnostics_and_a2.json + exp1_controlled_audit_intervention
+v120,S7,912,Row_Weighted_MAE,hi,+0.5367,0.5367,0.5367,match,v120_out/v120_cpu_diagnostics_and_a2.json + exp1_controlled_audit_intervention
+v120,S7,913,MedAE,mean,+0.9409,0.9409,0.9409,match,v120_out/v120_cpu_diagnostics_and_a2.json + exp1_controlled_audit_intervention
+v120,S7,913,MedAE,sd,0.0858,0.0858,0.0858,match,v120_out/v120_cpu_diagnostics_and_a2.json + exp1_controlled_audit_intervention
+v120,S7,913,MedAE,lo,+0.9007,0.9007,0.9007,match,v120_out/v120_cpu_diagnostics_and_a2.json + exp1_controlled_audit_intervention
+v120,S7,913,MedAE,hi,+0.9810,0.981,0.9810,match,v120_out/v120_cpu_diagnostics_and_a2.json + exp1_controlled_audit_intervention
+v120,S9,949,101,seed,101,101,101,match,v120_out/v120_cpu_diagnostics_and_a2.json + sap_unblinded_analysis.json
+v120,S9,949,101,b4,+1.3235,1.3235,1.3235,match,v120_out/v120_cpu_diagnostics_and_a2.json + sap_unblinded_analysis.json
+v120,S9,949,101,m3,+0.5799,0.5799,0.5799,match,v120_out/v120_cpu_diagnostics_and_a2.json + sap_unblinded_analysis.json
+v120,S9,950,103,seed,103,103,103,match,v120_out/v120_cpu_diagnostics_and_a2.json + sap_unblinded_analysis.json
+v120,S9,950,103,b4,+1.6670,1.667,1.6670,match,v120_out/v120_cpu_diagnostics_and_a2.json + sap_unblinded_analysis.json
+v120,S9,950,103,m3,+1.4654,1.4654,1.4654,match,v120_out/v120_cpu_diagnostics_and_a2.json + sap_unblinded_analysis.json
+v120,S9,951,107,seed,107,107,107,match,v120_out/v120_cpu_diagnostics_and_a2.json + sap_unblinded_analysis.json
+v120,S9,951,107,b4,+0.0565,0.0565,0.0565,match,v120_out/v120_cpu_diagnostics_and_a2.json + sap_unblinded_analysis.json
+v120,S9,951,107,m3,+1.0692,1.0692,1.0692,match,v120_out/v120_cpu_diagnostics_and_a2.json + sap_unblinded_analysis.json
+v120,S9,952,109,seed,109,109,109,match,v120_out/v120_cpu_diagnostics_and_a2.json + sap_unblinded_analysis.json
+v120,S9,952,109,b4,+1.2970,1.297,1.2970,match,v120_out/v120_cpu_diagnostics_and_a2.json + sap_unblinded_analysis.json
+v120,S9,952,109,m3,+1.7072,1.7072,1.7072,match,v120_out/v120_cpu_diagnostics_and_a2.json + sap_unblinded_analysis.json
+v120,S9,953,113,seed,113,113,113,match,v120_out/v120_cpu_diagnostics_and_a2.json + sap_unblinded_analysis.json
+v120,S9,953,113,b4,+1.0800,1.08,1.0800,match,v120_out/v120_cpu_diagnostics_and_a2.json + sap_unblinded_analysis.json
+v120,S9,953,113,m3,+1.8678,1.8678,1.8678,match,v120_out/v120_cpu_diagnostics_and_a2.json + sap_unblinded_analysis.json
+v120,S9,954,127,seed,127,127,127,match,v120_out/v120_cpu_diagnostics_and_a2.json + sap_unblinded_analysis.json
+v120,S9,954,127,b4,+0.4126,0.4126,0.4126,match,v120_out/v120_cpu_diagnostics_and_a2.json + sap_unblinded_analysis.json
+v120,S9,954,127,m3,+0.3044,0.3044,0.3044,match,v120_out/v120_cpu_diagnostics_and_a2.json + sap_unblinded_analysis.json
+v120,S9,955,131,seed,131,131,131,match,v120_out/v120_cpu_diagnostics_and_a2.json + sap_unblinded_analysis.json
+v120,S9,955,131,b4,+0.8896,0.8896,0.8896,match,v120_out/v120_cpu_diagnostics_and_a2.json + sap_unblinded_analysis.json
+v120,S9,955,131,m3,+0.8396,0.8396,0.8396,match,v120_out/v120_cpu_diagnostics_and_a2.json + sap_unblinded_analysis.json
+v120,S9,956,137,seed,137,137,137,match,v120_out/v120_cpu_diagnostics_and_a2.json + sap_unblinded_analysis.json
+v120,S9,956,137,b4,+1.7685,1.7685,1.7685,match,v120_out/v120_cpu_diagnostics_and_a2.json + sap_unblinded_analysis.json
+v120,S9,956,137,m3,+0.5881,0.5881,0.5881,match,v120_out/v120_cpu_diagnostics_and_a2.json + sap_unblinded_analysis.json
+v120,S9,957,139,seed,139,139,139,match,v120_out/v120_cpu_diagnostics_and_a2.json + sap_unblinded_analysis.json
+v120,S9,957,139,b4,+1.7268,1.7268,1.7268,match,v120_out/v120_cpu_diagnostics_and_a2.json + sap_unblinded_analysis.json
+v120,S9,957,139,m3,+1.3160,1.316,1.3160,match,v120_out/v120_cpu_diagnostics_and_a2.json + sap_unblinded_analysis.json
+v120,S4,853,Unbridged_q8_0obs,df,779,779,779,match,v120_out/pnpla3_ftest_rejection_rates.json
+v120,S4,853,Unbridged_q8_0obs,size,0.055,0.055,0.055,match,v120_out/pnpla3_ftest_rejection_rates.json
+v120,S4,853,Unbridged_q8_0obs,all3,0.990,0.99,0.990,match,v120_out/pnpla3_ftest_rejection_rates.json
+v120,S4,853,Unbridged_q8_0obs,all6,1.000,1.0,1.000,match,v120_out/pnpla3_ftest_rejection_rates.json
+v120,S4,853,Unbridged_q8_0obs,br3,NA,NA,NA,match,v120_out/pnpla3_ftest_rejection_rates.json
+v120,S4,853,Unbridged_q8_0obs,br6,NA,NA,NA,match,v120_out/pnpla3_ftest_rejection_rates.json
+v120,S4,854,Span_Hub_q8_1c6b_18obs,df,796,796,796,match,v120_out/pnpla3_ftest_rejection_rates.json
+v120,S4,854,Span_Hub_q8_1c6b_18obs,size,0.045,0.045,0.045,match,v120_out/pnpla3_ftest_rejection_rates.json
+v120,S4,854,Span_Hub_q8_1c6b_18obs,all3,0.970,0.97,0.970,match,v120_out/pnpla3_ftest_rejection_rates.json
+v120,S4,854,Span_Hub_q8_1c6b_18obs,all6,1.000,1.0,1.000,match,v120_out/pnpla3_ftest_rejection_rates.json
+v120,S4,854,Span_Hub_q8_1c6b_18obs,br3,0.030,0.03,0.030,match,v120_out/pnpla3_ftest_rejection_rates.json
+v120,S4,854,Span_Hub_q8_1c6b_18obs,br6,0.030,0.03,0.030,match,v120_out/pnpla3_ftest_rejection_rates.json
+v120,S4,855,Span_Periph_q8_1c6b_18obs,df,796,796,796,match,v120_out/pnpla3_ftest_rejection_rates.json
+v120,S4,855,Span_Periph_q8_1c6b_18obs,size,0.045,0.045,0.045,match,v120_out/pnpla3_ftest_rejection_rates.json
+v120,S4,855,Span_Periph_q8_1c6b_18obs,all3,0.970,0.97,0.970,match,v120_out/pnpla3_ftest_rejection_rates.json
+v120,S4,855,Span_Periph_q8_1c6b_18obs,all6,1.000,1.0,1.000,match,v120_out/pnpla3_ftest_rejection_rates.json
+v120,S4,855,Span_Periph_q8_1c6b_18obs,br3,0.030,0.03,0.030,match,v120_out/pnpla3_ftest_rejection_rates.json
+v120,S4,855,Span_Periph_q8_1c6b_18obs,br6,0.030,0.03,0.030,match,v120_out/pnpla3_ftest_rejection_rates.json
+v120,S4,856,CyclePlus1_q9_2c3b_18obs,df,795,795,795,match,v120_out/pnpla3_ftest_rejection_rates.json
+v120,S4,856,CyclePlus1_q9_2c3b_18obs,size,0.055,0.055,0.055,match,v120_out/pnpla3_ftest_rejection_rates.json
+v120,S4,856,CyclePlus1_q9_2c3b_18obs,all3,0.975,0.975,0.975,match,v120_out/pnpla3_ftest_rejection_rates.json
+v120,S4,856,CyclePlus1_q9_2c3b_18obs,all6,1.000,1.0,1.000,match,v120_out/pnpla3_ftest_rejection_rates.json
+v120,S4,856,CyclePlus1_q9_2c3b_18obs,br3,0.175,0.175,0.175,match,v120_out/pnpla3_ftest_rejection_rates.json
+v120,S4,856,CyclePlus1_q9_2c3b_18obs,br6,0.430,0.43,0.430,match,v120_out/pnpla3_ftest_rejection_rates.json
+v120,S4,857,CyclePlus2_q10_3c2b_18obs,df,794,794,794,match,v120_out/pnpla3_ftest_rejection_rates.json
+v120,S4,857,CyclePlus2_q10_3c2b_18obs,size,0.105,0.105,0.105,match,v120_out/pnpla3_ftest_rejection_rates.json
+v120,S4,857,CyclePlus2_q10_3c2b_18obs,all3,0.990,0.99,0.990,match,v120_out/pnpla3_ftest_rejection_rates.json
+v120,S4,857,CyclePlus2_q10_3c2b_18obs,all6,1.000,1.0,1.000,match,v120_out/pnpla3_ftest_rejection_rates.json
+v120,S4,857,CyclePlus2_q10_3c2b_18obs,br3,0.275,0.275,0.275,match,v120_out/pnpla3_ftest_rejection_rates.json
+v120,S4,857,CyclePlus2_q10_3c2b_18obs,br6,0.545,0.545,0.545,match,v120_out/pnpla3_ftest_rejection_rates.json
+v122,S5,873,Unbridged_q8_0obs,q,8,8,8,match,v120_out/pnpla3_ftest_rejection_rates.json
+v122,S5,873,Unbridged_q8_0obs,size,0.050,0.05,0.050,match,v120_out/pnpla3_ftest_rejection_rates.json
+v122,S5,873,Unbridged_q8_0obs,all3,0.995,0.995,0.995,match,v120_out/pnpla3_ftest_rejection_rates.json
+v122,S5,873,Unbridged_q8_0obs,all6,1.000,1.0,1.000,match,v120_out/pnpla3_ftest_rejection_rates.json
+v122,S5,873,Unbridged_q8_0obs,br3,NA,NA,NA,match,v120_out/pnpla3_ftest_rejection_rates.json
+v122,S5,873,Unbridged_q8_0obs,br6,NA,NA,NA,match,v120_out/pnpla3_ftest_rejection_rates.json
+v122,S5,874,Span_Hub_q8_1c6b_18obs,q,8,8,8,match,v120_out/pnpla3_ftest_rejection_rates.json
+v122,S5,874,Span_Hub_q8_1c6b_18obs,size,0.045,0.045,0.045,match,v120_out/pnpla3_ftest_rejection_rates.json
+v122,S5,874,Span_Hub_q8_1c6b_18obs,all3,0.975,0.975,0.975,match,v120_out/pnpla3_ftest_rejection_rates.json
+v122,S5,874,Span_Hub_q8_1c6b_18obs,all6,1.000,1.0,1.000,match,v120_out/pnpla3_ftest_rejection_rates.json
+v122,S5,874,Span_Hub_q8_1c6b_18obs,br3,0.030,0.03,0.030,match,v120_out/pnpla3_ftest_rejection_rates.json
+v122,S5,874,Span_Hub_q8_1c6b_18obs,br6,0.030,0.03,0.030,match,v120_out/pnpla3_ftest_rejection_rates.json
+v122,S5,875,Span_Periph_q8_1c6b_18obs,q,8,8,8,match,v120_out/pnpla3_ftest_rejection_rates.json
+v122,S5,875,Span_Periph_q8_1c6b_18obs,size,0.045,0.045,0.045,match,v120_out/pnpla3_ftest_rejection_rates.json
+v122,S5,875,Span_Periph_q8_1c6b_18obs,all3,0.975,0.975,0.975,match,v120_out/pnpla3_ftest_rejection_rates.json
+v122,S5,875,Span_Periph_q8_1c6b_18obs,all6,1.000,1.0,1.000,match,v120_out/pnpla3_ftest_rejection_rates.json
+v122,S5,875,Span_Periph_q8_1c6b_18obs,br3,0.030,0.03,0.030,match,v120_out/pnpla3_ftest_rejection_rates.json
+v122,S5,875,Span_Periph_q8_1c6b_18obs,br6,0.030,0.03,0.030,match,v120_out/pnpla3_ftest_rejection_rates.json
+v122,S5,876,CyclePlus1_q9_2c3b_18obs,q,9,9,9,match,v120_out/pnpla3_ftest_rejection_rates.json
+v122,S5,876,CyclePlus1_q9_2c3b_18obs,size,0.045,0.045,0.045,match,v120_out/pnpla3_ftest_rejection_rates.json
+v122,S5,876,CyclePlus1_q9_2c3b_18obs,all3,0.970,0.97,0.970,match,v120_out/pnpla3_ftest_rejection_rates.json
+v122,S5,876,CyclePlus1_q9_2c3b_18obs,all6,1.000,1.0,1.000,match,v120_out/pnpla3_ftest_rejection_rates.json
+v122,S5,876,CyclePlus1_q9_2c3b_18obs,br3,0.100,0.1,0.100,match,v120_out/pnpla3_ftest_rejection_rates.json
+v122,S5,876,CyclePlus1_q9_2c3b_18obs,br6,0.290,0.29,0.290,match,v120_out/pnpla3_ftest_rejection_rates.json
+v122,S5,877,CyclePlus2_q10_3c2b_18obs,q,10,10,10,match,v120_out/pnpla3_ftest_rejection_rates.json
+v122,S5,877,CyclePlus2_q10_3c2b_18obs,size,0.040,0.04,0.040,match,v120_out/pnpla3_ftest_rejection_rates.json
+v122,S5,877,CyclePlus2_q10_3c2b_18obs,all3,0.990,0.99,0.990,match,v120_out/pnpla3_ftest_rejection_rates.json
+v122,S5,877,CyclePlus2_q10_3c2b_18obs,all6,1.000,1.0,1.000,match,v120_out/pnpla3_ftest_rejection_rates.json
+v122,S5,877,CyclePlus2_q10_3c2b_18obs,br3,0.115,0.115,0.115,match,v120_out/pnpla3_ftest_rejection_rates.json
+v122,S5,877,CyclePlus2_q10_3c2b_18obs,br6,0.400,0.4,0.400,match,v120_out/pnpla3_ftest_rejection_rates.json
+v122,S11,1005,M2_minus_M1,ah,+0.0221,0.022073151896461196,0.0221,match,v120_out/ext_b_all5_unified_replay.json
+v122,S11,1005,M2_minus_M1,ah_lo,+0.0063,0.006324494577381448,0.0063,match,v120_out/ext_b_all5_unified_replay.json
+v122,S11,1005,M2_minus_M1,ah_hi,+0.0378,0.037799657061722405,0.0378,match,v120_out/ext_b_all5_unified_replay.json
+v122,S11,1005,M2_minus_M1,loso_ah_lo,+0.0173,0.017343886002060938,0.0173,match,v120_out/ext_b_all5_unified_replay.json
+v122,S11,1005,M2_minus_M1,loso_ah_hi,+0.0268,0.026771309576950064,0.0268,match,v120_out/ext_b_all5_unified_replay.json
+v122,S11,1005,M2_minus_M1,aff,-0.429,-0.4289922143482041,-0.429,match,v120_out/ext_b_all5_unified_replay.json
+v122,S11,1005,M2_minus_M1,aff_lo,-0.608,-0.6080370604775627,-0.608,match,v120_out/ext_b_all5_unified_replay.json
+v122,S11,1005,M2_minus_M1,aff_hi,-0.293,-0.29336253286781455,-0.293,match,v120_out/ext_b_all5_unified_replay.json
+v122,S11,1005,M2_minus_M1,loso_aff_lo,-0.496,-0.495646091776889,-0.496,match,v120_out/ext_b_all5_unified_replay.json
+v122,S11,1005,M2_minus_M1,loso_aff_hi,-0.307,-0.30701475029724534,-0.307,match,v120_out/ext_b_all5_unified_replay.json
+v122,S11,1006,M2_minus_B3,ah,+0.0098,0.009831987322213132,0.0098,match,v120_out/ext_b_all5_unified_replay.json
+v122,S11,1006,M2_minus_B3,ah_lo,-0.0099,-0.009939928969437562,-0.0099,match,v120_out/ext_b_all5_unified_replay.json
+v122,S11,1006,M2_minus_B3,ah_hi,+0.0330,0.0329530396514264,0.0330,match,v120_out/ext_b_all5_unified_replay.json
+v122,S11,1006,M2_minus_B3,loso_ah_lo,+0.0056,0.00564511802722345,0.0056,match,v120_out/ext_b_all5_unified_replay.json
+v122,S11,1006,M2_minus_B3,loso_ah_hi,+0.0182,0.018165613404862002,0.0182,match,v120_out/ext_b_all5_unified_replay.json
+v122,S11,1006,M2_minus_B3,aff,-0.265,-0.26463525772197016,-0.265,match,v120_out/ext_b_all5_unified_replay.json
+v122,S11,1006,M2_minus_B3,aff_lo,-0.466,-0.46572543114221776,-0.466,match,v120_out/ext_b_all5_unified_replay.json
+v122,S11,1006,M2_minus_B3,aff_hi,-0.103,-0.10313765301248533,-0.103,match,v120_out/ext_b_all5_unified_replay.json
+v122,S11,1006,M2_minus_B3,loso_aff_lo,-0.327,-0.32701934046914793,-0.327,match,v120_out/ext_b_all5_unified_replay.json
+v122,S11,1006,M2_minus_B3,loso_aff_hi,-0.029,-0.02904666924792565,-0.029,match,v120_out/ext_b_all5_unified_replay.json
+v122,S11,1007,M2_minus_B4,ah,+0.0558,0.0557553031553073,0.0558,match,v120_out/ext_b_all5_unified_replay.json
+v122,S11,1007,M2_minus_B4,ah_lo,+0.0383,0.03834503927303971,0.0383,match,v120_out/ext_b_all5_unified_replay.json
+v122,S11,1007,M2_minus_B4,ah_hi,+0.0745,0.07445341902753896,0.0745,match,v120_out/ext_b_all5_unified_replay.json
+v122,S11,1007,M2_minus_B4,loso_ah_lo,+0.0503,0.050338221372235536,0.0503,match,v120_out/ext_b_all5_unified_replay.json
+v122,S11,1007,M2_minus_B4,loso_ah_hi,+0.0619,0.06186807400807892,0.0619,match,v120_out/ext_b_all5_unified_replay.json
+v122,S11,1007,M2_minus_B4,aff,-0.832,-0.8322573923611394,-0.832,match,v120_out/ext_b_all5_unified_replay.json
+v122,S11,1007,M2_minus_B4,aff_lo,-0.976,-0.9761747901795663,-0.976,match,v120_out/ext_b_all5_unified_replay.json
+v122,S11,1007,M2_minus_B4,aff_hi,-0.725,-0.7248124146681841,-0.725,match,v120_out/ext_b_all5_unified_replay.json
+v122,S11,1007,M2_minus_B4,loso_aff_lo,-1.020,-1.0196143772215365,-1.020,match,v120_out/ext_b_all5_unified_replay.json
+v122,S11,1007,M2_minus_B4,loso_aff_hi,-0.681,-0.6813884757916497,-0.681,match,v120_out/ext_b_all5_unified_replay.json
+v122,S11,1008,M1_minus_B4,ah,+0.0337,0.033682151258846105,0.0337,match,v120_out/ext_b_all5_unified_replay.json
+v122,S11,1008,M1_minus_B4,ah_lo,+0.0237,0.02371371388077098,0.0237,match,v120_out/ext_b_all5_unified_replay.json
+v122,S11,1008,M1_minus_B4,ah_hi,+0.0439,0.043930283127395706,0.0439,match,v120_out/ext_b_all5_unified_replay.json
+v122,S11,1008,M1_minus_B4,loso_ah_lo,+0.0313,0.03128951982388439,0.0313,match,v120_out/ext_b_all5_unified_replay.json
+v122,S11,1008,M1_minus_B4,loso_ah_hi,+0.0358,0.03583301528957761,0.0358,match,v120_out/ext_b_all5_unified_replay.json
+v122,S11,1008,M1_minus_B4,aff,-0.403,-0.40326517801293527,-0.403,match,v120_out/ext_b_all5_unified_replay.json
+v122,S11,1008,M1_minus_B4,aff_lo,-0.480,-0.47992787840236256,-0.480,match,v120_out/ext_b_all5_unified_replay.json
+v122,S11,1008,M1_minus_B4,aff_hi,-0.303,-0.3030612873262664,-0.303,match,v120_out/ext_b_all5_unified_replay.json
+v122,S11,1008,M1_minus_B4,loso_aff_lo,-0.713,-0.7125996269242911,-0.713,match,v120_out/ext_b_all5_unified_replay.json
+v122,S11,1008,M1_minus_B4,loso_aff_hi,-0.336,-0.3357793244893479,-0.336,match,v120_out/ext_b_all5_unified_replay.json
+v125,S12,1025,iscore_2007_calibrated,eq_row,11.99,11.9872,11.99,match,v120_out/plan_a_sirbench_baselines_v1_audit.json
+v125,S12,1025,iscore_2007_calibrated,rk_row,1,1,1,match,v120_out/plan_a_sirbench_baselines_v1_audit.json
+v125,S12,1025,iscore_2007_calibrated,eq_src,20.41,20.4085,20.41,match,v120_out/plan_a_sirbench_baselines_v1_audit.json
+v125,S12,1025,iscore_2007_calibrated,rk_src,2,2,2,match,v120_out/plan_a_sirbench_baselines_v1_audit.json
+v125,S12,1025,iscore_2007_calibrated,eq_clust,11.80,11.7998,11.80,match,v120_out/plan_a_sirbench_baselines_v1_audit.json
+v125,S12,1025,iscore_2007_calibrated,rk_clust,1,1,1,match,v120_out/plan_a_sirbench_baselines_v1_audit.json
+v125,S12,1025,iscore_2007_calibrated,medae,9.61,9.6122,9.61,match,v120_out/plan_a_sirbench_baselines_v1_audit.json
+v125,S12,1025,iscore_2007_calibrated,rk_medae,1,1,1,match,v120_out/plan_a_sirbench_baselines_v1_audit.json
+v125,S12,1025,iscore_2007_calibrated,ah,0.7052,0.7052,0.7052,match,v120_out/plan_a_sirbench_baselines_v1_audit.json
+v125,S12,1025,iscore_2007_calibrated,rk_ah,5,5,5,match,v120_out/plan_a_sirbench_baselines_v1_audit.json
+v125,S12,1026,guide_thermodynamic_ridge,eq_row,12.24,12.2416,12.24,match,v120_out/plan_a_sirbench_baselines_v1_audit.json
+v125,S12,1026,guide_thermodynamic_ridge,rk_row,2,2,2,match,v120_out/plan_a_sirbench_baselines_v1_audit.json
+v125,S12,1026,guide_thermodynamic_ridge,eq_src,20.05,20.048,20.05,match,v120_out/plan_a_sirbench_baselines_v1_audit.json
+v125,S12,1026,guide_thermodynamic_ridge,rk_src,1,1,1,match,v120_out/plan_a_sirbench_baselines_v1_audit.json
+v125,S12,1026,guide_thermodynamic_ridge,eq_clust,12.11,12.1059,12.11,match,v120_out/plan_a_sirbench_baselines_v1_audit.json
+v125,S12,1026,guide_thermodynamic_ridge,rk_clust,3,3,3,match,v120_out/plan_a_sirbench_baselines_v1_audit.json
+v125,S12,1026,guide_thermodynamic_ridge,medae,10.14,10.1433,10.14,match,v120_out/plan_a_sirbench_baselines_v1_audit.json
+v125,S12,1026,guide_thermodynamic_ridge,rk_medae,3,3,3,match,v120_out/plan_a_sirbench_baselines_v1_audit.json
+v125,S12,1026,guide_thermodynamic_ridge,ah,0.7073,0.7073,0.7073,match,v120_out/plan_a_sirbench_baselines_v1_audit.json
+v125,S12,1026,guide_thermodynamic_ridge,rk_ah,4,4,4,match,v120_out/plan_a_sirbench_baselines_v1_audit.json
+v125,S12,1027,iscore_2007_fixed,eq_row,12.30,12.296,12.30,match,v120_out/plan_a_sirbench_baselines_v1_audit.json
+v125,S12,1027,iscore_2007_fixed,rk_row,3,3,3,match,v120_out/plan_a_sirbench_baselines_v1_audit.json
+v125,S12,1027,iscore_2007_fixed,eq_src,21.29,21.2902,21.29,match,v120_out/plan_a_sirbench_baselines_v1_audit.json
+v125,S12,1027,iscore_2007_fixed,rk_src,5,5,5,match,v120_out/plan_a_sirbench_baselines_v1_audit.json
+v125,S12,1027,iscore_2007_fixed,eq_clust,11.86,11.8634,11.86,match,v120_out/plan_a_sirbench_baselines_v1_audit.json
+v125,S12,1027,iscore_2007_fixed,rk_clust,2,2,2,match,v120_out/plan_a_sirbench_baselines_v1_audit.json
+v125,S12,1027,iscore_2007_fixed,medae,9.80,9.8012,9.80,match,v120_out/plan_a_sirbench_baselines_v1_audit.json
+v125,S12,1027,iscore_2007_fixed,rk_medae,2,2,2,match,v120_out/plan_a_sirbench_baselines_v1_audit.json
+v125,S12,1027,iscore_2007_fixed,ah,0.7079,0.7079,0.7079,match,v120_out/plan_a_sirbench_baselines_v1_audit.json
+v125,S12,1027,iscore_2007_fixed,rk_ah,2,2,2,match,v120_out/plan_a_sirbench_baselines_v1_audit.json
+v125,S12,1028,guide_ridge,eq_row,12.30,12.3015,12.30,match,v120_out/plan_a_sirbench_baselines_v1_audit.json
+v125,S12,1028,guide_ridge,rk_row,4,4,4,match,v120_out/plan_a_sirbench_baselines_v1_audit.json
+v125,S12,1028,guide_ridge,eq_src,20.58,20.5786,20.58,match,v120_out/plan_a_sirbench_baselines_v1_audit.json
+v125,S12,1028,guide_ridge,rk_src,4,4,4,match,v120_out/plan_a_sirbench_baselines_v1_audit.json
+v125,S12,1028,guide_ridge,eq_clust,12.20,12.2041,12.20,match,v120_out/plan_a_sirbench_baselines_v1_audit.json
+v125,S12,1028,guide_ridge,rk_clust,4,4,4,match,v120_out/plan_a_sirbench_baselines_v1_audit.json
+v125,S12,1028,guide_ridge,medae,10.17,10.1704,10.17,match,v120_out/plan_a_sirbench_baselines_v1_audit.json
+v125,S12,1028,guide_ridge,rk_medae,4,4,4,match,v120_out/plan_a_sirbench_baselines_v1_audit.json
+v125,S12,1028,guide_ridge,ah,0.7096,0.7096,0.7096,match,v120_out/plan_a_sirbench_baselines_v1_audit.json
+v125,S12,1028,guide_ridge,rk_ah,1,1,1,match,v120_out/plan_a_sirbench_baselines_v1_audit.json
+v125,S12,1029,thermodynamic_ridge,eq_row,12.54,12.5413,12.54,match,v120_out/plan_a_sirbench_baselines_v1_audit.json
+v125,S12,1029,thermodynamic_ridge,rk_row,5,5,5,match,v120_out/plan_a_sirbench_baselines_v1_audit.json
+v125,S12,1029,thermodynamic_ridge,eq_src,20.43,20.4279,20.43,match,v120_out/plan_a_sirbench_baselines_v1_audit.json
+v125,S12,1029,thermodynamic_ridge,rk_src,3,3,3,match,v120_out/plan_a_sirbench_baselines_v1_audit.json
+v125,S12,1029,thermodynamic_ridge,eq_clust,12.45,12.445,12.45,match,v120_out/plan_a_sirbench_baselines_v1_audit.json
+v125,S12,1029,thermodynamic_ridge,rk_clust,5,5,5,match,v120_out/plan_a_sirbench_baselines_v1_audit.json
+v125,S12,1029,thermodynamic_ridge,medae,10.26,10.2644,10.26,match,v120_out/plan_a_sirbench_baselines_v1_audit.json
+v125,S12,1029,thermodynamic_ridge,rk_medae,5,5,5,match,v120_out/plan_a_sirbench_baselines_v1_audit.json
+v125,S12,1029,thermodynamic_ridge,ah,0.7078,0.7078,0.7078,match,v120_out/plan_a_sirbench_baselines_v1_audit.json
+v125,S12,1029,thermodynamic_ridge,rk_ah,3,3,3,match,v120_out/plan_a_sirbench_baselines_v1_audit.json
+v125,S12,1030,uitei_sidirect_calibrated,eq_row,14.67,14.6717,14.67,match,v120_out/plan_a_sirbench_baselines_v1_audit.json
+v125,S12,1030,uitei_sidirect_calibrated,rk_row,6,6,6,match,v120_out/plan_a_sirbench_baselines_v1_audit.json
+v125,S12,1030,uitei_sidirect_calibrated,eq_src,23.11,23.1145,23.11,match,v120_out/plan_a_sirbench_baselines_v1_audit.json
+v125,S12,1030,uitei_sidirect_calibrated,rk_src,6,6,6,match,v120_out/plan_a_sirbench_baselines_v1_audit.json
+v125,S12,1030,uitei_sidirect_calibrated,eq_clust,14.62,14.6201,14.62,match,v120_out/plan_a_sirbench_baselines_v1_audit.json
+v125,S12,1030,uitei_sidirect_calibrated,rk_clust,6,6,6,match,v120_out/plan_a_sirbench_baselines_v1_audit.json
+v125,S12,1030,uitei_sidirect_calibrated,medae,12.49,12.4862,12.49,match,v120_out/plan_a_sirbench_baselines_v1_audit.json
+v125,S12,1030,uitei_sidirect_calibrated,rk_medae,6,6,6,match,v120_out/plan_a_sirbench_baselines_v1_audit.json
+v125,S12,1030,uitei_sidirect_calibrated,ah,0.5596,0.5596,0.5596,match,v120_out/plan_a_sirbench_baselines_v1_audit.json
+v125,S12,1030,uitei_sidirect_calibrated,rk_ah,6,6,6,match,v120_out/plan_a_sirbench_baselines_v1_audit.json
+v125,S12,1031,training_mean,eq_row,15.56,15.5642,15.56,match,v120_out/plan_a_sirbench_baselines_v1_audit.json
+v125,S12,1031,training_mean,rk_row,7,7,7,match,v120_out/plan_a_sirbench_baselines_v1_audit.json
+v125,S12,1031,training_mean,eq_src,24.40,24.4004,24.40,match,v120_out/plan_a_sirbench_baselines_v1_audit.json
+v125,S12,1031,training_mean,rk_src,7,7,7,match,v120_out/plan_a_sirbench_baselines_v1_audit.json
+v125,S12,1031,training_mean,eq_clust,15.64,15.6362,15.64,match,v120_out/plan_a_sirbench_baselines_v1_audit.json
+v125,S12,1031,training_mean,rk_clust,7,7,7,match,v120_out/plan_a_sirbench_baselines_v1_audit.json
+v125,S12,1031,training_mean,medae,13.12,13.1185,13.12,match,v120_out/plan_a_sirbench_baselines_v1_audit.json
+v125,S12,1031,training_mean,rk_medae,7,7,7,match,v120_out/plan_a_sirbench_baselines_v1_audit.json
+v125,S12,1031,training_mean,ah,0.4722,0.4722,0.4722,match,v120_out/plan_a_sirbench_baselines_v1_audit.json
+v125,S12,1031,training_mean,rk_ah,7,7,7,match,v120_out/plan_a_sirbench_baselines_v1_audit.json
+v126,S13,1047,arm_a_repr_fix_locked_y:M1_minus_B4,ef,-0.27,-0.2669,-0.27,match,v120_out/ae2_posthoc_sensitivity_4080.json
+v126,S13,1047,arm_a_repr_fix_locked_y:M1_minus_B4,ef_lo,-0.55,-0.5481,-0.55,match,v120_out/ae2_posthoc_sensitivity_4080.json
+v126,S13,1047,arm_a_repr_fix_locked_y:M1_minus_B4,ef_hi,+0.01,0.0143,0.01,match,v120_out/ae2_posthoc_sensitivity_4080.json
+v126,S13,1047,arm_a_repr_fix_locked_y:M1_minus_B4,lofo_no10,-0.07,-0.068,-0.07,match,v120_out/ae2_posthoc_sensitivity_4080.json
+v126,S13,1047,arm_a_repr_fix_locked_y:M1_minus_B4,fam10,-9.02,-9.0192,-9.02,match,v120_out/ae2_posthoc_sensitivity_4080.json
+v126,S13,1047,arm_a_repr_fix_locked_y:M1_minus_B4,fam06,-1.11,-1.1138,-1.11,match,v120_out/ae2_posthoc_sensitivity_4080.json
+v126,S13,1047,arm_a_repr_fix_locked_y:M1_minus_B4,er,+0.04,0.0375,0.04,match,v120_out/ae2_posthoc_sensitivity_4080.json
+v126,S13,1047,arm_a_repr_fix_locked_y:M1_minus_B4,ec,+0.02,0.0213,0.02,match,v120_out/ae2_posthoc_sensitivity_4080.json
+v126,S13,1047,arm_a_repr_fix_locked_y:M1_minus_B4,eb,-0.01,-0.0074,-0.01,match,v120_out/ae2_posthoc_sensitivity_4080.json
+v126,S13,1048,arm_a_repr_fix_locked_y:M1_minus_M3,ef,-0.33,-0.3272,-0.33,match,v120_out/ae2_posthoc_sensitivity_4080.json
+v126,S13,1048,arm_a_repr_fix_locked_y:M1_minus_M3,ef_lo,-0.77,-0.7665,-0.77,match,v120_out/ae2_posthoc_sensitivity_4080.json
+v126,S13,1048,arm_a_repr_fix_locked_y:M1_minus_M3,ef_hi,+0.11,0.1121,0.11,match,v120_out/ae2_posthoc_sensitivity_4080.json
+v126,S13,1048,arm_a_repr_fix_locked_y:M1_minus_M3,lofo_no10,-0.01,-0.007,-0.01,match,v120_out/ae2_posthoc_sensitivity_4080.json
+v126,S13,1048,arm_a_repr_fix_locked_y:M1_minus_M3,fam10,-14.42,-14.4155,-14.42,match,v120_out/ae2_posthoc_sensitivity_4080.json
+v126,S13,1048,arm_a_repr_fix_locked_y:M1_minus_M3,fam06,+0.33,0.3263,0.33,match,v120_out/ae2_posthoc_sensitivity_4080.json
+v126,S13,1048,arm_a_repr_fix_locked_y:M1_minus_M3,er,-0.04,-0.0401,-0.04,match,v120_out/ae2_posthoc_sensitivity_4080.json
+v126,S13,1048,arm_a_repr_fix_locked_y:M1_minus_M3,ec,-0.02,-0.0176,-0.02,match,v120_out/ae2_posthoc_sensitivity_4080.json
+v126,S13,1048,arm_a_repr_fix_locked_y:M1_minus_M3,eb,-0.09,-0.0871,-0.09,match,v120_out/ae2_posthoc_sensitivity_4080.json
+v126,S13,1049,arm_a_repr_fix_locked_y:M1_minus_M2,ef,-1.12,-1.1189,-1.12,match,v120_out/ae2_posthoc_sensitivity_4080.json
+v126,S13,1049,arm_a_repr_fix_locked_y:M1_minus_M2,ef_lo,-1.67,-1.6652,-1.67,match,v120_out/ae2_posthoc_sensitivity_4080.json
+v126,S13,1049,arm_a_repr_fix_locked_y:M1_minus_M2,ef_hi,-0.57,-0.5725,-0.57,match,v120_out/ae2_posthoc_sensitivity_4080.json
+v126,S13,1049,arm_a_repr_fix_locked_y:M1_minus_M2,lofo_no10,-1.06,-1.063,-1.06,match,v120_out/ae2_posthoc_sensitivity_4080.json
+v126,S13,1049,arm_a_repr_fix_locked_y:M1_minus_M2,fam10,-3.58,-3.5771,-3.58,match,v120_out/ae2_posthoc_sensitivity_4080.json
+v126,S13,1049,arm_a_repr_fix_locked_y:M1_minus_M2,fam06,+2.95,2.9484,2.95,match,v120_out/ae2_posthoc_sensitivity_4080.json
+v126,S13,1049,arm_a_repr_fix_locked_y:M1_minus_M2,er,-0.02,-0.0228,-0.02,match,v120_out/ae2_posthoc_sensitivity_4080.json
+v126,S13,1049,arm_a_repr_fix_locked_y:M1_minus_M2,ec,-0.72,-0.7164,-0.72,match,v120_out/ae2_posthoc_sensitivity_4080.json
+v126,S13,1049,arm_a_repr_fix_locked_y:M1_minus_M2,eb,-0.88,-0.8787,-0.88,match,v120_out/ae2_posthoc_sensitivity_4080.json
+v126,S13,1051,arm_b_repr_fix_ukey_mean_y:M1_minus_B4,ef,-0.19,-0.19,-0.19,match,v120_out/ae2_posthoc_sensitivity_4080.json
+v126,S13,1051,arm_b_repr_fix_ukey_mean_y:M1_minus_B4,ef_lo,-0.68,-0.6842,-0.68,match,v120_out/ae2_posthoc_sensitivity_4080.json
+v126,S13,1051,arm_b_repr_fix_ukey_mean_y:M1_minus_B4,ef_hi,+0.30,0.3043,0.30,match,v120_out/ae2_posthoc_sensitivity_4080.json
+v126,S13,1051,arm_b_repr_fix_ukey_mean_y:M1_minus_B4,lofo_no10,+0.03,0.0262,0.03,match,v120_out/ae2_posthoc_sensitivity_4080.json
+v126,S13,1051,arm_b_repr_fix_ukey_mean_y:M1_minus_B4,fam10,-9.70,-9.7007,-9.70,match,v120_out/ae2_posthoc_sensitivity_4080.json
+v126,S13,1051,arm_b_repr_fix_ukey_mean_y:M1_minus_B4,fam06,-0.84,-0.8358,-0.84,match,v120_out/ae2_posthoc_sensitivity_4080.json
+v126,S13,1051,arm_b_repr_fix_ukey_mean_y:M1_minus_B4,er,+0.10,0.0989,0.10,match,v120_out/ae2_posthoc_sensitivity_4080.json
+v126,S13,1051,arm_b_repr_fix_ukey_mean_y:M1_minus_B4,ec,-0.05,-0.0453,-0.05,match,v120_out/ae2_posthoc_sensitivity_4080.json
+v126,S13,1051,arm_b_repr_fix_ukey_mean_y:M1_minus_B4,eb,+0.07,0.0682,0.07,match,v120_out/ae2_posthoc_sensitivity_4080.json
+v126,S13,1052,arm_b_repr_fix_ukey_mean_y:M1_minus_M3,ef,-0.25,-0.2536,-0.25,match,v120_out/ae2_posthoc_sensitivity_4080.json
+v126,S13,1052,arm_b_repr_fix_ukey_mean_y:M1_minus_M3,ef_lo,-0.93,-0.9334,-0.93,match,v120_out/ae2_posthoc_sensitivity_4080.json
+v126,S13,1052,arm_b_repr_fix_ukey_mean_y:M1_minus_M3,ef_hi,+0.43,0.4262,0.43,match,v120_out/ae2_posthoc_sensitivity_4080.json
+v126,S13,1052,arm_b_repr_fix_ukey_mean_y:M1_minus_M3,lofo_no10,+0.02,0.017,0.02,match,v120_out/ae2_posthoc_sensitivity_4080.json
+v126,S13,1052,arm_b_repr_fix_ukey_mean_y:M1_minus_M3,fam10,-12.16,-12.159,-12.16,match,v120_out/ae2_posthoc_sensitivity_4080.json
+v126,S13,1052,arm_b_repr_fix_ukey_mean_y:M1_minus_M3,fam06,+0.82,0.823,0.82,match,v120_out/ae2_posthoc_sensitivity_4080.json
+v126,S13,1052,arm_b_repr_fix_ukey_mean_y:M1_minus_M3,er,-0.04,-0.0371,-0.04,match,v120_out/ae2_posthoc_sensitivity_4080.json
+v126,S13,1052,arm_b_repr_fix_ukey_mean_y:M1_minus_M3,ec,-0.12,-0.1247,-0.12,match,v120_out/ae2_posthoc_sensitivity_4080.json
+v126,S13,1052,arm_b_repr_fix_ukey_mean_y:M1_minus_M3,eb,-0.08,-0.0799,-0.08,match,v120_out/ae2_posthoc_sensitivity_4080.json
+v127,5,531,B3,a_fam,22.544,22.54355458702707,22.544,match,reviewer/v127/ranks.csv
+v127,5,531,B3,a_fam_rk,1,1,1,match,reviewer/v127/ranks.csv
+v127,5,531,B3,a_row,24.184,24.183639487657093,24.184,match,reviewer/v127/ranks.csv
+v127,5,531,B3,a_row_rk,1,1,1,match,reviewer/v127/ranks.csv
+v127,5,531,B3,a_clu,24.355,24.354849267103862,24.355,match,reviewer/v127/ranks.csv
+v127,5,531,B3,a_clu_rk,1,1,1,match,reviewer/v127/ranks.csv
+v127,5,531,B3,b_fam,22.411,22.410956819454604,22.411,match,reviewer/v127/ranks.csv
+v127,5,531,B3,b_fam_rk,1,1,1,match,reviewer/v127/ranks.csv
+v127,5,531,B3,b_row,24.156,24.15583502579913,24.156,match,reviewer/v127/ranks.csv
+v127,5,531,B3,b_row_rk,1,1,1,match,reviewer/v127/ranks.csv
+v127,5,531,B3,b_clu,24.280,24.28022564933603,24.280,match,reviewer/v127/ranks.csv
+v127,5,531,B3,b_clu_rk,1,1,1,match,reviewer/v127/ranks.csv
+v127,5,532,B4,a_fam,23.279,23.278994271124127,23.279,match,reviewer/v127/ranks.csv
+v127,5,532,B4,a_fam_rk,3,3,3,match,reviewer/v127/ranks.csv
+v127,5,532,B4,a_row,24.699,24.698938232670336,24.699,match,reviewer/v127/ranks.csv
+v127,5,532,B4,a_row_rk,2,2,2,match,reviewer/v127/ranks.csv
+v127,5,532,B4,a_clu,24.598,24.597571404068,24.598,match,reviewer/v127/ranks.csv
+v127,5,532,B4,a_clu_rk,2,2,2,match,reviewer/v127/ranks.csv
+v127,5,532,B4,b_fam,23.286,23.28600256052285,23.286,match,reviewer/v127/ranks.csv
+v127,5,532,B4,b_fam_rk,3,3,3,match,reviewer/v127/ranks.csv
+v127,5,532,B4,b_row,24.598,24.597627803469855,24.598,match,reviewer/v127/ranks.csv
+v127,5,532,B4,b_row_rk,2,2,2,match,reviewer/v127/ranks.csv
+v127,5,532,B4,b_clu,24.550,24.55042325363992,24.550,match,reviewer/v127/ranks.csv
+v127,5,532,B4,b_clu_rk,3,3,3,match,reviewer/v127/ranks.csv
+v127,5,533,M3,a_fam,23.339,23.339286637090265,23.339,match,reviewer/v127/ranks.csv
+v127,5,533,M3,a_fam_rk,4,4,4,match,reviewer/v127/ranks.csv
+v127,5,533,M3,a_row,24.776,24.776485763019107,24.776,match,reviewer/v127/ranks.csv
+v127,5,533,M3,a_row_rk,5,5,5,match,reviewer/v127/ranks.csv
+v127,5,533,M3,a_clu,24.637,24.636524278933177,24.637,match,reviewer/v127/ranks.csv
+v127,5,533,M3,a_clu_rk,4,4,4,match,reviewer/v127/ranks.csv
+v127,5,533,M3,b_fam,23.350,23.349632280758936,23.350,match,reviewer/v127/ranks.csv
+v127,5,533,M3,b_fam_rk,4,4,4,match,reviewer/v127/ranks.csv
+v127,5,533,M3,b_row,24.734,24.733658971531742,24.734,match,reviewer/v127/ranks.csv
+v127,5,533,M3,b_row_rk,4,4,4,match,reviewer/v127/ranks.csv
+v127,5,533,M3,b_clu,24.630,24.629873033619404,24.630,match,reviewer/v127/ranks.csv
+v127,5,533,M3,b_clu_rk,4,4,4,match,reviewer/v127/ranks.csv
+v127,5,534,M2,a_fam,24.131,24.130969178398832,24.131,match,reviewer/v127/ranks.csv
+v127,5,534,M2,a_fam_rk,5,5,5,match,reviewer/v127/ranks.csv
+v127,5,534,M2,a_row,24.759,24.75924386815681,24.759,match,reviewer/v127/ranks.csv
+v127,5,534,M2,a_row_rk,4,4,4,match,reviewer/v127/ranks.csv
+v127,5,534,M2,a_clu,25.335,25.33531844723693,25.335,match,reviewer/v127/ranks.csv
+v127,5,534,M2,a_clu_rk,5,5,5,match,reviewer/v127/ranks.csv
+v127,5,535,M1,a_fam,23.012,23.01208974652015,23.012,match,reviewer/v127/ranks.csv
+v127,5,535,M1,a_fam_rk,2,2,2,match,reviewer/v127/ranks.csv
+v127,5,535,M1,a_row,24.736,24.736400640874677,24.736,match,reviewer/v127/ranks.csv
+v127,5,535,M1,a_row_rk,3,3,3,match,reviewer/v127/ranks.csv
+v127,5,535,M1,a_clu,24.619,24.61888868939716,24.619,match,reviewer/v127/ranks.csv
+v127,5,535,M1,a_clu_rk,3,3,3,match,reviewer/v127/ranks.csv
+v127,5,535,M1,b_fam,23.096,23.09604897104098,23.096,match,reviewer/v127/ranks.csv
+v127,5,535,M1,b_fam_rk,2,2,2,match,reviewer/v127/ranks.csv
+v127,5,535,M1,b_row,24.697,24.696527148678644,24.697,match,reviewer/v127/ranks.csv
+v127,5,535,M1,b_row_rk,3,3,3,match,reviewer/v127/ranks.csv
+v127,5,535,M1,b_clu,24.505,24.50517200686676,24.505,match,reviewer/v127/ranks.csv
+v127,5,535,M1,b_clu_rk,2,2,2,match,reviewer/v127/ranks.csv

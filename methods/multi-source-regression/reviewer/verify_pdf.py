@@ -31,7 +31,7 @@ from tempfile import TemporaryDirectory
 ROOT = Path(__file__).resolve().parents[1]
 SOURCE = ROOT / "manuscript"
 RELEASE = SOURCE / "When_Do_Benchmark_Rankings_Survive_Scrutiny_v6_FINAL.pdf"
-DIGEST = "1c16eba9087f83b2bd529e12eab09a3a129fd455d022ea4cd6e0030c08e4185c"
+DIGEST = "4ace3a744d838bb63556433edc3cb90fa1d1fc9c37ced8165b65c65e0b70e22c"
 V120 = ROOT / "stage5_eval" / "v120_out" / "v120_cpu_diagnostics_and_a2.json"
 GRAPHS = ROOT / "stage5_eval" / "cmsirnadb_13genes_cycle_rank.csv"
 FTEST = ROOT / "stage5_eval" / "v120_out" / "pnpla3_ftest_rejection_rates.json"
@@ -66,13 +66,56 @@ def verify_figures(figures):
         print(f"figure  {fig.name}  vector, {len(fonts)} embedded fonts")
 
 
+def weighting_claims():
+    """Check the two Eq. (3) examples and the distinct interval decisions."""
+    base = ROOT / "stage5_eval" / "unblinded_out"
+    report = json.loads((base / "sap_eval_crosscheck/sap_report.json").read_text())["report"]
+    analysis = next(a for a in report["confirmatory"]["analyses"]
+                    if a["contrast"]["focal"] == "M1_Graph_Full"
+                    and a["contrast"]["comparator"] == "B4_Pos1D_SeqAnn")
+    contrast = analysis["contrast"]
+    family = contrast["interval"]
+    intervals = {r["weighting"]: r["interval"] for r in analysis["by_weighting"]}
+    row, cluster = intervals["row"], intervals["cluster_macro"]
+    effects = [(r["n_rows"], r["difference"]) for r in analysis["family_effects"]]
+    total = sum(n for n, d in effects)
+    nbar = total / len(effects)
+    macro = sum(d for n, d in effects) / len(effects)
+    weighted = sum(n * d for n, d in effects) / total
+    shift = sum((n - nbar) * (d - macro) for n, d in effects) / total
+    if not (len(effects) == 45 and total == 31138 and macro * weighted > 0
+            and abs(weighted - macro - shift) < 1e-10
+            and abs(macro - family["mean_difference"]) < 1e-10
+            and abs(weighted - row["mean_difference"]) < 1e-10):
+        raise SystemExit("M1-B4: family effects no longer reproduce the Eq. (3) example")
+    margin = contrast["delta"]
+    if not (margin == 0.5 and family["lower"] > margin and row["lower"] < 0 < row["upper"]
+            and cluster["lower"] < -margin < cluster["upper"] < 0
+            and family["region"] == "MATERIAL_INFERIORITY"
+            and row["region"] == cluster["region"] == "INCONCLUSIVE"):
+        raise SystemExit("M1-B4: the reported margin decisions no longer hold")
+    diag = json.loads((base / "diagnostics_summary.json").read_text())["covariance_identity"]
+    ridge = diag["B2_minus_B1_deterministic"]
+    before, after, change = ridge["macro"], ridge["row_w"], ridge["cov_over_nbar"]
+    if not (before < 0 < after and abs(after - before - change) < 1e-10):
+        raise SystemExit("B2-B1: the reported Eq. (3) reversal no longer holds")
+    claims = [r"the shift $c=%+.4f\text{ pp}$" % change,
+              r"reverses the order ($%+.4f\to %+.4f\text{ pp}$)" % (before, after),
+              r"the shift $c=%+.3f\text{ pp}$ offsets %.1f\%%" % (shift, -100 * shift / macro)]
+    for prefix, ci in zip(("Equal-Family MAE gives ", "but the contrast is ",
+                           r"\texttt{M1} has lower error ("), (family, row, cluster)):
+        claims.append(prefix + r"$%+.3f\text{ pp}$ $[%+.3f,%+.3f]$" %
+                      (ci["mean_difference"], ci["lower"], ci["upper"]))
+    return claims
+
+
 def expected_claims():
     """Rebuild the checked prose values from the archived JSON and CSV."""
     d = json.loads(V120.read_text(encoding="utf-8"))
     a2 = d["a2_eb_spec_curve"]
     grid = {r["tau2"].split()[0]: r for r in a2["grid"]}
     er, dl, ef = grid["0"], grid[f"{a2['dl_b4']:g}"], grid["inf"]
-    claims = []
+    claims = weighting_claims()
     f_fm = d["ridge_20seed_t19"]["Family_Macro_MAE"]
     claims.append(f"Family-Macro 20-seed $t_{{19}}$ 95\\% CI ${f_fm['B_matched_mean']:+.4f}$ "
                   f"$[{f_fm['ci95_lo']:+.4f}, {f_fm['ci95_hi']:+.4f}]$")
