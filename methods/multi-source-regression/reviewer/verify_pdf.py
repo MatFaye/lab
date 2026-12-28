@@ -31,7 +31,7 @@ from tempfile import TemporaryDirectory
 ROOT = Path(__file__).resolve().parents[1]
 SOURCE = ROOT / "manuscript"
 RELEASE = SOURCE / "When_Do_Benchmark_Rankings_Survive_Scrutiny_v7_FINAL.pdf"
-DIGEST = "4f6121375f50ce190369e9916136717e83d8d46906924f80cfbf16fdfd379202"
+DIGEST = "e4e60d9c2d86ff4d9b6f9ba3e4d4b9f7e29858746e7cfa671042e8421a20448c"
 V120 = ROOT / "stage5_eval" / "v120_out" / "v120_cpu_diagnostics_and_a2.json"
 GRAPHS = ROOT / "stage5_eval" / "cmsirnadb_13genes_cycle_rank.csv"
 FTEST = ROOT / "stage5_eval" / "v120_out" / "pnpla3_ftest_rejection_rates.json"

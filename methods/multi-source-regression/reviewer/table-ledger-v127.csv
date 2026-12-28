@@ -800,3 +800,81 @@ v127,5,504,M1,b_row,24.697,24.696527148678644,24.697,match,reviewer/v127/ranks.c
 v127,5,504,M1,b_row_rk,3,3,3,match,reviewer/v127/ranks.csv
 v127,5,504,M1,b_clu,24.505,24.50517200686676,24.505,match,reviewer/v127/ranks.csv
 v127,5,504,M1,b_clu_rk,2,2,2,match,reviewer/v127/ranks.csv
+v1210,S15,1145,Ridge B1 macro,orig,24.0739,24.073931119058535,24.0739,match,exp1_controlled_audit_intervention.json + _seeds.csv
+v1210,S15,1145,Ridge B1 macro,match,23.9168,23.916828539607543,23.9168,match,exp1_controlled_audit_intervention.json + _seeds.csv
+v1210,S15,1145,Ridge B1 macro,sd_m,0.0402,0.04024685645913718,0.0402,match,exp1_controlled_audit_intervention.json + _seeds.csv
+v1210,S15,1145,Ridge B1 macro,purged,24.5162,24.516193690600936,24.5162,match,exp1_controlled_audit_intervention.json + _seeds.csv
+v1210,S15,1146,Ridge B1 row,orig,24.8560,24.855997395489105,24.8560,match,exp1_controlled_audit_intervention.json + _seeds.csv
+v1210,S15,1146,Ridge B1 row,match,25.0962,25.096156493517093,25.0962,match,exp1_controlled_audit_intervention.json + _seeds.csv
+v1210,S15,1146,Ridge B1 row,sd_m,0.0398,0.03982400929768669,0.0398,match,exp1_controlled_audit_intervention.json + _seeds.csv
+v1210,S15,1146,Ridge B1 row,purged,24.6102,24.610238197899196,24.6102,match,exp1_controlled_audit_intervention.json + _seeds.csv
+v1210,S15,1147,Ridge B1 medae,orig,23.6261,23.62607900416308,23.6261,match,exp1_controlled_audit_intervention.json + _seeds.csv
+v1210,S15,1147,Ridge B1 medae,match,23.6881,23.68808863448148,23.6881,match,exp1_controlled_audit_intervention.json + _seeds.csv
+v1210,S15,1147,Ridge B1 medae,sd_m,0.0395,0.03953418396618509,0.0395,match,exp1_controlled_audit_intervention.json + _seeds.csv
+v1210,S15,1147,Ridge B1 medae,purged,23.2973,23.297278582307214,23.2973,match,exp1_controlled_audit_intervention.json + _seeds.csv
+v1210,S15,1148,Ridge B2 macro,orig,22.2485,22.248521885289314,22.2485,match,exp1_controlled_audit_intervention.json + _seeds.csv
+v1210,S15,1148,Ridge B2 macro,match,22.3628,22.362817252479946,22.3628,match,exp1_controlled_audit_intervention.json + _seeds.csv
+v1210,S15,1148,Ridge B2 macro,sd_m,0.1586,0.15864752340643437,0.1586,match,exp1_controlled_audit_intervention.json + _seeds.csv
+v1210,S15,1148,Ridge B2 macro,purged,23.4399,23.43985319617567,23.4399,match,exp1_controlled_audit_intervention.json + _seeds.csv
+v1210,S15,1149,Ridge B2 row,orig,24.7198,24.719831882989013,24.7198,match,exp1_controlled_audit_intervention.json + _seeds.csv
+v1210,S15,1149,Ridge B2 row,match,24.9896,24.98962919374664,24.9896,match,exp1_controlled_audit_intervention.json + _seeds.csv
+v1210,S15,1149,Ridge B2 row,sd_m,0.0651,0.0650558395340496,0.0651,match,exp1_controlled_audit_intervention.json + _seeds.csv
+v1210,S15,1149,Ridge B2 row,purged,25.0097,25.009670660284097,25.0097,match,exp1_controlled_audit_intervention.json + _seeds.csv
+v1210,S15,1150,Ridge B2 medae,orig,21.7284,21.72836471446128,21.7284,match,exp1_controlled_audit_intervention.json + _seeds.csv
+v1210,S15,1150,Ridge B2 medae,match,21.8489,21.848938622650127,21.8489,match,exp1_controlled_audit_intervention.json + _seeds.csv
+v1210,S15,1150,Ridge B2 medae,sd_m,0.0769,0.076853886834213,0.0769,match,exp1_controlled_audit_intervention.json + _seeds.csv
+v1210,S15,1150,Ridge B2 medae,purged,22.3990,22.39898957041764,22.3990,match,exp1_controlled_audit_intervention.json + _seeds.csv
+v1210,S15,1152,B3_MLP_SeqMod macro,orig,21.3074,21.307385530993887,21.3074,match,ext_a_original + ext_a_matched + stage5_oof_predictions.csv.gz
+v1210,S15,1152,B3_MLP_SeqMod macro,sd_o,0.6775,0.6774722406448886,0.6775,match,ext_a_original + ext_a_matched + stage5_oof_predictions.csv.gz
+v1210,S15,1152,B3_MLP_SeqMod macro,match,21.6355,21.635494647249423,21.6355,match,ext_a_original + ext_a_matched + stage5_oof_predictions.csv.gz
+v1210,S15,1152,B3_MLP_SeqMod macro,sd_m,0.2307,0.23073896583914708,0.2307,match,ext_a_original + ext_a_matched + stage5_oof_predictions.csv.gz
+v1210,S15,1152,B3_MLP_SeqMod macro,purged,22.5798,22.579767487340103,22.5798,match,ext_a_original + ext_a_matched + stage5_oof_predictions.csv.gz
+v1210,S15,1152,B3_MLP_SeqMod macro,sd_p,0.4381,0.4381458959262476,0.4381,match,ext_a_original + ext_a_matched + stage5_oof_predictions.csv.gz
+v1210,S15,1153,B3_MLP_SeqMod row,orig,24.5152,24.515183301218233,24.5152,match,ext_a_original + ext_a_matched + stage5_oof_predictions.csv.gz
+v1210,S15,1153,B3_MLP_SeqMod row,sd_o,0.3679,0.36788955970368603,0.3679,match,ext_a_original + ext_a_matched + stage5_oof_predictions.csv.gz
+v1210,S15,1153,B3_MLP_SeqMod row,match,24.8276,24.82758751364892,24.8276,match,ext_a_original + ext_a_matched + stage5_oof_predictions.csv.gz
+v1210,S15,1153,B3_MLP_SeqMod row,sd_m,0.4036,0.40364375739498104,0.4036,match,ext_a_original + ext_a_matched + stage5_oof_predictions.csv.gz
+v1210,S15,1153,B3_MLP_SeqMod row,purged,24.1371,24.1370753470215,24.1371,match,ext_a_original + ext_a_matched + stage5_oof_predictions.csv.gz
+v1210,S15,1153,B3_MLP_SeqMod row,sd_p,0.3181,0.31811868831998896,0.3181,match,ext_a_original + ext_a_matched + stage5_oof_predictions.csv.gz
+v1210,S15,1154,B3_MLP_SeqMod medae,orig,20.8212,20.82121111111111,20.8212,match,ext_a_original + ext_a_matched + stage5_oof_predictions.csv.gz
+v1210,S15,1154,B3_MLP_SeqMod medae,sd_o,0.4248,0.4248186368747386,0.4248,match,ext_a_original + ext_a_matched + stage5_oof_predictions.csv.gz
+v1210,S15,1154,B3_MLP_SeqMod medae,match,21.3434,21.34336666666667,21.3434,match,ext_a_original + ext_a_matched + stage5_oof_predictions.csv.gz
+v1210,S15,1154,B3_MLP_SeqMod medae,sd_m,0.3052,0.3052379092609549,0.3052,match,ext_a_original + ext_a_matched + stage5_oof_predictions.csv.gz
+v1210,S15,1154,B3_MLP_SeqMod medae,purged,20.9767,20.976672222222223,20.9767,match,ext_a_original + ext_a_matched + stage5_oof_predictions.csv.gz
+v1210,S15,1154,B3_MLP_SeqMod medae,sd_p,0.2829,0.28289205440316556,0.2829,match,ext_a_original + ext_a_matched + stage5_oof_predictions.csv.gz
+v1210,S15,1155,B4_Pos1D_SeqMod macro,orig,22.7913,22.79125662401863,22.7913,match,ext_a_original + ext_a_matched + stage5_oof_predictions.csv.gz
+v1210,S15,1155,B4_Pos1D_SeqMod macro,sd_o,0.6610,0.6610017273851874,0.6610,match,ext_a_original + ext_a_matched + stage5_oof_predictions.csv.gz
+v1210,S15,1155,B4_Pos1D_SeqMod macro,match,22.7655,22.76553738367265,22.7655,match,ext_a_original + ext_a_matched + stage5_oof_predictions.csv.gz
+v1210,S15,1155,B4_Pos1D_SeqMod macro,sd_m,0.6137,0.6136602326442383,0.6137,match,ext_a_original + ext_a_matched + stage5_oof_predictions.csv.gz
+v1210,S15,1155,B4_Pos1D_SeqMod macro,purged,23.4905,23.490544129250083,23.4905,match,ext_a_original + ext_a_matched + stage5_oof_predictions.csv.gz
+v1210,S15,1155,B4_Pos1D_SeqMod macro,sd_p,0.4968,0.49675464988592566,0.4968,match,ext_a_original + ext_a_matched + stage5_oof_predictions.csv.gz
+v1210,S15,1156,B4_Pos1D_SeqMod row,orig,25.2494,25.249411493280814,25.2494,match,ext_a_original + ext_a_matched + stage5_oof_predictions.csv.gz
+v1210,S15,1156,B4_Pos1D_SeqMod row,sd_o,0.5322,0.5322204193167582,0.5322,match,ext_a_original + ext_a_matched + stage5_oof_predictions.csv.gz
+v1210,S15,1156,B4_Pos1D_SeqMod row,match,25.4723,25.472293777164023,25.4723,match,ext_a_original + ext_a_matched + stage5_oof_predictions.csv.gz
+v1210,S15,1156,B4_Pos1D_SeqMod row,sd_m,0.5627,0.5626519342191661,0.5627,match,ext_a_original + ext_a_matched + stage5_oof_predictions.csv.gz
+v1210,S15,1156,B4_Pos1D_SeqMod row,purged,24.5718,24.57177115671455,24.5718,match,ext_a_original + ext_a_matched + stage5_oof_predictions.csv.gz
+v1210,S15,1156,B4_Pos1D_SeqMod row,sd_p,0.4581,0.45806552844585113,0.4581,match,ext_a_original + ext_a_matched + stage5_oof_predictions.csv.gz
+v1210,S15,1157,B4_Pos1D_SeqMod medae,orig,21.4615,21.461472222222223,21.4615,match,ext_a_original + ext_a_matched + stage5_oof_predictions.csv.gz
+v1210,S15,1157,B4_Pos1D_SeqMod medae,sd_o,0.5387,0.5386783003977842,0.5387,match,ext_a_original + ext_a_matched + stage5_oof_predictions.csv.gz
+v1210,S15,1157,B4_Pos1D_SeqMod medae,match,21.8565,21.85653333333333,21.8565,match,ext_a_original + ext_a_matched + stage5_oof_predictions.csv.gz
+v1210,S15,1157,B4_Pos1D_SeqMod medae,sd_m,0.5820,0.5820063009753419,0.5820,match,ext_a_original + ext_a_matched + stage5_oof_predictions.csv.gz
+v1210,S15,1157,B4_Pos1D_SeqMod medae,purged,21.2193,21.21925,21.2193,match,ext_a_original + ext_a_matched + stage5_oof_predictions.csv.gz
+v1210,S15,1157,B4_Pos1D_SeqMod medae,sd_p,0.4054,0.40544335455153335,0.4054,match,ext_a_original + ext_a_matched + stage5_oof_predictions.csv.gz
+v1210,S15,1158,M1_ModGNN_Full macro,orig,24.1054,24.105408242343255,24.1054,match,ext_a_original + ext_a_matched + stage5_oof_predictions.csv.gz
+v1210,S15,1158,M1_ModGNN_Full macro,sd_o,0.5375,0.5375369906043009,0.5375,match,ext_a_original + ext_a_matched + stage5_oof_predictions.csv.gz
+v1210,S15,1158,M1_ModGNN_Full macro,match,23.8632,23.863158581264866,23.8632,match,ext_a_original + ext_a_matched + stage5_oof_predictions.csv.gz
+v1210,S15,1158,M1_ModGNN_Full macro,sd_m,0.4876,0.487582171970242,0.4876,match,ext_a_original + ext_a_matched + stage5_oof_predictions.csv.gz
+v1210,S15,1158,M1_ModGNN_Full macro,purged,24.6263,24.626259397350378,24.6263,match,ext_a_original + ext_a_matched + stage5_oof_predictions.csv.gz
+v1210,S15,1158,M1_ModGNN_Full macro,sd_p,0.3731,0.37312154518237356,0.3731,match,ext_a_original + ext_a_matched + stage5_oof_predictions.csv.gz
+v1210,S15,1159,M1_ModGNN_Full row,orig,25.7624,25.76243377259654,25.7624,match,ext_a_original + ext_a_matched + stage5_oof_predictions.csv.gz
+v1210,S15,1159,M1_ModGNN_Full row,sd_o,0.3432,0.3432113482522399,0.3432,match,ext_a_original + ext_a_matched + stage5_oof_predictions.csv.gz
+v1210,S15,1159,M1_ModGNN_Full row,match,26.2244,26.22435511486501,26.2244,match,ext_a_original + ext_a_matched + stage5_oof_predictions.csv.gz
+v1210,S15,1159,M1_ModGNN_Full row,sd_m,0.3828,0.3827803324118125,0.3828,match,ext_a_original + ext_a_matched + stage5_oof_predictions.csv.gz
+v1210,S15,1159,M1_ModGNN_Full row,purged,24.7266,24.726623497905383,24.7266,match,ext_a_original + ext_a_matched + stage5_oof_predictions.csv.gz
+v1210,S15,1159,M1_ModGNN_Full row,sd_p,0.5741,0.5740515631663465,0.5741,match,ext_a_original + ext_a_matched + stage5_oof_predictions.csv.gz
+v1210,S15,1160,M1_ModGNN_Full medae,orig,21.7244,21.72441666666667,21.7244,match,ext_a_original + ext_a_matched + stage5_oof_predictions.csv.gz
+v1210,S15,1160,M1_ModGNN_Full medae,sd_o,0.6489,0.6489085442109694,0.6489,match,ext_a_original + ext_a_matched + stage5_oof_predictions.csv.gz
+v1210,S15,1160,M1_ModGNN_Full medae,match,22.3433,22.343277777777782,22.3433,match,ext_a_original + ext_a_matched + stage5_oof_predictions.csv.gz
+v1210,S15,1160,M1_ModGNN_Full medae,sd_m,0.3282,0.32816734689704075,0.3282,match,ext_a_original + ext_a_matched + stage5_oof_predictions.csv.gz
+v1210,S15,1160,M1_ModGNN_Full medae,purged,21.0125,21.01246111111111,21.0125,match,ext_a_original + ext_a_matched + stage5_oof_predictions.csv.gz
+v1210,S15,1160,M1_ModGNN_Full medae,sd_p,0.4905,0.49048750415898823,0.4905,match,ext_a_original + ext_a_matched + stage5_oof_predictions.csv.gz

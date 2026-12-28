@@ -626,6 +626,88 @@ def reconcile(tex=TEX):
                 fields.extend([tag, tag + "_rk"])
         row(idx, short, " ".join(fields), vals, "reviewer/v127/ranks.csv", scope="v127")
 
+    # Supplementary Table S15: Gate 2 three-arm absolute MAE/MedAE (Ridge + Neural)
+    gate2_abs = table("gate2_abs")
+    exp = "exp1_controlled_audit_intervention"
+    ridge_j = read(E / (exp + ".json"))
+    ridge_s = pd.read_csv(E / (exp + "_seeds.csv"))
+    ridge_m = ridge_s.loc[ridge_s.arm == "Matched_removal_row"]
+    for i, (mname, pref) in enumerate((("B1", "b1"), ("B2", "b2"))):
+        for j, (metric, suf) in enumerate((("macro", "macro_mae"), ("row", "row_mae"), ("medae", "medae"))):
+            idx = gate2_abs[3 * i + j]
+            col = f"{pref}_{suf}"
+            row(
+                idx,
+                f"Ridge {mname} {metric}",
+                "orig match sd_m purged",
+                [
+                    ridge_j["arm_original"][col],
+                    ridge_m[col].mean(),
+                    ridge_m[col].std(),
+                    ridge_j["arm_purged"][col],
+                ],
+                exp + ".json + _seeds.csv",
+                2,
+                scope="v1210",
+            )
+
+    oof = pd.read_csv(
+        U / "stage5_oof_predictions.csv.gz",
+        usecols=["track", "model", "seed", "row_idx", "family_id", "y_true", "y_pred"],
+    )
+    oof = oof[oof.track == "s5_leave_family"]
+    ref_meta = (
+        oof[(oof.model == "B3_MLP_SeqMod") & (oof.seed == 101)]
+        .sort_values("row_idx")
+        .reset_index(drop=True)
+    )
+    y_true_arr = ref_meta["y_true"].to_numpy()
+    fam_codes, _ = pd.factorize(ref_meta["family_id"])
+    n_fams = int(fam_codes.max()) + 1
+    fam_counts = np.bincount(fam_codes, minlength=n_fams).astype(float)
+    prime_seeds = [101, 103, 107, 109, 113, 127, 131, 137, 139]
+
+    def _score_abs(abs_err):
+        fam_mae = (np.bincount(fam_codes, weights=abs_err, minlength=n_fams) / fam_counts).mean()
+        return float(fam_mae), float(abs_err.mean()), float(np.median(abs_err))
+
+    for i, model_name in enumerate(("B3_MLP_SeqMod", "B4_Pos1D_SeqMod", "M1_ModGNN_Full")):
+        arm_stats = {}
+        for arm_dir in ("ext_a_original", "ext_a_matched"):
+            per_seed = []
+            for s in prime_seeds:
+                pred_arr = np.empty(len(y_true_arr), dtype=float)
+                for f in range(5):
+                    d = read(X / arm_dir / model_name / f"fold_{f}" / f"seed_{s}" / "preds.json")["preds"]
+                    for k, v in d.items():
+                        pred_arr[int(k)] = float(v)
+                per_seed.append(_score_abs(np.abs(pred_arr - y_true_arr)))
+            arr = np.asarray(per_seed)
+            arm_stats[arm_dir] = (arr.mean(axis=0), arr.std(axis=0, ddof=1))
+        purg_sub = oof[oof.model == model_name]
+        per_seed_p = []
+        for s in prime_seeds:
+            sub = purg_sub[purg_sub.seed == s].sort_values("row_idx")
+            per_seed_p.append(_score_abs(np.abs(sub["y_pred"].to_numpy() - y_true_arr)))
+        arr_p = np.asarray(per_seed_p)
+        arm_stats["purged"] = (arr_p.mean(axis=0), arr_p.std(axis=0, ddof=1))
+        for j, metric in enumerate(("macro", "row", "medae")):
+            idx = gate2_abs[6 + 3 * i + j]
+            vals = [
+                arm_stats["ext_a_original"][0][j], arm_stats["ext_a_original"][1][j],
+                arm_stats["ext_a_matched"][0][j], arm_stats["ext_a_matched"][1][j],
+                arm_stats["purged"][0][j], arm_stats["purged"][1][j],
+            ]
+            row(
+                idx,
+                f"{model_name} {metric}",
+                "orig sd_o match sd_m purged sd_p",
+                vals,
+                "ext_a_original + ext_a_matched + stage5_oof_predictions.csv.gz",
+                2,
+                scope="v1210",
+            )
+
     return pd.DataFrame(rows)
 
 
@@ -666,7 +748,7 @@ if __name__ == "__main__":
     print(flags.to_string(index=False) if len(flags) else "No differences.")
     got = ledger.scope.value_counts().to_dict()
     valid_layouts = [
-        {"core": 300, "new": 39, "v120": 223, "v122": 70, "v125": 70, "v126": 45, "v127": 54},
+        {"core": 300, "new": 39, "v120": 223, "v122": 70, "v125": 70, "v126": 45, "v127": 54, "v1210": 78},
     ]
     if got not in valid_layouts:
         raise SystemExit(f"Table layout changed: got {got}")
