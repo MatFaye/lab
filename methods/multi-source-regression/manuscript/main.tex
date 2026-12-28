@@ -14,10 +14,11 @@
 \usepackage{tabularx}
 \usepackage{caption}
 \usepackage{tikz}
-\usetikzlibrary{arrows.meta,calc}
+\usetikzlibrary{arrows.meta,calc,shapes.geometric}
 \definecolor{gnavy}{HTML}{1B365D}
 \definecolor{gslate}{HTML}{4A5568}
 \definecolor{gbrick}{HTML}{B83A2D}
+\definecolor{ggreen}{HTML}{007A5E}
 \definecolor{gice}{HTML}{F4F7FA}
 \newcommand{\fitem}[1]{\par\noindent\hangindent=0.9em\hangafter=1\makebox[0.9em][l]{$\bullet$}#1}
 % Figure 1 card: \gatecard{x}{y}{colour}{border style}{title}{tag}; 7.72 cm x 4.05 cm,
@@ -90,141 +91,109 @@ Benchmarks for therapeutic small interfering RNA (siRNA) design pool measurement
 
 \texttt{DataSAIL}~\cite{joeres2025datasail}, \texttt{SpanSeq}~\cite{florensa2024spanseq}, \texttt{Refnd}~\cite{lavertu2026refnd}, and \texttt{ReLaG}~\cite{lavertu2026relag} construct splits from similarities or latent relations. We certify the minimum purge $P_{\min}$ for a fixed partition and declared overlap relation. Recent siRNA studies also examine encoding-imposed representational floors~\cite{khodagholi2026encoding} and compact thermodynamic predictors~\cite{sacco2026silscore}. In trial methodology, informative cluster size separates cluster-average from individual-average estimands~\cite{kahan2023informative}, and crossed random effects govern resampling variance~\cite{owen2007pigeonhole}. Recent ML work adapted estimands conceptually to benchmark reversals~\cite{binette2024estimands} and LLM-agent leaderboards~\cite{huang2026llmagent}.
 
-Consider a choice between two predictors. Which has the smaller error for a randomly selected record? Would the answer change if each patent family counted equally? Even if both questions favour the same predictor, a practically important difference may be supported under only one weighting. We use the provenance released by both databases to audit the decisions linking records to rankings (Figure~\ref{fig:framework}).
+Retraining reproduced held-out MAEs within $0.0246\text{ pp}$ across 135 matched fits, yet reweighting the same predictions moved a neural graph model from fifth to first or turned a confirmatory inferiority decision inconclusive. To diagnose why computational reproducibility does not guarantee ranking stability, we present a five-step, domain-agnostic audit workflow and demonstrate it end to end on \texttt{CMsiRNAdb} and \texttt{siRBench} as a worked example. Figure~\ref{fig:framework} maps each audit gate to its mathematical certificate, failure action (Table~\ref{tab:failure_taxonomy}), and explicit certification boundary (Table~\ref{tab:can_cannot}).
 \begin{enumerate}\itemsep2pt
   \item \textbf{Gate~1 (Identifiability; Sections~\ref{sec:gate1}, \ref{sec:res_gate1}):} Frames source$\times$dose confounding as bipartite experimental design~\cite{bailey2011combinatorics,jochmans2019fixed}, derives the minimum anchor budget ($K-1$ feasible cells) and an exact weighted cycle-space $F$-test for additivity, and proves why minimal spanning bridges are blind to bridge non-additivity.
   \item \textbf{Gate~2 (Leakage and Data Contract; Sections~\ref{sec:gate2}, \ref{sec:res_gate2}):} Separates outlier cleaning from validity gating, derives the exact minimal purge bound $P_{\min}$, and runs a fixed-test-set three-arm controlled intervention across linear and neural contrasts.
   \item \textbf{Gate~3 (Estimand and Single-Family Leverage; Sections~\ref{sec:gate3}, \ref{sec:res_gate3}--\ref{sec:res_eb}):} Evaluates a 450-run capacity-controlled five-model instrument ladder under a locked pre-unblinding Statistical Analysis Plan (SAP), linking weighting estimands, leave-one-family-out (LOFO) leverage, and leverage-bounded empirical-Bayes (EB) weights (Proposition~\ref{prop:eb}).
 \end{enumerate}
-We then assess replicability by transferring frozen checkpoints to Zenodo v4 \texttt{siRBench} (Section~\ref{sec:res_extb}). We distinguish reproducibility of the computation from robustness of the ordering and of the decision under a stated margin. In our worked example, normalization and deduplication turn two in-range measurements into one record whose influence depends on the weighting rule. Table~\ref{tab:failure_taxonomy} links each diagnostic to an action.
+We then assess replicability by transferring frozen checkpoints to Zenodo v4 \texttt{siRBench} (Section~\ref{sec:res_extb}). Throughout, we separate computational reproducibility from pairwise rank stability, decision stability under a stated margin, and claim scope (Tables~\ref{tab:failure_taxonomy}--\ref{tab:can_cannot}).
 
 \begin{figure}[t]
   \centering
   \begin{tikzpicture}[
       font=\sffamily\scriptsize, line cap=round, line join=round,
-      body/.style={anchor=west, text width=4.22cm, inner sep=0pt, align=left,
-                   font=\sffamily\scriptsize},
-      flow/.style={-{Stealth[length=5pt,width=4.6pt]}, line width=0.8pt, draw=gslate},
-      src/.style={circle, fill=gnavy, draw=gnavy, inner sep=0pt, minimum size=4.4pt},
-      cnd/.style={rectangle, fill=white, draw=gnavy, line width=0.6pt, inner sep=0pt,
-                  minimum size=4.6pt},
-      intra/.style={gslate, line width=0.6pt},
-      comp/.style={draw=gslate!45, fill=gslate!7, line width=0.4pt, dashed,
-                   rounded corners=3pt},
-      tag/.style={font=\sffamily\tiny, text=gslate, inner sep=0pt},
-      lab/.style={font=\sffamily\tiny, inner sep=0pt}]
-    % ---------------------------------------------------------------- cards and text
-    \gatecard{0}{0}{gnavy}{}{Gate 1\enspace$\cdot$\enspace Graph Identifiability}{Benchmark A}
-    \gatecard{8.97}{0}{gnavy}{}{Gate 2\enspace$\cdot$\enspace Leakage-Audited Splits}{Benchmark A}
-    \gatecard{0}{-5.0}{gnavy}{}{Gate 3\enspace$\cdot$\enspace Estimand Sensitivity}{Benchmark A}
-    \gatecard{8.97}{-5.0}{gslate}{dashed}{Extension\enspace$\cdot$\enspace External Validity}{Benchmark B}
-    \node[body] at (0.25,-2.335) {\setlength{\parskip}{5pt}%
-      \fitem{$K-1$ anchors restore identifiability (Thm.~\ref{thm:bridge})}
-      \fitem{Redundant cycles \mbox{($\Delta q \ge 1$)} make additivity testable (Thm.~\ref{thm:ftest})}
-      \fitem{\color{gbrick}Minimal bridges are blind: \mbox{$h_e = 1$}, \mbox{power $=\alpha$} (Cor.~\ref{cor:blind})}\par};
-    \node[body] at (9.22,-2.335) {\setlength{\parskip}{5pt}%
-      \fitem{Contamination filter kept apart from validity gates}
-      \fitem{Check isolation, then compare purge with $P_{\min}$}
-      \fitem{\color{gbrick}Overlap shift $\mathcal{B}_{\mathrm{matched}}$ depends on the estimand}\par};
-    \node[body] at (0.25,-7.335) {\setlength{\parskip}{5pt}%
-      \fitem{Locked SAP: simultaneous $t_8$, margin $\pm0.50$\,pp}
-      \fitem{Family-, row-, and cluster-weighted MAE on identical fits}
-      \fitem{\color{gbrick}A single-row family drives the deficit; EB weights bound it (Prop.~\ref{prop:eb})}\par};
-    \node[body] at (9.22,-7.335) {\setlength{\parskip}{5pt}%
-      \fitem{Frozen checkpoints transferred zero-shot}
-      \fitem{Scale-free $A_h$ and $\tau_b$ kept apart from recalibration}
-      \fitem{\color{gbrick}Raw MAE masks a calibration shift that cross-fitted L1 recalibration exposes}\par};
-    % ---------------------------------------------------------------- Gate 1 glyph
-    \begin{scope}[shift={(4.77,-3.75)}]
-      \node[tag, anchor=west] at (0.12,2.66) {minimal bridge};
-      \node[tag, anchor=west] at (0.12,1.3) {redundant cycle};
-      \foreach \y in {1.85,0.6} {
-        \draw[comp] (0.2,\y-0.36) rectangle (1.1,\y+0.36);
-        \draw[comp] (1.7,\y-0.36) rectangle (2.6,\y+0.36);
-      }
-      \fill[gnavy!12] (0.95,0.82) -- (1.85,0.82) -- (2.15,0.38) -- (0.65,0.38) -- cycle;
-      \foreach \y/\k in {1.85/u, 0.6/l} {
-        \node[src] (a1\k) at (0.35,\y+0.22) {}; \node[src] (a2\k) at (0.95,\y+0.22) {};
-        \node[cnd] (ac\k) at (0.65,\y-0.22) {};
-        \node[cnd] (b1\k) at (1.85,\y+0.22) {}; \node[cnd] (b2\k) at (2.45,\y+0.22) {};
-        \node[src] (bs\k) at (2.15,\y-0.22) {};
-        \draw[intra] (a1\k) -- (ac\k) -- (a2\k);
-        \draw[intra] (b1\k) -- (bs\k) -- (b2\k);
-      }
-      \draw[gbrick, line width=0.9pt, dash pattern=on 2.2pt off 1.6pt] (a2u) -- (b1u);
-      \node[lab, text=gbrick, anchor=south] at (1.4,2.19) {$h_e = 1$};
-      \draw[gnavy, line width=0.9pt] (a2l) -- (b1l);
-      \draw[gnavy, line width=0.9pt] (bsl) -- (acl);
-      \node[lab, text=gnavy] at (1.4,0.6) {$\Delta q \ge 1$};
-    \end{scope}
-    % ---------------------------------------------------------------- Gate 2 glyph
-    \begin{scope}[shift={(13.74,-3.75)}]
-      \foreach \y/\name in {2.05/Original, 1.45/Matched, 0.85/Purged}
-        \node[lab, text=black!85, anchor=west] at (0.1,\y) {\name};
-      \fill[gnavy] (1.0,1.9) rectangle (1.72,2.2);
-      \fill[gbrick] (1.72,1.9) rectangle (2.0,2.2);
-      \fill[gnavy] (1.0,1.3) rectangle (1.72,1.6);
-      \foreach \x in {1.12,1.32,1.52} \fill[white] (\x,1.28) rectangle (\x+0.09,1.62);
-      \fill[gbrick] (1.72,1.3) rectangle (2.0,1.6);
-      \fill[gnavy] (1.0,0.7) rectangle (1.72,1.0);
-      \draw[gbrick, line width=0.5pt, dash pattern=on 1.5pt off 1pt] (1.74,0.72) rectangle (1.98,0.98);
-      \node[lab, text=gbrick, anchor=south] at (1.86,2.28) {overlap};
-      \fill[gslate] (2.2,0.7) rectangle (2.6,2.2);
-      \fill[gslate] (2.31,2.3) rectangle (2.49,2.44);
-      \draw[gslate, line width=0.7pt] (2.345,2.44) -- (2.345,2.5) arc[start angle=180, end angle=0, radius=0.055] -- (2.455,2.44);
-      \node[tag, anchor=north] at (1.5,0.55) {training arms};
-      \node[tag, anchor=north] at (2.4,0.55) {test};
-    \end{scope}
-    % ---------------------------------------------------------------- Gate 3 glyph
-    \begin{scope}[shift={(4.77,-8.75)}]
-      \node[tag, align=center] at (0.95,2.62) {Equal-\\[-1pt]Family};
-      \node[tag, align=center] at (2.05,2.62) {Equal-\\[-1pt]Cluster};
-      \foreach \r in {1,...,5} {
-        \fill[gslate!35] (0.95,2.45-0.2*\r) circle (0.035);
-        \fill[gslate!35] (2.05,2.45-0.2*\r) circle (0.035);
-      }
-      \draw[gnavy, line width=0.9pt] (0.95,2.05) -- (2.05,1.65);
-      \draw[gbrick, line width=0.9pt] (0.95,1.45) -- (2.05,2.25);
-      \foreach \p in {(0.95,2.05),(2.05,1.65)} \fill[gnavy] \p circle (0.06);
-      \foreach \p in {(0.95,1.45),(2.05,2.25)} \fill[gbrick] \p circle (0.06);
-      \node[lab, text=gnavy, anchor=east] at (0.84,2.05) {B4 (2nd)};
-      \node[lab, text=gbrick, anchor=east] at (0.84,1.45) {M1 (5th)};
-      \node[lab, text=gbrick, anchor=west] at (2.16,2.25) {1st};
-      \node[lab, text=gnavy, anchor=west] at (2.16,1.65) {4th};
-      \node[tag, anchor=west] at (0.12,1.1) {singleton leverage $\Lambda_{10}$};
-      \fill[gbrick] (0.15,0.66) rectangle (1.95,0.88);
-      \node[lab, text=white, anchor=west] at (0.21,0.77) {Equal-Family};
-      \node[lab, text=gbrick, anchor=west] at (2.01,0.77) {$692\times$};
-      \fill[gnavy] (0.15,0.28) rectangle (0.26,0.5);
-      \node[lab, text=gnavy, anchor=west] at (0.33,0.39) {$42.5\times$ (EB at $\hat\tau^2_{\mathrm{DL}}$)};
-    \end{scope}
-    % ---------------------------------------------------------------- Extension glyph
-    \begin{scope}[shift={(13.74,-8.75)}]
-      \draw[gslate, line width=0.6pt, -{Stealth[length=3pt,width=2.6pt]}] (0.42,0.42) -- (2.62,0.42);
-      \draw[gslate, line width=0.6pt, -{Stealth[length=3pt,width=2.6pt]}] (0.42,0.42) -- (0.42,2.62);
-      \node[tag, anchor=north] at (1.52,0.32) {observed};
-      \node[tag, anchor=south, rotate=90] at (0.3,1.52) {predicted};
-      \draw[gslate!70, line width=0.6pt, dash pattern=on 2pt off 1.5pt] (0.42,0.42) -- (2.45,2.45);
-      \draw[gbrick, line width=0.8pt] (0.6,1.4825) -- (2.45,2.315);
-      \foreach \x in {0.75,1.15,1.55} {
-        \draw[gslate!70, line width=0.5pt, -{Stealth[length=2.4pt,width=2.2pt]}]
-          (\x,{1.55+0.45*(\x-0.75)-0.08}) -- (\x,\x+0.09);
-      }
-      \foreach \x in {0.75,1.15,1.55,1.95,2.35} {
-        \fill[gbrick] (\x,{1.55+0.45*(\x-0.75)}) circle (0.055);
-        \fill[gnavy] (\x,\x) circle (0.055);
-      }
-      \node[lab, text=gbrick, anchor=west] at (0.5,2.56) {zero-shot: ranks kept};
-      \node[lab, text=gnavy, anchor=west] at (1.5,0.78) {L1 affine};
-    \end{scope}
-    % ---------------------------------------------------------------- flow
-    \draw[flow] (7.72,-2.335) -- (8.97,-2.335);
-    \draw[flow, rounded corners=5pt] (12.83,-4.05) -- (12.83,-4.525) -- (3.86,-4.525) -- (3.86,-5.0);
-    \draw[flow] (7.72,-7.335) -- (8.97,-7.335);
+      hdr/.style={font=\sffamily\bfseries\scriptsize, text=gnavy, anchor=west, inner sep=0pt},
+      stepbox/.style={draw=gnavy, line width=0.65pt, fill=white, rounded corners=2.5pt,
+                      minimum width=6.55cm, minimum height=1.50cm, anchor=west},
+      exstrip/.style={fill=gice, rounded corners=1.5pt, inner sep=2.2pt,
+                      font=\sffamily\tiny, text=gslate, text width=6.25cm, align=flush left},
+      gate/.style={diamond, aspect=1.55, draw=gnavy, line width=0.65pt, fill=gice,
+                   inner sep=1.2pt, font=\sffamily\bfseries\tiny, align=center, text=gnavy},
+      failbox/.style={draw=gbrick, line width=0.6pt, fill=gbrick!6, rounded corners=2pt,
+                      font=\sffamily\tiny, text=gbrick, text width=2.15cm, align=left, inner sep=2.5pt},
+      cantbox/.style={draw=gslate!60, dashed, line width=0.55pt, fill=gslate!5, rounded corners=2pt,
+                      font=\sffamily\tiny, text=gslate!95!black, text width=4.35cm, align=left, inner sep=3pt},
+      pass/.style={-{Stealth[length=4pt,width=3.6pt]}, line width=0.8pt, draw=ggreen},
+      fail/.style={-{Stealth[length=4pt,width=3.6pt]}, line width=0.7pt, draw=gbrick},
+      link/.style={-{Stealth[length=3.5pt,width=3pt]}, line width=0.65pt, draw=gnavy},
+      dlink/.style={dashed, line width=0.5pt, draw=gslate!65}]
+    % Column headers
+    \node[hdr] at (0.0, 0.45) {Abstract Protocol \& Worked Example};
+    \node[hdr] at (7.15, 0.45) {Gate \& Table~\ref*{tab:failure_taxonomy} Action};
+    \node[hdr, text=gbrick] at (12.15, 0.45) {Cannot Certify (Table~\ref*{tab:can_cannot})};
+
+    % Input banner
+    \node[draw=gslate, fill=gslate!10, rounded corners=2pt, font=\sffamily\bfseries\tiny,
+          text=gnavy, minimum width=6.55cm, inner sep=2.5pt, anchor=west] (inp) at (0.0, 0.0)
+          {Inputs: Multi-source tabular benchmark + frozen out-of-fold predictions};
+
+    % --- Row 1: Step 1 (Gate 1)
+    \node[stepbox] (s1) at (0.0, -1.25) {};
+    \fill[gnavy] (0.0,-0.50) rectangle (6.55,-0.92);
+    \node[anchor=west, text=white, font=\sffamily\bfseries\tiny] at (0.12,-0.71)
+          {Step 1 (Gate 1): Source$\times$Condition Connectivity (Thms.~\ref*{thm:bridge}, \ref*{thm:ftest})};
+    \node[exstrip, anchor=north west] at (0.12,-0.98)
+          {\textbf{Ex:} \texttt{PNPLA3} $8\times16$, $K{=}2, q{=}8$, budget $1$; cut edge $h_e{=}1$ blind\\{\ttfamily\color{gnavy}sirna-audit}};
+    \node[gate] (d1) at (7.95, -1.25) {$K{=}1$?\\$q{\ge}1$?};
+    \node[failbox, anchor=west] (f1) at (9.45, -1.25) {\textbf{T6:} Withhold cross-comp.\ attrib.; add $K{-}1$ anchors + cycle};
+    \node[cantbox, anchor=west] (c1) at (12.15, -1.25) {\textbf{Gate 1:} Estimability $\neq$ biological comparability across platforms/doses.};
+
+    % --- Row 2: Step 2-3 (Gate 2)
+    \node[stepbox] (s2) at (0.0, -3.15) {};
+    \fill[gnavy] (0.0,-2.40) rectangle (6.55,-2.82);
+    \node[anchor=west, text=white, font=\sffamily\bfseries\tiny] at (0.12,-2.61)
+          {Steps 2--3 (Gate 2): Contract Clean $\parallel$ Split Purge (Eqs.~\ref*{eq:pmin}--\ref*{eq:audit_decomp})};
+    \node[exstrip, anchor=north west] at (0.12,-2.88)
+          {\textbf{Ex:} $49.82\%$ rows $>300.39$\,pp (\texttt{S0}); $P_{\min}{=}34{,}406{\equiv}$Purge\\{\ttfamily\color{gnavy}tabular-audit}};
+    \node[gate] (d2) at (7.95, -3.15) {Isol.\&\\$P_{\min}$?};
+    \node[failbox, anchor=west] (f2) at (9.45, -3.15) {\textbf{T6:} Withhold isolation or narrow scope (e.g.\ sense overlap)};
+    \node[cantbox, anchor=west] (c2) at (12.15, -3.15) {\textbf{Gate 2:} 3-arm is deletion-policy contrast only; inner fit counts unmatched (up to 1,665 rows) $\Rightarrow$ no pure leakage isolation.};
+
+    % --- Row 3: Step 4 (Gate 3)
+    \node[stepbox] (s3) at (0.0, -5.05) {};
+    \fill[gnavy] (0.0,-4.30) rectangle (6.55,-4.72);
+    \node[anchor=west, text=white, font=\sffamily\bfseries\tiny] at (0.12,-4.51)
+          {Step 4 (Gate 3): Pre-Lock Leverage (Eq.~\ref*{eq:cov_identity}, Prop.~\ref*{prop:eb})};
+    \node[exstrip, anchor=north west] at (0.12,-4.78)
+          {\textbf{Ex:} \texttt{FAM\_10} $691.96\times \to 42.48\times$ (EB); \texttt{M1} 5th$\leftrightarrow$1st; CI loses margin\\{\ttfamily\color{gnavy}sap-eval}};
+    \node[gate] (d3) at (7.95, -5.05) {$\Lambda_g$ cap?\\Order/CI?};
+    \node[failbox, anchor=west] (f3) at (9.45, -5.05) {\textbf{T6:} Report LOFO/EB curve; split order, decision \& scope};
+    \node[cantbox, anchor=west] (c3) at (12.15, -5.05) {\textbf{Gate 3:} Pre-lock leverage flags priority targets, not upstream parser bugs; EB bounds leverage only, not inferential error.};
+
+    % --- Row 4: Step 5 (External Validity)
+    \node[stepbox, dashed, draw=gslate] (s4) at (0.0, -6.95) {};
+    \fill[gslate] (0.0,-6.20) rectangle (6.55,-6.62);
+    \node[anchor=west, text=white, font=\sffamily\bfseries\tiny] at (0.12,-6.41)
+          {Step 5 (Extension): Zero-Shot Concordance $\parallel$ L1 Recalibration};
+    \node[exstrip, anchor=north west] at (0.12,-6.68)
+          {\textbf{Ex:} \texttt{siRBench} ($N_B{=}4{,}094$): \texttt{M2} $A_h{=}0.6256$, affine $+4.03$\,pp\\{\ttfamily\color{gnavy}sap\_evaluator}};
+    \node[gate] (d4) at (7.95, -6.95) {Ranks $\parallel$\\Calib.?};
+    \node[failbox, anchor=west] (f4) at (9.45, -6.95) {\textbf{T6:} Separate zero-shot $A_h/\tau_b$ from cross-fitted L1 MAE};
+    \node[cantbox, anchor=west] (c4) at (12.15, -6.95) {\textbf{Extension:} Cross-fitted recalibration does not certify transferability to unseen studies.};
+
+    % Output verdict banner
+    \node[draw=ggreen, line width=0.75pt, fill=ggreen!8, rounded corners=2pt,
+          font=\sffamily\bfseries\tiny, text=ggreen!90!black, minimum width=6.55cm,
+          inner sep=3pt, anchor=west] (out) at (0.0, -8.35)
+          {Survival Verdict: Pairwise Order $\mid$ Margin Decision $\mid$ Certified Scope};
+
+    % Flow arrows
+    \draw[link] (inp.south) -- (s1.north);
+    \foreach \i in {1,2,3,4} {
+      \draw[link] (s\i.east) -- (d\i.west);
+      \draw[fail] (d\i.east) -- node[above, font=\sffamily\tiny, text=gbrick, inner sep=1pt] {No} (f\i.west);
+      \draw[dlink] (f\i.east) -- (c\i.west);
+    }
+    % Pass vertical transitions (green)
+    \draw[pass] (d1.south) -- node[right, font=\sffamily\tiny, text=ggreen, inner sep=1.5pt] {Pass} ++(0,-0.22) -| (3.275, -2.40);
+    \draw[pass] (d2.south) -- node[right, font=\sffamily\tiny, text=ggreen, inner sep=1.5pt] {Pass} ++(0,-0.22) -| (3.275, -4.30);
+    \draw[pass] (d3.south) -- node[right, font=\sffamily\tiny, text=ggreen, inner sep=1.5pt] {Pass} ++(0,-0.22) -| (3.275, -6.20);
+    \draw[pass] (d4.south) -- node[right, font=\sffamily\tiny, text=ggreen, inner sep=1.5pt] {Pass} ++(0,-0.22) -| (out.north);
   \end{tikzpicture}
-  \caption{\textbf{Three-Gate Audit Protocol and External Validity Extension.} A ranking on \texttt{CMsiRNAdb} (Benchmark~A) is scrutinized through Gate~1 (observation-design identifiability), Gate~2 (leakage-audited splits), and Gate~3 (estimand sensitivity), and frozen models are checked out of domain on Zenodo v4 \texttt{siRBench} (Benchmark~B, dashed). Glyphs: Gate~1, minimal spanning bridge (dashed cut edge, $h_e = 1$; Theorem~\ref{thm:resist}) versus redundant cycle ($\Delta q \ge 1$; Theorem~\ref{thm:ftest}); Gate~2, \texttt{Original}, \texttt{Matched}, and \texttt{Purged} training arms (red: overlapping rows) on one locked test set; Gate~3, original-parser \texttt{M1}--\texttt{B4} rank reversal (Table~\ref{tab:all5_ranks}) and singleton leverage $\Lambda_{10}$ ($691.96\times \to 42.48\times$ at $\hat\tau^2_{\mathrm{DL}}$; Proposition~\ref{prop:eb}); Extension, monotone zero-shot predictions recalibrated via L1 affine fits. Red items name each exposed failure mode.}
+  \caption{\textbf{Dual-Track Five-Step Audit Flowchart and Certification Boundaries.} Left track pairs the domain-agnostic protocol and mathematical certificates with the \texttt{CMsiRNAdb}/\texttt{siRBench} worked example. Middle diamonds route passing checks (green) forward and failures (red) to Table~\ref{tab:failure_taxonomy} action categories. Right column states what each gate cannot certify (Table~\ref{tab:can_cannot}). Reference CLI commands: \texttt{sirna-audit bipartite}, \texttt{tabular-audit duplicates}, \texttt{sap-eval leverage}, and Python API \texttt{sap\_evaluator.transfer} (Supplementary Note~S3).}
   \label{fig:framework}
-  \par{\raggedright\footnotesize\textbf{Alt text:} Three checks address source attribution, overlap and weighting. A separate panel tests transfer to an external dataset.\par}
+  \par{\raggedright\footnotesize\textbf{Alt text:} Dual-track flowchart of five audit steps with pass/fail gates, Table 6 failure actions, and a right-hand column listing what each gate cannot certify.\par}
 \end{figure}
 
 % =========================================================================
@@ -302,7 +271,7 @@ All primary hypotheses, margins, and resampling streams were locked in a pre-unb
 Our five-model ladder acts as a capacity-controlled measurement instrument rather than a leaderboard contest, crossing 2 tracks (Track~1: leave-family-out; Track~2: within-family cluster-blocked) $\times$ 5 folds $\times$ 9 prime seeds (\texttt{101..139}) under identical optimization (\texttt{SmoothL1Loss}($\beta=0.08$), \texttt{AdamW} $\mathrm{lr}=1.5\times10^{-3}$, weight decay $10^{-3}$, 40 epochs, cosine schedule, batch size 256, 15\% 15-mer-isolated inner validation; architecture table in Supplementary Table~\ref{tab:capacity}). Positional models consume identical $[50, 22]$ duplex tensors while \texttt{B3\_MLP\_SeqMod} (18,049 params) consumes a 72-d summary. \texttt{M3\_ModGNN\_NoCrossEdge} matches \texttt{B4\_Pos1D\_SeqMod} exactly in active parameters (56,194) and pre-pooling reach (7\,nt), whereas \texttt{M1\_ModGNN\_Full} adds cross-strand R-GCN edges~\cite{schlichtkrull2018modeling} jointly with $+24{,}576$ active parameters (3-hop duplex reach), making \texttt{M1$-$M3} a joint architecture ablation. \texttt{M2\_ModGNN\_NoMod} zeroes the 11 node-level chemical channels (\texttt{[5:16]}) and merges \texttt{BACKBONE\_PS} into \texttt{BACKBONE\_PO} after per-relation degree normalization, so we treat \texttt{M2} as \emph{node-modification-masked} rather than strictly modification-blind.
 
 \paragraph{Conditional Confirmatory Rule.}
-For the two primary Track~1 contrasts $j\in\{1,2\}$ (\texttt{M1$-$B4}, \texttt{M1$-$M3}), the confirmatory estimand is the conditional expected seed-level contrast $d_j(H) = \mathbb{E}_U[D_j \mid H]$ given frozen benchmark $H$ under Equal-Family weighting. Under i.i.d.\ Gaussian paired seed differences ($R=9$), two-sided 97.5\% marginal intervals ($t_{8,0.9875} = 2.7515236$) give Bonferroni simultaneous 95\% coverage against practical margin $\delta_0 = 0.50\text{ pp}$: $L_j > +0.50$ establishes \texttt{MATERIAL\_INFERIORITY}, $U_j < -0.50$ \texttt{MATERIAL\_SUPERIORITY}, $[L_j,U_j]\subset(-0.50,+0.50)$ \texttt{PRACTICAL\_EQUIVALENCE}, and otherwise \texttt{INCONCLUSIVE}.
+For the two primary Track~1 contrasts $j\in\{1,2\}$ (\texttt{M1$-$B4}, \texttt{M1$-$M3}), the confirmatory estimand is the conditional expected seed-level contrast $d_j(H) = \mathbb{E}_U[D_j \mid H]$ given frozen benchmark $H$ under Equal-Family weighting. Under i.i.d.\ Gaussian paired seed differences ($R=9$), two-sided 97.5\% marginal intervals ($t_{8,0.9875} = 2.7515236$) give Bonferroni simultaneous 95\% coverage against practical margin $\delta_0 = 0.50\text{ pp}$ (chosen well below typical within-batch experimental noise in siRNA silencing assays, where replicate measurements of identical duplexes under the same key span a median range of $11.46\text{ pp}$; Supplementary Note~S1.1): $L_j > +0.50$ establishes \texttt{MATERIAL\_INFERIORITY}, $U_j < -0.50$ \texttt{MATERIAL\_SUPERIORITY}, $[L_j,U_j]\subset(-0.50,+0.50)$ \texttt{PRACTICAL\_EQUIVALENCE}, and otherwise \texttt{INCONCLUSIVE}.
 
 \paragraph{Estimand Algebra and Leverage-Bounded EB Weighting.}
 Let $n_g$ and $d_g$ denote row count and paired MAE contrast for family $g\in\{1,\dots,G\}$, with $\bar n = N/G$. Equal-Row averages over observed rows. Equal-Family gives each inferred family the same share regardless of filing volume, and Equal-Cluster gives each sequence cluster the same share. Three identities govern weighting reversals and single-family leverage (derivations in Supplementary Notes~S2.5--S2.7):
@@ -468,12 +437,12 @@ All four intervals reweight the same frozen Track~1 predictions without refittin
 
 Complete 45-family LOFO diagnostics on the frozen predictions isolate one extreme-leverage singleton: \texttt{FAM\_10} ($n_{10}=1$, $0.0032\%$ of rows) receives $1/45 = 2.22\%$ Equal-Family weight, an amplification of $\Lambda_{10} = 31{,}138/45 \approx 692\times$ (Eq.~\ref{eq:lofo}). Deleting \texttt{FAM\_10} cuts \texttt{M1$-$B4} by 68.6\% ($+1.1357 \to +0.357\text{ pp}$, $[-0.105, +0.819]$, \texttt{INCONCLUSIVE}; implied $d_{10} = +35.41\text{ pp}$) and \texttt{M1$-$M3} by 53.7\% ($+1.0820 \to +0.501\text{ pp}$, $[+0.103, +0.900]$, \texttt{INCONCLUSIVE}; $d_{10} = +26.64\text{ pp}$). By the Binomial multiplicity law (Eq.~\ref{eq:binom}), \texttt{FAM\_10} alone accounts for 74.25\% (\texttt{M1$-$B4}) and 67.40\% (\texttt{M1$-$M3}) of family-only bootstrap variance; both margins survive 37/45 family deletions but only 2/9 seed deletions (detailed draw breakdown in Supplementary Note~S4.3).
 
-Applying Proposition~\ref{prop:eb} post hoc across the same 135 frozen Track~1 fits without refitting (full grid and curve in Supplementary Table~\ref{tab:eb}, Figure~\ref{fig:eb}, and Note~S4.3) confirms three effects. First, at the DerSimonian--Laird~\cite{dersimonian1986meta} estimate $\hat\tau^2_{\mathrm{DL}} = 0.051497$, \texttt{FAM\_10}'s leverage drops from $691.96\times$ to $42.48\times$ (share $2.2222\% \to 0.1364\%$). Second, observed 20,000-draw family-bootstrap widths narrow by $52.2\%$ for \texttt{M1$-$B4} ($3.403 \to 1.627\text{ pp}$) and $43.8\%$ for \texttt{M1$-$M3} ($2.719 \to 1.529\text{ pp}$). Third, estimand sensitivity persists: at $\hat\tau^2_{\mathrm{DL}}$ both contrasts shrink to span zero ($+0.2578\text{ pp}$ $[-0.1559, +0.6715]$ for \texttt{M1$-$B4}; $+0.2419\text{ pp}$ $[-0.1513, +0.6352]$ for \texttt{M1$-$M3}; simultaneous $t_8$ coverage is pointwise at fixed $\tau^2$ and omits weight-estimation uncertainty).
+Applying Proposition~\ref{prop:eb} post hoc across the same 135 frozen Track~1 fits without refitting (full grid and curve in Supplementary Table~\ref{tab:eb}, Figure~\ref{fig:eb}, and Note~S4.3) confirms three effects. First, at the DerSimonian--Laird~\cite{dersimonian1986meta} estimate $\hat\tau^2_{\mathrm{DL}} = 0.051497$, \texttt{FAM\_10}'s leverage drops from $691.96\times$ to $42.48\times$ (share $2.2222\% \to 0.1364\%$; computed at full internal precision, the exact leverage-cap inverse for $\Lambda_{10} \le 42.48$ is $\tau^2 = 0.05149586804068377$, whereas evaluating at the six-decimal rounded DL estimate $0.051497$ yields unrounded leverage $42.4808\times$; Supplementary Note~S4.3). Second, observed 20,000-draw family-bootstrap widths narrow by $52.2\%$ for \texttt{M1$-$B4} ($3.403 \to 1.627\text{ pp}$) and $43.8\%$ for \texttt{M1$-$M3} ($2.719 \to 1.529\text{ pp}$). Third, estimand sensitivity persists: at $\hat\tau^2_{\mathrm{DL}}$ both contrasts shrink to span zero ($+0.2578\text{ pp}$ $[-0.1559, +0.6715]$ for \texttt{M1$-$B4}; $+0.2419\text{ pp}$ $[-0.1513, +0.6352]$ for \texttt{M1$-$M3}; simultaneous $t_8$ coverage is pointwise at fixed $\tau^2$ and omits weight-estimation uncertainty).
 
 \subsection{External Validity on Authoritative \texttt{siRBench} (\texorpdfstring{$N=4{,}098$}{N=4,098})}
 \label{sec:res_extb}
 
-Outside the three core gates, SAP~\S12 designated three models (\texttt{M1}, \texttt{M2}, \texttt{B4}) for frozen zero-shot transfer before accessing \texttt{siRBench} labels. Re-running Track~1 training (135 fits) reproduced archived OOF MAEs within $\max|\Delta\mathrm{MAE}| = 0.0246\text{ pp}$ ($\mathrm{mean}|\Delta\mathrm{MAE}| = 0.0006\text{ pp}$). All 45 checkpoints per model were evaluated zero-shot on strictly 15-mer-disjoint Zenodo v4 \texttt{siRBench} ($N_B = 4{,}094$; fixing $\log_{10}(\mathrm{dose})=0$ and canonical unmodified 19-nt complements; Table~\ref{tab:extb}, Figure~\ref{fig:extb}). Zero-shot prediction requires no target-label fitting, whereas concordance scoring ($A_h$, $\tau_b$) necessarily uses the held-out target outcomes; only the separate supervised recalibration step fits $y \approx a + b\hat y$ ($b \ge 0$, L1 loss) within 15-mer cluster-blocked 5-fold cross-fitting.
+Outside the three core gates, SAP~\S12 designated three models (\texttt{M1}, \texttt{M2}, \texttt{B4}) for frozen zero-shot transfer before accessing \texttt{siRBench} labels. Re-running Track~1 training (135 fits) reproduced archived OOF MAEs within $\max|\Delta\mathrm{MAE}| = 0.0246\text{ pp}$ ($\mathrm{mean}|\Delta\mathrm{MAE}| = 0.0006\text{ pp}$). All 45 checkpoints per model were evaluated zero-shot on strictly 15-mer-disjoint Zenodo v4 \texttt{siRBench} ($N_B = 4{,}094$; fixing $\log_{10}(\mathrm{dose})=0$ and canonical unmodified 19-nt complements; Table~\ref{tab:extb}, Figure~\ref{fig:extb}). Zero-shot prediction requires no target-label fitting, whereas concordance scoring ($A_h$, $\tau_b$) necessarily uses the held-out target outcomes: within each eligible stratum $h$, among unequal-outcome pairs ($y_i \neq y_j$), $A_h = (C_h + \tfrac{1}{2}T_{p,h}) / (C_h + D_h + T_{p,h})$ counts concordant ($C_h$), discordant ($D_h$), and prediction-tied ($T_{p,h}$) pairs (excluding outcome ties and averaging equally over eligible strata, so a constant predictor scores $0.5$); only the separate supervised recalibration step fits $y \approx a + b\hat y$ ($b \ge 0$, L1 loss) within 15-mer cluster-blocked 5-fold cross-fitting.
 
 \begin{table}[t]
   \centering
@@ -543,9 +512,9 @@ Arithmetic 45-family decomposition assigns $70.4\%$ of the \texttt{M1$-$B4} Equa
 % =========================================================================
 
 \paragraph{When do benchmark rankings survive scrutiny?}
-A pair retains its order if the same model has lower loss throughout. A full ranking requires every pair to do so in a fixed field. Adding single-run references \texttt{B0}--\texttt{B2} to Table~\ref{tab:all5_ranks} moves \texttt{M1} from 5/4/1 of five to 6/5/1 of eight (family/row/cluster), yet all original pairwise contrasts are unchanged. Among five eligible third-party \texttt{siRBench} predictors, the MAE leader survives reweighting even though second and third place swap (Supplementary Table~\ref{tab:sirbench_thirdparty}).
+A pair retains its order if the same model has lower loss throughout. A full ranking requires every pair to do so in a fixed field. Adding single-run references \texttt{B0}--\texttt{B2} to Table~\ref{tab:all5_ranks} moves \texttt{M1} from 5/4/1 of five to 6/5/1 of eight (family/row/cluster), yet all original pairwise contrasts are unchanged; during review, an independent NumPy-only reimplementation (\texttt{bench-audit v0.1.0}) reproduced Table~\ref{tab:all5_ranks} to four decimals and the 6/5/1 candidate-set ranks on the public frozen OOF archives. Among five eligible third-party \texttt{siRBench} predictors, the MAE leader survives reweighting even though second and third place swap (Supplementary Table~\ref{tab:sirbench_thirdparty}).
 \par \emph{Statistical decision.} A decision survives if reapplying the prespecified interval rule and margin gives the same classification under every stated check. For \texttt{M1$-$B4}, switching to Equal-Row MAE preserves the order but loses the material-inferiority decision. Switching to Equal-Cluster MAE reverses the order without establishing material superiority (Table~\ref{tab:gate3}). Only the two locked primary comparisons under Equal-Family weighting were confirmatory.
-\par \emph{Scope.} Two distinct conjugates shared a normalized key. Equal-Family weighting amplified the resulting singleton's contribution roughly $692\times$. Its leverage was calculable from fixed group sizes, but the parser defects were discovered after unblinding. Under the 48-family grouping the lower limits for both primary contrasts fall below $+0.50\text{ pp}$. After joint parser repair both Equal-Family point estimates change sign and both intervals include zero (Table~\ref{tab:locked_vs_repaired}). Preserve the historical verdict and state which representations, splits and estimands support it.
+\par \emph{Scope.} Two distinct conjugates shared a normalized key. Equal-Family weighting amplified the resulting singleton's contribution roughly $692\times$. Its leverage was calculable from fixed group sizes, but the parser defects were discovered after unblinding. Under the 48-family grouping the lower limits for both primary contrasts fall below $+0.50\text{ pp}$. After joint parser repair both Equal-Family point estimates change sign and both intervals include zero (Table~\ref{tab:locked_vs_repaired}). Preserve the historical verdict and state which representations, splits and estimands support it (Table~\ref{tab:can_cannot}).
 
 \begin{table}[t]
   \centering
@@ -569,6 +538,24 @@ A pair retains its order if the same model has lower loss throughout. A full ran
   \end{tabularx}
 \end{table}
 
+\begin{table}[t]
+  \centering
+  \scriptsize
+  \setlength{\tabcolsep}{4pt}
+  \caption{\textbf{Certification Boundaries Across Audit Gates (Can vs.\ Cannot Certify).} Summarizes what each gate establishes and the scope limits it cannot close.}
+  \label{tab:can_cannot}
+  \begin{tabularx}{\textwidth}{@{}lXX@{}}
+    \toprule
+    \textbf{Stage} & \textbf{Can Certify} & \textbf{Cannot Certify} \\
+    \midrule
+    Gate~1 (Design) & Component count $K$, minimum anchor budget $K-1$, cycle rank $q$, cut-edge blindness ($h_e = 1$), and exact homoscedastic $F_W$ test. & Biological comparability across platforms, cell lines, or non-molar doses; estimability $\neq$ biological comparability. \\
+    Gate~2 (Splits) & Exact contamination filtering, declared-relation isolation, and purge minimality ($\mathrm{RealizedPurge} = P_{\min}$). & Pure leakage isolation in three-arm neural contrasts; inner-validation fitting counts are unmatched across arms (differing by up to 1,665 rows), yielding a deletion-policy contrast only. \\
+    Gate~3 (Estimands) & Pre-lock group-size leverage $\Lambda_g(\tau)$, exact row-vs-macro covariance shifts (Eq.~\ref{eq:cov_identity}), LOFO influence, and leverage-bounded EB weights. & Automatic detection of upstream representation or parser bugs; Proposition~\ref{prop:eb} bounds leverage and shares only, not inferential error or bootstrap widths. \\
+    Extension (Transfer) & Scale-free zero-shot concordance ($A_h, \tau_b$) and cross-fitted L1 calibration masking on the observed target panel. & Unseen-study transferability or future external calibration accuracy beyond the audited target panel. \\
+    \bottomrule
+  \end{tabularx}
+\end{table}
+
 \paragraph{Executable Five-Step Problem Solving Protocol.}
 Use Table~\ref{tab:failure_taxonomy} before training (Steps~1--3), locking the evaluation (Step~4) and external transfer (Step~5).
 \begin{enumerate}\itemsep2pt
@@ -586,7 +573,7 @@ The protocol combines commands, Python APIs and study scripts at \url{https://gi
 On retrospective benchmarks, these checks diagnose threats to a specific claim. Theorem~\ref{thm:bridge}'s anchor budgets apply prospectively. Our empirical case study spans one domain, two corpora, and five compact model families (18,049--80,770 active parameters) used as controlled instruments. We excluded pretrained \texttt{OligoFormer} (lacks modification/dose channels; pretraining overlaps \texttt{siRBench}~\cite{bai2024oligoformer,tzimotoudis2026sirbench}), and foundation baselines (\texttt{TabPFN}, \texttt{BERT-siRNA}) are absent from \texttt{siRBench} v4 \texttt{baselines-v1}, as evaluated here. Whether these patterns hold in other domains, for large pretrained models or for wider performance gaps remains open. Statistically, Theorem~\ref{thm:ftest} assumes homoscedastic Gaussian replicate errors, EB interval narrowing is empirical, confirmatory intervals condition on $H$, neural Family-Macro three-arm contrasts have limited power, and the Windows 31,138-row roster differs by one \texttt{PNPLA3}/\texttt{FAM\_12} row from Linux 31,139 (Supplementary Note~S1.1). Finally, future duplex benchmarks should apply joint antisense--sense 15-mer clustering and specify canonical deduplication tie-breaks plus explicit length/token bounds (Section~\ref{sec:res_forensics}).
 
 \paragraph{Data and Code Availability.}
-The \url{https://github.com/MatFaye/lab} repository provides the SAP, code, proofs and RTX~4080 outputs. Zenodo archives \texttt{v1.2.2} (DOI \texttt{10.5281/\allowbreak zenodo.25652557}, concept \texttt{10.5281/\allowbreak zenodo.25621488}). Later \texttt{main} additions include \texttt{v1.2.7} audits, provenance ledgers and Arm~A/B OOF replays [\texttt{80a5356c...}]. Inputs are public \texttt{CMsiRNAdb}~\cite{he2026cmsirnadb} and \texttt{siRBench} v4 (\texttt{10.5281/\allowbreak zenodo.23457018}~\cite{tzimotoudis2026zenodo}). The reproducibility guide rebuilds the in-memory 30-cell \texttt{PNPLA3} design from the full export.
+The \url{https://github.com/MatFaye/lab} repository provides the SAP, code, proofs and RTX~4080 outputs. Zenodo archives \texttt{v1.2.2} (DOI \texttt{10.5281/\allowbreak zenodo.25652557}, concept \texttt{10.5281/\allowbreak zenodo.25621488}). Later \texttt{main} additions include \texttt{v1.2.7} audits, provenance ledgers and Arm~A/B OOF replays [\texttt{80a5356c...}]. An independent, domain-agnostic NumPy-only reimplementation used to cross-check Tables~\ref{tab:all5_ranks}--\ref{tab:gate3} and the Gate~1 census during review is available at \url{https://github.com/MatFaye/bench-audit} (\texttt{v0.1.0}, commit \texttt{363c79a}; source \texttt{f8564d8}). Inputs are public \texttt{CMsiRNAdb}~\cite{he2026cmsirnadb} and \texttt{siRBench} v4 (\texttt{10.5281/\allowbreak zenodo.23457018}~\cite{tzimotoudis2026zenodo}). The reproducibility guide rebuilds the in-memory 30-cell \texttt{PNPLA3} design from the full export.
 
 \paragraph{Acknowledgements and Use of Generative AI Tools.}
 LLM assistants (Google Gemini, Anthropic Claude, OpenAI GPT) assisted under author supervision with script/package implementation, unit tests, dual-implementation cross-checking, and technical copy-editing (Supplementary Note~S3). The authors conceived the study and take responsibility for the analyses and manuscript.
@@ -778,7 +765,72 @@ Table checks and unit tests run on CPU from the public repository (\url{https://
 \noindent\textbf{Scope and checkpoint note.} \texttt{make verify} reconciles the 801 selected numerical entries against the archived evaluation outputs, and \texttt{make test} exercises the released software; neither re-runs the GPU training grids. The Git repository distributes all 2.80~million frozen out-of-fold predictions (\texttt{stage5\_oof\_predictions.csv.gz}), split rosters, and complete PyTorch model and training code, but omits raw binary \texttt{.pt} checkpoint files; checkpoints can be regenerated from the two public corpora via the runners in \texttt{stage5\_top\_tier/} (including \texttt{run\_\allowbreak ext\_\allowbreak b\_\allowbreak all5\_\allowbreak unified\_\allowbreak replay.py}; reproduction tolerance $\le 0.0246\text{ pp}$ was verified across the 135 matched Track~1 fits of \texttt{M1}, \texttt{M2}, and \texttt{B4} on RTX~4080 CUDA; see \texttt{stage5\_top\_tier/README.md}).
 
 \paragraph{Software and editorial assistance.}
-The tools disclosed in the Acknowledgements assisted with code implementation, tests, consistency checks and language correction. The CPU workflow checks table identifiers, numerical transcriptions and figure references. The pre-lock command and the public outer-roster replay are separate checks. Neither reconstructs unobserved training assignments. OpenAI Codex also assisted with the post hoc Ridge sensitivity code and execution, the consistency review of the manuscript and editing the reporting of these results, the ordering and decision criteria, and figure descriptions.
+The tools disclosed in the Acknowledgements assisted with code implementation, tests, consistency checks and language correction. The CPU workflow checks table identifiers, numerical transcriptions and figure references (Figure~\ref{fig:provenance} separates external raw inputs and GPU grids from hash-verified archived outputs and one-command CPU verification). The pre-lock command and the public outer-roster replay are separate checks. Neither reconstructs unobserved training assignments. OpenAI Codex also assisted with the post hoc Ridge sensitivity code and execution, the consistency review of the manuscript and editing the reporting of these results, the ordering and decision criteria, and figure descriptions.
+
+\begin{figure}[ht]
+  \centering
+  \renewcommand{\thefigure}{S1}
+  \begin{tikzpicture}[
+      font=\sffamily\scriptsize, line cap=round, line join=round,
+      layer/.style={draw=gslate!60, rounded corners=3pt, line width=0.6pt},
+      box/.style={draw=gnavy, fill=white, rounded corners=2pt, line width=0.6pt,
+                  align=center, inner sep=3pt, font=\sffamily\tiny},
+      dbox/.style={draw=gslate, dashed, fill=gslate!5, rounded corners=2pt, line width=0.6pt,
+                   align=center, inner sep=3pt, font=\sffamily\tiny},
+      cbox/.style={draw=ggreen, fill=ggreen!6, rounded corners=2pt, line width=0.65pt,
+                   align=center, inner sep=3pt, font=\sffamily\tiny},
+      arr/.style={-{Stealth[length=4pt,width=3.4pt]}, line width=0.7pt, draw=gnavy},
+      darr/.style={-{Stealth[length=4pt,width=3.4pt]}, dashed, line width=0.65pt, draw=gslate}]
+    % Layer 1: External & GPU (not re-run in CI)
+    \draw[layer, dashed, fill=gslate!4] (0, 4.35) rectangle (16.6, 6.05);
+    \node[anchor=west, font=\sffamily\bfseries\tiny, text=gslate] at (0.2, 5.82)
+          {Layer 1: External Raw Corpora \& GPU Training (Not Re-run in CPU CI)};
+    \node[dbox, minimum width=7.5cm, minimum height=0.95cm] (raw) at (4.0, 5.05)
+          {\textbf{Public Source Data (outside git, CC BY-NC-ND, hash-pinned)}\\\texttt{CMsiRNAdb} 69.55\,MB TSV ($43{,}078$ IDs) \quad$\cdot$\quad Zenodo v4 \texttt{siRBench} ($N{=}4{,}098$)};
+    \node[dbox, minimum width=7.5cm, minimum height=0.95cm] (gpu) at (12.6, 5.05)
+          {\textbf{RTX~4080 GPU Training Grids (Not Re-run by \texttt{make all})}\\450 locked Track~1/2 fits + Ext.~A/B + post hoc Arm~A/B replays};
+
+    % Layer 2: Hash-verified archived artifacts in git
+    \draw[layer, fill=gice] (0, 2.25) rectangle (16.6, 3.85);
+    \node[anchor=west, font=\sffamily\bfseries\tiny, text=gnavy] at (0.2, 3.62)
+          {Layer 2: Hash-Verified Archived Artifacts in \texttt{MatFaye/lab} (Git + Zenodo)};
+    \node[box, minimum width=4.9cm, minimum height=0.88cm] (oof) at (2.75, 2.88)
+          {\textbf{Frozen OOF Predictions}\\\texttt{stage5\_oof\_predictions.csv.gz} (2.80M rows)};
+    \node[box, minimum width=4.9cm, minimum height=0.88cm] (ros) at (8.30, 2.88)
+          {\textbf{Split Rosters \& Certificates}\\Outer rosters + $G_{\mathrm{FC}}$ certificates (450 cells)};
+    \node[box, minimum width=4.9cm, minimum height=0.88cm] (man) at (13.85, 2.88)
+          {\textbf{Diagnostics \& SHA-256 Manifest}\\\texttt{v120\_out/}, \texttt{v127/manifest.csv} (39 files)};
+
+    % Layer 3: CPU recomputed one-command pipeline
+    \draw[layer, draw=ggreen!80, fill=ggreen!4] (0, -0.25) rectangle (16.6, 1.55);
+    \node[anchor=west, font=\sffamily\bfseries\tiny, text=ggreen!90!black] at (0.2, 1.32)
+          {Layer 3: CPU-Recomputed One-Command Verification Pipeline (\texttt{make all})};
+    \node[cbox, minimum width=3.75cm, minimum height=0.90cm] (v1) at (2.15, 0.45)
+          {\textbf{\texttt{make verify}}\\801/801 table entries\\39 manifest digests};
+    \node[cbox, minimum width=3.75cm, minimum height=0.90cm] (v2) at (6.25, 0.45)
+          {\textbf{\texttt{make test}}\\315/315 unit tests\\3 audited CLI packages};
+    \node[cbox, minimum width=3.75cm, minimum height=0.90cm] (v3) at (10.35, 0.45)
+          {\textbf{\texttt{make replay-oof}}\\450/450 OOF cells\\2 primary contrasts};
+    \node[cbox, minimum width=3.75cm, minimum height=0.90cm] (v4) at (14.45, 0.45)
+          {\textbf{\texttt{make verify-pdf}}\\59 prose claims\\vector-only rebuild};
+
+    % Clean orthogonal bus between layers (no arrows cross layer titles)
+    \draw[darr] (raw.east) -- (gpu.west);
+    \draw[darr] (raw.south) -- ++(0,-0.32) -| (oof.north);
+    \draw[darr] (gpu.south) -- ++(0,-0.32) -| (ros.north);
+    \draw[darr] (gpu.south) -- ++(0,-0.32) -| (man.north);
+    \draw[line width=0.7pt, draw=gnavy] (oof.south) -- (2.75, 1.92);
+    \draw[line width=0.7pt, draw=gnavy] (ros.south) -- (8.30, 1.92);
+    \draw[line width=0.7pt, draw=gnavy] (man.south) -- (13.85, 1.92);
+    \draw[line width=0.7pt, draw=gnavy] (2.15, 1.92) -- (14.45, 1.92);
+    \draw[arr] (2.15, 1.92) -- (v1.north);
+    \draw[arr] (6.25, 1.92) -- (v2.north);
+    \draw[arr] (10.35, 1.92) -- (v3.north);
+    \draw[arr] (14.45, 1.92) -- (v4.north);
+  \end{tikzpicture}
+  \caption{\textbf{Provenance and Verification Closure of \texttt{MatFaye/lab}.} Visualizes the three execution boundaries: raw third-party TSVs (outside git, hash-pinned) and RTX~4080 GPU training grids (Layer~1, not re-run in CI), hash-verified archived outputs in Git (Layer~2), and the four-stage CPU verification pipeline \texttt{make all} (Layer~3).}
+  \label{fig:provenance}
+\end{figure}
 
 % =========================================================================
 \section*{Supplementary Note S4: Extended Empirical Audits, Diagnostics, and Provenance Tables}
@@ -793,7 +845,7 @@ In Fold~0 the $-7{,}103{,}597\%$ outlier lies in the test set (clean-row MedAE $
 \noindent\textbf{Single-record sensitivity (post hoc).} A separate Ridge control ($\lambda=25$) uses the public \texttt{B1} features with an indicator for unavailable molar doses (both dose terms then set to zero). It holds the five \texttt{S0} patent folds fixed and scores the same 38,002 in-range rows. MedAE was $521.33\text{ pp}$ with all training labels, $21.88\text{ pp}$ omitting only the $-7{,}103{,}597\%$ record and $22.33\text{ pp}$ excluding all negatives. Errors above $300.39\text{ pp}$ fell from 23,946 ($63.01\%$) to zero under either deletion. The source patent was held out in Fold~0, where the single deletion left predictions unchanged. This control changes the historical feature specification. It isolates one record's influence within the control and does not establish that mildly negative measurements are erroneous (\texttt{reviewer/ridge\_extreme.py}).
 
 \paragraph{S4.3 Gate 3 Per-Seed Contrasts, Binomial Multiplicity, and EB Specification Curve.}
-Supplementary Table~\ref{tab:seeds} lists the nine paired per-seed contrasts behind Table~\ref{tab:gate3}. Under $K_{10} \sim \operatorname{Binomial}(45, 1/45)$, \texttt{FAM\_10} is absent in 36.38\% of bootstrap draws ($\mathbb{E}_*[\Delta^*\mid K_{10}=0] = +0.357\text{ pp}$), appears once in 37.20\% ($+1.136\text{ pp}$), and appears twice or more in 26.42\% ($\mathbb{E}_*[\Delta^*\mid K_{10}=2] = +1.915\text{ pp}$; $\mathbb{E}_*[\Delta^*\mid K_{10}\ge 2] = +2.208\text{ pp}$). For the post hoc EB specification curve (Supplementary Table~\ref{tab:eb}, Figure~\ref{fig:eb}), DerSimonian--Laird estimates are $\hat\tau^2_{\mathrm{DL}} = 0.051497$ for \texttt{M1$-$B4} and $0.093414$ for \texttt{M1$-$M3} (evaluating \texttt{M1$-$M3} at $0.093414$ likewise spans zero: $+0.3377\text{ pp}$, $[-0.0437, +0.7191]$). \texttt{FAM\_10} leverage rises strictly from $\Lambda_{10} = 1.00$ at $\tau^2=0$ toward $\bar n = 691.96$; at $\hat\tau^2_{\mathrm{DL}}$ it is $42.48\times$ rather than the $691.96\times$ of Equal-Family weighting (share $2.2222\%$ to $0.1364\%$). Family-bootstrap widths narrow by $52.2\%$ for \texttt{M1$-$B4} ($3.403 \to 1.627\text{ pp}$) and $43.8\%$ for \texttt{M1$-$M3} ($2.719 \to 1.529\text{ pp}$), while point estimates shrink to $+0.2578\text{ pp}$ ($[-0.1559, +0.6715]$) for \texttt{M1$-$B4} and $+0.2419\text{ pp}$ ($[-0.1513, +0.6352]$) for \texttt{M1$-$M3}; the lower limit clears $+0.50\text{ pp}$ only at $\tau^2 = \infty$ for \texttt{M1$-$B4} and only at $\tau^2 \in \{5, \infty\}$ for \texttt{M1$-$M3}.
+Supplementary Table~\ref{tab:seeds} lists the nine paired per-seed contrasts behind Table~\ref{tab:gate3}. Under $K_{10} \sim \operatorname{Binomial}(45, 1/45)$, \texttt{FAM\_10} is absent in 36.38\% of bootstrap draws ($\mathbb{E}_*[\Delta^*\mid K_{10}=0] = +0.357\text{ pp}$), appears once in 37.20\% ($+1.136\text{ pp}$), and appears twice or more in 26.42\% ($\mathbb{E}_*[\Delta^*\mid K_{10}=2] = +1.915\text{ pp}$; $\mathbb{E}_*[\Delta^*\mid K_{10}\ge 2] = +2.208\text{ pp}$). For the post hoc EB specification curve (Supplementary Table~\ref{tab:eb}, Figure~\ref{fig:eb}), DerSimonian--Laird estimates are $\hat\tau^2_{\mathrm{DL}} = 0.051497$ for \texttt{M1$-$B4} and $0.093414$ for \texttt{M1$-$M3} (evaluating \texttt{M1$-$M3} at $0.093414$ likewise spans zero: $+0.3377\text{ pp}$, $[-0.0437, +0.7191]$). \texttt{FAM\_10} leverage rises strictly from $\Lambda_{10} = 1.00$ at $\tau^2=0$ toward $\bar n = 691.96$; at $\hat\tau^2_{\mathrm{DL}}$ it is $42.48\times$ rather than the $691.96\times$ of Equal-Family weighting (share $2.2222\%$ to $0.1364\%$). Note on rounding precision: the exact leverage-cap inverse satisfying $\Lambda_{10}(\tau^2) \le 42.48$ on the 45-family roster is $\tau^2 = 0.05149586804068377$ at full internal precision, whereas evaluating $\Lambda_{10}$ at the six-decimal rounded DL estimate $0.051497$ gives $42.4808\times$ (which displays as $42.48\times$ but exceeds a strict unrounded cap of $42.48$). Family-bootstrap widths narrow by $52.2\%$ for \texttt{M1$-$B4} ($3.403 \to 1.627\text{ pp}$) and $43.8\%$ for \texttt{M1$-$M3} ($2.719 \to 1.529\text{ pp}$), while point estimates shrink to $+0.2578\text{ pp}$ ($[-0.1559, +0.6715]$) for \texttt{M1$-$B4} and $+0.2419\text{ pp}$ ($[-0.1513, +0.6352]$) for \texttt{M1$-$M3}; the lower limit clears $+0.50\text{ pp}$ only at $\tau^2 = \infty$ for \texttt{M1$-$B4} and only at $\tau^2 \in \{5, \infty\}$ for \texttt{M1$-$M3}.
 
 \paragraph{S4.4 External Validity Details, \texttt{LightGBM\_L1} Control, and Third-Party \texttt{siRBench} Sensitivity.}
 The \texttt{M2}--\texttt{M1} concordance difference was $+0.0221$ (exploratory paired component-bootstrap 95\% CI $[+0.0063, +0.0378]$), conditional on the frozen fits and observed target panel. In the unified 5/5 replay (Table~\ref{tab:extb}, Supplementary Table~\ref{tab:extb_boot}), \texttt{M2} leads post hoc \texttt{B3} on $A_h = 0.6256$ vs.\ $0.6158$ ($+0.0098$ $[-0.0099, +0.0330]$) and affine recalibrated MAE ($15.11$ vs.\ $15.38\text{ pp}$) ($-0.265\text{ pp}$ $[-0.466, -0.103]$), while \texttt{M3} tracks \texttt{B4} ($0.5735$ vs.\ $0.5699$; affine $15.90$ vs.\ $15.95\text{ pp}$); all four contrasts preserve sign in 11/11 leave-one-stratum-out folds. Fitting a post hoc 400-tree L1-loss gradient-boosted tree (\texttt{LightGBM\_L1}; \texttt{plan\_b\_gbdt\_exploratory.json}) on identical Track~1 splits ($N=31{,}138$, 72-d features, 9 seeds) yields Equal-Family MAE $23.45\pm0.14\text{ pp}$ (worse than \texttt{B3} by $+0.87\text{ pp}$ $[+0.42,+1.31]$; inconclusive vs.\ \texttt{B4} $-0.04$ $[-0.52,+0.44]$ and \texttt{M3} $-0.10$ $[-0.54,+0.35]$). Against \texttt{M1}, \texttt{LightGBM\_L1} reproduces the same reversal: $-1.18\text{ pp}$ ($[-1.50,-0.85]$) Equal-Family, $-0.54$ ($[-0.84,-0.23]$) at $\tau^2=0.051497$, attenuating to $-0.29$ ($[-0.62,+0.03]$) upon \texttt{FAM\_10} deletion, and flipping under Equal-Row ($+0.15$) and Equal-Cluster ($+0.28\text{ pp}$); on \texttt{siRBench} it achieves $A_h=0.6023\pm0.0326$ (affine MAE $15.70\pm0.41\text{ pp}$). On official \texttt{siRBench} v4 baselines (Supplementary Table~\ref{tab:sirbench_thirdparty}), including both \texttt{iscore\_2007} predictors in the 7-predictor sensitivity additionally flips Rank~1 and Rank~2 between Equal-Row and Equal-Source MAE (\texttt{iscore\_2007\_calibrated} $11.99$ vs.\ \texttt{guide\_thermodynamic\_ridge} $12.24\text{ pp}$ $\to$ $20.41$ vs.\ $20.05\text{ pp}$), yielding 6 tabulated loss-based inversions (plus 4 untabulated Equal-Cell-Line) and 8 $A_h$ inversions.
@@ -964,7 +1016,7 @@ A companion nine-point audit across all 59 \texttt{S5\_mod} patents and Zenodo v
   \scriptsize
   \setlength{\tabcolsep}{3.2pt}
   \renewcommand{\thetable}{S10}
-  \caption{\textbf{Gate 3 (Post Hoc): Leverage-Bounded Empirical-Bayes Specification Curve for the Two Primary Track~1 Contrasts} (pp; source \texttt{v120\_cpu\_diagnostics\_and\_a2.json}). Intervals are SAP-style simultaneous $t_{8,0.9875}$ intervals over the nine paired seeds. $W_{\mathrm{FB}}$ is the width of a separate 20,000-draw weighted family-bootstrap interval that reweights the 135 frozen Track~1 out-of-fold predictions (\texttt{M1}, \texttt{B4}, \texttt{M3}) with $\tau^2$ held fixed at each grid value; at $\tau^2 = \infty$ it is close to, but not identical with, the locked family-only widths of Table~\ref{tab:gate3}. ER and EF denote the Equal-Row and Equal-Family endpoints, and DL denotes $\hat\tau^2_{\mathrm{DL}}$ for \texttt{M1$-$B4}.}
+  \caption{\textbf{Gate 3 (Post Hoc): Leverage-Bounded Empirical-Bayes Specification Curve for the Two Primary Track~1 Contrasts} (pp; source \texttt{v120\_cpu\_diagnostics\_and\_a2.json}). Intervals are SAP-style simultaneous $t_{8,0.9875}$ intervals over the nine paired seeds. $W_{\mathrm{FB}}$ is the width of a separate 20,000-draw weighted family-bootstrap interval that reweights the 135 frozen Track~1 out-of-fold predictions (\texttt{M1}, \texttt{B4}, \texttt{M3}) with $\tau^2$ held fixed at each grid value; at $\tau^2 = \infty$ it is close to, but not identical with, the locked family-only widths of Table~\ref{tab:gate3}. ER and EF denote the Equal-Row and Equal-Family endpoints, and DL denotes $\hat\tau^2_{\mathrm{DL}}$ for \texttt{M1$-$B4} (rounded to six decimals; at $0.051497$ unrounded $\Lambda_{10} = 42.4808\times$, whereas the exact $\Lambda_{10} \le 42.48$ cap inverse is $\tau^2 = 0.05149586804068377$).}
   \label{tab:eb}
   \begin{tabular}{@{}lrrrrrr@{}}
     \toprule
@@ -984,7 +1036,7 @@ A companion nine-point audit across all 59 \texttt{S5\_mod} patents and Zenodo v
 
 \begin{figure}[ht]
   \centering
-  \renewcommand{\thefigure}{S1}
+  \renewcommand{\thefigure}{S2}
   \includegraphics[width=\textwidth]{fig6_eb_specification_curve.pdf}
   \caption{\textbf{Leverage-Bounded Empirical-Bayes Specification Curve (Post Hoc).} Each horizontal axis places the 13 grid values of $\tau^2$ at even spacing, from Equal-Row weighting ($\tau^2 = 0$, ER) to Equal-Family weighting ($\tau^2 = \infty$, EF); the dashed line marks $\hat\tau^2_{\mathrm{DL}}$ for \texttt{M1$-$B4}. \textbf{A.} Primary contrasts with SAP-style simultaneous $t_8$ intervals; dotted line marks $+0.50\text{ pp}$. \textbf{B.} Observed widths of the 20,000-draw weighted family-bootstrap intervals (solid) and simultaneous $t_8$ intervals (dotted). \textbf{C.} Singleton leverage $\Lambda_{10}(\tau)$ (left axis, log scale) and share $s_{10}(\tau)$ (right axis); dotted line marks $\bar n$ (Proposition~\ref{prop:eb}(iv)).}
   \label{fig:eb}
@@ -1077,6 +1129,37 @@ A companion nine-point audit across all 59 \texttt{S5\_mod} patents and Zenodo v
     Input and split audit & Windows merge, original and revised parsing & P1--P4 & Conditional on archived splits \\
     \bottomrule
   \end{tabularx}
+\end{table}
+
+\begin{table}[ht]
+  \centering
+  \scriptsize
+  \setlength{\tabcolsep}{4pt}
+  \renewcommand{\thetable}{S15}
+  \caption{\textbf{Gate 2: Absolute MAE and MedAE Across the Three Controlled Training Arms (pp).} Complements the pairwise contrast decomposition in Table~\ref{tab:audit_3arm}. Ridge (\texttt{B1}, \texttt{B2}; 20 matched seeds, 31,139-row Linux roster) comes from \texttt{exp1\_controlled\_audit\_intervention.json}; neural models (\texttt{B3}, \texttt{B4}, \texttt{M1}; 9 prime seeds/arm, 31,138-row Windows roster) come from archived per-fold predictions (\texttt{ext\_a\_original}, \texttt{ext\_a\_matched}, and \texttt{stage5\_oof\_predictions.csv.gz}). Entries report mean $\pm$ seed SD (deterministic for Ridge \texttt{Original} and \texttt{Purged}).}
+  \label{tab:gate2_abs}
+  \begin{tabular}{@{}llrrr@{}}
+    \toprule
+    \textbf{Model} & \textbf{Metric} & \texttt{Original} & \texttt{Matched} & \texttt{Purged} \\
+    \midrule
+    Ridge \texttt{B1} & Fam-Macro & $24.0739$ & $23.9168\pm0.0402$ & $24.5162$ \\
+    Ridge \texttt{B1} & Row-Wtd & $24.8560$ & $25.0962\pm0.0398$ & $24.6102$ \\
+    Ridge \texttt{B1} & MedAE & $23.6261$ & $23.6881\pm0.0395$ & $23.2973$ \\
+    Ridge \texttt{B2} & Fam-Macro & $22.2485$ & $22.3628\pm0.1586$ & $23.4399$ \\
+    Ridge \texttt{B2} & Row-Wtd & $24.7198$ & $24.9896\pm0.0651$ & $25.0097$ \\
+    Ridge \texttt{B2} & MedAE & $21.7284$ & $21.8489\pm0.0769$ & $22.3990$ \\
+    \midrule
+    \texttt{B3\_MLP\_SeqMod} & Fam-Macro & $21.3074\pm0.6775$ & $21.6355\pm0.2307$ & $22.5798\pm0.4381$ \\
+    \texttt{B3\_MLP\_SeqMod} & Row-Wtd & $24.5152\pm0.3679$ & $24.8276\pm0.4036$ & $24.1371\pm0.3181$ \\
+    \texttt{B3\_MLP\_SeqMod} & MedAE & $20.8212\pm0.4248$ & $21.3434\pm0.3052$ & $20.9767\pm0.2829$ \\
+    \texttt{B4\_Pos1D\_SeqMod} & Fam-Macro & $22.7913\pm0.6610$ & $22.7655\pm0.6137$ & $23.4905\pm0.4968$ \\
+    \texttt{B4\_Pos1D\_SeqMod} & Row-Wtd & $25.2494\pm0.5322$ & $25.4723\pm0.5627$ & $24.5718\pm0.4581$ \\
+    \texttt{B4\_Pos1D\_SeqMod} & MedAE & $21.4615\pm0.5387$ & $21.8565\pm0.5820$ & $21.2193\pm0.4054$ \\
+    \texttt{M1\_ModGNN\_Full} & Fam-Macro & $24.1054\pm0.5375$ & $23.8632\pm0.4876$ & $24.6263\pm0.3731$ \\
+    \texttt{M1\_ModGNN\_Full} & Row-Wtd & $25.7624\pm0.3432$ & $26.2244\pm0.3828$ & $24.7266\pm0.5741$ \\
+    \texttt{M1\_ModGNN\_Full} & MedAE & $21.7244\pm0.6489$ & $22.3433\pm0.3282$ & $21.0125\pm0.4905$ \\
+    \bottomrule
+  \end{tabular}
 \end{table}
 
 \bibliographystyle{unsrtnat}

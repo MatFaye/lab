@@ -30,8 +30,8 @@ from tempfile import TemporaryDirectory
 
 ROOT = Path(__file__).resolve().parents[1]
 SOURCE = ROOT / "manuscript"
-RELEASE = SOURCE / "When_Do_Benchmark_Rankings_Survive_Scrutiny_v6_FINAL.pdf"
-DIGEST = "7b78ed677b1c10c36babd236a87a4653051ea29a8d607f745e61eb1fddf7cc93"
+RELEASE = SOURCE / "When_Do_Benchmark_Rankings_Survive_Scrutiny_v7_FINAL.pdf"
+DIGEST = "54a3c356da165c82c41cb24957969371aa9b40f916d99ef0d85d4ebe72032504"
 V120 = ROOT / "stage5_eval" / "v120_out" / "v120_cpu_diagnostics_and_a2.json"
 GRAPHS = ROOT / "stage5_eval" / "cmsirnadb_13genes_cycle_rank.csv"
 FTEST = ROOT / "stage5_eval" / "v120_out" / "pnpla3_ftest_rejection_rates.json"
@@ -336,7 +336,7 @@ def main():
             raise SystemExit(f"Clean build is not clean: {problems}")
         # Check final LaTeX labels, including both labels within Table S4.
         aux = (work / "main.aux").read_text(encoding="utf-8")
-        for prefix, main_count, sup_count in (("tab", 6, 14), ("fig", 5, 1)):
+        for prefix, main_count, sup_count in (("tab", 7, 15), ("fig", 5, 2)):
             names = re.findall(r"\\newlabel\{(" + prefix + r":[^}]+)\}\{\{([^}]+)\}", aux)
             labels = re.findall(r"\\label\{(" + prefix + r":[^}]+)\}", tex)
             expected = [str(i+1) for i in range(main_count)] + [f"S{i+1}" for i in range(sup_count)]
@@ -344,7 +344,7 @@ def main():
                 expected.insert(labels.index("tab:pnpla3_ftest"), "S4")
             if dict(names) != dict(zip(labels, expected, strict=True)) or len(names) != len(labels):
                 raise SystemExit(f"Unexpected compiled {prefix} numbering")
-        print("labels  Tables 1-6 and S1-S14, Figures 1-5 and S1, five text alternatives")
+        print("labels  Tables 1-7 and S1-S15, Figures 1-5 and S1-S2, five text alternatives")
         build = work / "main.pdf"
         for pdf in (RELEASE, build):
             if raster_images(work, pdf):

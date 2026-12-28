@@ -342,7 +342,7 @@ def tau_label(label: str) -> str:
     if float(token) == 0.0:
         return "0\n(ER)"
     if "DL" in label:
-        return f"{float(token):.4f}\n(DL)"
+        return f"{float(token):.6f}\n(DL)"
     value = float(token)
     if value < 0.005:
         return f"$10^{{{round(math.log10(value))}}}$"
@@ -438,7 +438,7 @@ def figure6(outdir: Path) -> None:
                        label=r"simultaneous $t_8$ width (B)"),
                 Line2D([], [], color=SLATE, lw=0.8, ls=":", label="+0.50 pp margin (A)"),
                 Line2D([], [], color=SLATE, lw=0.8, ls="--",
-                       label=r"$\hat\tau^2_{\mathrm{DL}}$ (M1$-$B4) = " + f"{a2['dl_b4']:.4f}")]
+                       label=r"$\hat\tau^2_{\mathrm{DL}}$ (M1$-$B4) = " + f"{a2['dl_b4']:.6f}")]
     fig.legend(handles=handles, loc="outside lower center", ncol=3, handlelength=1.8,
                columnspacing=1.6)
     save(fig, outdir, "fig6_eb_specification_curve.pdf")
