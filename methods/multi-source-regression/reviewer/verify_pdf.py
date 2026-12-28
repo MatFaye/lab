@@ -31,7 +31,7 @@ from tempfile import TemporaryDirectory
 ROOT = Path(__file__).resolve().parents[1]
 SOURCE = ROOT / "manuscript"
 RELEASE = SOURCE / "When_Do_Benchmark_Rankings_Survive_Scrutiny_v6_FINAL.pdf"
-DIGEST = "4ace3a744d838bb63556433edc3cb90fa1d1fc9c37ced8165b65c65e0b70e22c"
+DIGEST = "7b78ed677b1c10c36babd236a87a4653051ea29a8d607f745e61eb1fddf7cc93"
 V120 = ROOT / "stage5_eval" / "v120_out" / "v120_cpu_diagnostics_and_a2.json"
 GRAPHS = ROOT / "stage5_eval" / "cmsirnadb_13genes_cycle_rank.csv"
 FTEST = ROOT / "stage5_eval" / "v120_out" / "pnpla3_ftest_rejection_rates.json"
@@ -64,6 +64,31 @@ def verify_figures(figures):
         if any(line.split()[-5] != "yes" for line in fonts):
             raise SystemExit(f"{fig.name} has a font that is not embedded")
         print(f"figure  {fig.name}  vector, {len(fonts)} embedded fonts")
+
+
+def candidate_claim():
+    """Rank the same Track 1 mean losses before and after including B0--B2."""
+    path = ROOT / "stage5_eval/unblinded_out/sap_unblinded_analysis.json"
+    models = json.loads(path.read_text())["tracks"]["s5_leave_family"]["models"]
+    by_code = {name.split("_")[0]: result for name, result in models.items()}
+    panel = ("B3", "B4", "M1", "M2", "M3")
+    references = ("B0", "B1", "B2")
+    if (len(models) != 8 or set(by_code) != set(panel + references)
+            or any(by_code[m]["n_seeds"] != (9 if m in panel else 1) for m in by_code)):
+        raise SystemExit("Track 1 candidate panel or seed counts changed")
+
+    def ranks(codes):
+        positions = []
+        for field in ("primary_mae_mean", "row_weighted_mae_mean", "cluster_macro_mae_mean"):
+            losses = [by_code[m][field] for m in codes]
+            focus = by_code["M1"][field]
+            if losses.count(focus) != 1:
+                raise SystemExit(f"Cannot assign a strict M1 rank for {field}")
+            positions.append(str(1 + sum(x < focus for x in losses)))
+        return "/".join(positions)
+
+    return (r"moves \texttt{M1} from " + ranks(panel) + " of five to "
+            + ranks(panel + references) + " of eight (family/row/cluster)")
 
 
 def weighting_claims():
@@ -115,7 +140,7 @@ def expected_claims():
     a2 = d["a2_eb_spec_curve"]
     grid = {r["tau2"].split()[0]: r for r in a2["grid"]}
     er, dl, ef = grid["0"], grid[f"{a2['dl_b4']:g}"], grid["inf"]
-    claims = weighting_claims()
+    claims = weighting_claims() + [candidate_claim()]
     f_fm = d["ridge_20seed_t19"]["Family_Macro_MAE"]
     claims.append(f"Family-Macro 20-seed $t_{{19}}$ 95\\% CI ${f_fm['B_matched_mean']:+.4f}$ "
                   f"$[{f_fm['ci95_lo']:+.4f}, {f_fm['ci95_hi']:+.4f}]$")

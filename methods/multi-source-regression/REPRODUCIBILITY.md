@@ -52,6 +52,35 @@ Use `sap-eval --predictions preds.csv --splits splits.csv` for standardized inpu
 | Report the observed leader | B3 has the lowest nine-seed mean MAE across three weightings in Arm A. Its Equal-Family comparison with M1 spans zero. | Uniform superiority across models or future families. |
 | Keep the external result conditional | Among five eligible third-party methods the MAE leader persists, while ranks 2 and 3 swap under Equal-Source MAE (Table S12). | Whether this persists for another metric or study panel. |
 
+### Optional raw-data replay of the Gate 1 census
+
+Run from the repository root. The download is separate from the offline checks.
+Use the full [CMsiRNAdb export](https://cellknowledge.com.cn/CMsiRNAdb/download.html).
+The script checks its SHA-256 before parsing. To use an existing copy, pass its path directly.
+
+```sh
+archive_dir=$(mktemp -d)
+curl -fL https://cellknowledge.com.cn/CMsiRNAdb/download/CMsiRNA_data_update.tsv -o "$archive_dir/CMsiRNA_data_update.tsv"
+python3 methods/multi-source-regression/reviewer/replay_gene_census.py "$archive_dir/CMsiRNA_data_update.tsv"
+```
+
+The original loader keeps the first record per ID. It normalizes doses with
+`norm_conc_nm` and counts distinct patent–dose cells before outcome filtering.
+The 30-cell PNPLA3 table is constructed in memory. The replay checks the
+S1.1 counts and all 28 rows of `stage5_eval/cmsirnadb_13genes_cycle_rank.csv`.
+It runs the census function alone, without the separate simulation or training scripts.
+The full export and the executed Windows roster have different scopes.
+
+### Which candidates enter Table 2?
+
+Track `s5_leave_family` contains five scheduled models (B3, B4, M1, M2, M3)
+and three single-run references (B0, B1, B2). The scheduled panel yields M1 ranks
+5/4/1 by Equal-Family, Equal-Row and Equal-Cluster MAE. Including the references
+gives 6/5/1. The scores and all contrasts within the five stay fixed. This is
+a descriptive comparison of candidate sets, outside the two confirmatory tests.
+`make verify-pdf` checks both ranks from unrounded archived means in
+`sap_unblinded_analysis.json`.
+
 ### Optional fixed-fold Ridge sensitivity
 
 Use the [full bulk file](reviewer/v127/README.md) rather than the partial Windows cache. The script validates its hash locally. No raw file is written to the repository.
