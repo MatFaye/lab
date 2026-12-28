@@ -50,6 +50,8 @@ make all         # run verify + test + replay-oof + verify-pdf in one command
 - [`methods/tabular-audit/`](methods/tabular-audit) — `tabular-audit` v0.1.0 (63 tests, `mypy --strict`): domain-agnostic multi-source tabular benchmark auditor.
 - [`methods/multi-source-regression/sap_evaluator/`](methods/multi-source-regression/sap_evaluator) — `sap_evaluator` v0.1.0, CLI `sap-eval` (200 tests, `mypy --strict`): locked-SAP confirmatory inference, exact rational-verified L1 affine recalibration, and six bootstrap streams.
 
+**Standalone Companion Package:** [`MatFaye/bench-audit`](https://github.com/MatFaye/bench-audit) (`bench-audit` v0.1.0, MIT, NumPy-only, 136 unit tests) is an independent, domain-agnostic single-CLI package (`design`, `leverage`, `rankings`, `contract`) with opt-in replay adapters for `lab` tables. It is maintained separately outside this repository's locked 3-package / 315-test verification boundary.
+
 ### 3. Reviewer Notebooks & Automated Table Verification (`methods/multi-source-regression/reviewer/`)
 Four executed walkthrough notebooks, one per gate plus external validity:
 - [`01_Gate1_Identifiability_and_PNPLA3_Bridging.ipynb`](methods/multi-source-regression/reviewer/01_Gate1_Identifiability_and_PNPLA3_Bridging.ipynb)
