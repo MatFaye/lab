@@ -8,6 +8,8 @@ Use --strict for release checks. The default also prints the discrepancy ledger.
 from __future__ import annotations
 
 import argparse
+import csv
+import hashlib
 from decimal import Decimal, ROUND_HALF_UP
 import json
 from pathlib import Path
@@ -41,9 +43,50 @@ def triple(interval):
     return [interval[k] for k in ("mean_difference", "lower", "upper")]
 
 
+def printed_table_numbers(src):
+    """Index TeX rows by their enclosing table's displayed number.
+
+    The main text uses sequential captions. Each supplementary float overrides
+    the number locally. Multiple labels in a single float (PNPLA3) share an ID.
+    """
+    table_ids = {}
+    main = supplement = 0
+    in_appendix = False
+    start = None
+    for i, raw in enumerate(src):
+        line = re.split(r"(?<!\\)%", raw, maxsplit=1)[0].strip()
+        if line.startswith(r"\appendix"):
+            in_appendix = True
+        if re.match(r"\\begin\{table\*?\}", line):
+            if start is not None:
+                raise ValueError(f"Nested table on line {i + 1}")
+            start = i
+        elif re.match(r"\\end\{table\*?\}", line):
+            if start is None:
+                raise ValueError(f"Unexpected table end on line {i + 1}")
+            body = "\n".join(src[start:i])
+            if len(re.findall(r"(?m)^\s*\\caption\{", body)) != 1:
+                raise ValueError(f"Expected one table caption from line {start + 1}")
+            overrides = re.findall(r"(?m)^\s*\\renewcommand\{\\thetable\}\{([^}]+)\}", body)
+            if in_appendix:
+                supplement += 1
+                number = f"S{supplement}"
+            else:
+                main += 1
+                number = str(main)
+            if overrides != ([number] if in_appendix else []):
+                raise ValueError(f"Expected Table {number} from line {start + 1}, found {overrides}")
+            table_ids.update(dict.fromkeys(range(start, i + 1), number))
+            start = None
+    if start is not None:
+        raise ValueError(f"Unclosed table from line {start + 1}")
+    return table_ids
+
+
 def reconcile(tex=TEX):
     """Parse data rows by LaTeX table label. Check the numeric fields in order."""
     src = Path(tex).read_text(encoding="utf-8").splitlines()
+    table_ids = printed_table_numbers(src)
     rows = []
     report = read(U / PKG)["report"]
     tr1 = read(U / SAP)["tracks"]["s5_leave_family"]
@@ -60,7 +103,7 @@ def reconcile(tex=TEX):
         end = next(i for i in range(pos, len(src)) if r"\end{tabular" in src[i])
         return [i for i in range(pos, end) if "&" in src[i]][1:]
 
-    def add(tab, idx, model, field, value, token, source, scope="core"):
+    def add(idx, model, field, value, token, source, scope="core"):
         token = token.replace(",", "")
         if token in {"NA", "inf"}:
             ref = str(value)
@@ -74,8 +117,7 @@ def reconcile(tex=TEX):
         rows.append(
             dict(
                 scope=scope,
-                table={"A": "2", "2": "3", "FW": "3", "3": "4", "4": "5", "5": "6",
-                       "6": "7", "EB": "8", "7": "9"}.get(tab, tab),
+                table=table_ids[idx],
                 tex_line=idx + 1,
                 row=model,
                 field=field,
@@ -87,11 +129,11 @@ def reconcile(tex=TEX):
             )
         )
 
-    def row(tab, idx, model, fields, values, source, start=1, stop=None, scope="core"):
+    def row(idx, model, fields, values, source, start=1, stop=None, scope="core"):
         tokens = numbers(" ".join(src[idx].split("&")[start:stop]))
-        assert len(tokens) == len(values) == len(fields.split()), (tab, idx + 1, tokens)
+        assert len(tokens) == len(values) == len(fields.split()), (table_ids[idx], idx + 1, tokens)
         for field, val, token in zip(fields.split(), values, tokens):
-            add(tab, idx, model, field, val, token, source, scope)
+            add(idx, model, field, val, token, source, scope)
 
     cap = "model_capacity_and_architecture_table.csv"
     for idx, m in zip(
@@ -99,7 +141,6 @@ def reconcile(tex=TEX):
     ):
         assert m.sap_id in src[idx]
         row(
-            "1",
             idx,
             m.sap_id,
             "nominal active masked",
@@ -131,7 +172,6 @@ def reconcile(tex=TEX):
                 ]
             )
         row(
-            "2",
             idx,
             design,
             "q dq anchor max_pair h mae0 se0 res0 mae3 se3 res3 mae6 se6 res6",
@@ -145,7 +185,6 @@ def reconcile(tex=TEX):
     for idx, j in [(k1, 0), (k4, 3)]:
         f = dups["stratified"][j]
         row(
-            "3",
             idx,
             "K" + str(j + 1),
             "patent_pairs keys rows pct",
@@ -166,7 +205,6 @@ def reconcile(tex=TEX):
     counts += re.findall(r"=([0-9]+)", src[control].split("&")[1])
     for i, (token, f) in enumerate(zip(counts, dups["pair_forensics"], strict=True)):
         add(
-            "3",
             k4 if i < 2 else control,
             f["pair"],
             "K4",
@@ -175,7 +213,6 @@ def reconcile(tex=TEX):
             dup,
         )
     row(
-        "3",
         control,
         "PNPLA3",
         "K1",
@@ -195,7 +232,6 @@ def reconcile(tex=TEX):
         m, sd = matched.mean(), matched.std()
         o, p = ridge["arm_original"][key], ridge["arm_purged"][key]
         row(
-            "4",
             idx,
             "B2-B1 " + name,
             "orig match sd_m purged total increment sd_inc control",
@@ -223,7 +259,6 @@ def reconcile(tex=TEX):
                 [d["B_purge"]["mean"], v["mean"], *v["ci95"], d["B_size"]["mean"]]
             )
             row(
-                "4",
                 idx,
                 name + " " + metric,
                 "orig sd_o match sd_m purged sd_p total increment lo hi control",
@@ -244,7 +279,6 @@ def reconcile(tex=TEX):
             score = models[name][key]
             vals.extend([score, 1 + sum(models[m][key] < score for m in five)])
         row(
-            "5",
             idx,
             name,
             "family rank_f row rank_r cluster rank_c",
@@ -291,7 +325,6 @@ def reconcile(tex=TEX):
             fields += " crossed_lo crossed_hi"
             vals.extend(bs["crossed"])
         row(
-            "6",
             idx,
             name,
             fields,
@@ -303,7 +336,7 @@ def reconcile(tex=TEX):
     ridge = read(U / det)["covariance_identity"]["B2_minus_B1_deterministic"]
     for field, col in [("macro", 1), ("row_w", 2), ("cov_over_nbar", 5)]:
         (token,) = re.findall(r"[-+]\d\.\d{4}", src[gate3[4]].split("&")[col])
-        add("6", gate3[4], "B2-B1", field, ridge[field], token, det)
+        add(gate3[4], "B2-B1", field, ridge[field], token, det)
 
     ext_uni_file = "v120_out/ext_b_all5_unified_replay.json"
     ext_uni = read(E / ext_uni_file)
@@ -343,10 +376,9 @@ def reconcile(tex=TEX):
                 sc = "v120"
             else:
                 sc = "new" if key in {"perfit_shift_mae_sd", "perfit_affine_mae_sd"} else "core"
-            add("7", idx, model, key, f[key], token, src_name, sc)
+            add(idx, model, key, f[key], token, src_name, sc)
         if not posthoc:
             add(
-                "7",
                 capidx,
                 model,
                 "supervised_median_mae",
@@ -355,7 +387,6 @@ def reconcile(tex=TEX):
                 src_name,
             )
         add(
-            "7",
             capidx,
             model,
             "ensemble_affine",
@@ -376,7 +407,6 @@ def reconcile(tex=TEX):
             *triple(ref["contrast"]["interval"]),
         ]
         row(
-            "S1",
             idx,
             f["contrast"]["comparator"],
             "T2 " + ("lo hi " if j else "") + "del10 lo_del hi_del T1 lo_ref hi_ref",
@@ -396,7 +426,7 @@ def reconcile(tex=TEX):
         assert f.min_bridges_K_minus_1 == f.K_components - 1
         vals = [f.I_patents, f.J_doses, f.E_cells, f.K_components, f.q_cycle_rank,
                 f.min_bridges_K_minus_1]
-        row("A", idx, name, "I J E K q anchors", vals, cyc, scope="v120")
+        row(idx, name, "I J E K q anchors", vals, cyc, scope="v120")
 
     grid = {r["tau2"].split()[0]: r for r in V["a2_eb_spec_curve"]["grid"]}
     np.testing.assert_allclose(
@@ -412,7 +442,7 @@ def reconcile(tex=TEX):
             r[f] for f in ("s_FAM10_pct", "Lambda_10", "M1_B4", "M1_B4_t8_lo", "M1_B4_t8_hi",
                            "FamBootW_B4", "M1_M3", "M1_M3_t8_lo", "M1_M3_t8_hi", "FamBootW_M3")
         ]
-        row("EB", idx, "tau2=" + k, "tau2 s10 lam10 b4 lo hi wfb m3 lo hi wfb", vals, v120,
+        row(idx, "tau2=" + k, "tau2 s10 lam10 b4 lo hi wfb m3 lo hi wfb", vals, v120,
             start=0, scope="v120")
 
     exp = "exp1_controlled_audit_intervention"
@@ -430,13 +460,13 @@ def reconcile(tex=TEX):
             [increment, matched.std(), increment - half, increment + half], atol=1e-4,
         )
         vals = [f["B_matched_mean"], f["sd"], f["ci95_lo"], f["ci95_hi"]]
-        row("S2", idx, key, "mean sd lo hi", vals, v120 + " + " + exp, scope="v120")
+        row(idx, key, "mean sd lo hi", vals, v120 + " + " + exp, scope="v120")
 
     for idx, r in zip(table("seeds"), V["nine_paired_seeds_track1"], strict=True):
         for k in ("M1_minus_B4", "M1_minus_M3"):
             assert abs(tr1["contrasts"][k]["per_seed_diffs_pp"][str(r["seed"])] - r[k]) < 5e-5
         vals = [r["seed"], r["M1_minus_B4"], r["M1_minus_M3"]]
-        row("S3", idx, r["seed"], "seed b4 m3", vals, v120 + " + " + SAP, start=0, scope="v120")
+        row(idx, r["seed"], "seed b4 m3", vals, v120 + " + " + SAP, start=0, scope="v120")
 
     fw = "v120_out/pnpla3_ftest_rejection_rates.json"
     FW = read(E / fw)
@@ -448,14 +478,14 @@ def reconcile(tex=TEX):
         a, b = f["rates"]["all_cell_eta"], f["rates"]["bridge_only_eta"]
         vals = [f["df_within"], a["0"]["rate"], a["3"]["rate"], a["6"]["rate"]]
         vals += [b["3"]["rate"], b["6"]["rate"]] if b else ["NA", "NA"]
-        row("FW", idx, f["design"], "df size all3 all6 br3 br6", vals, fw, scope="v120")
+        row(idx, f["design"], "df size all3 all6 br3 br6", vals, fw, scope="v120")
 
     for idx, f in zip(table("pnpla3_gls"), FW["gls_batch_aware_sensitivity"]["designs"], strict=True):
         assert f["design"].split("_q")[0] in src[idx].replace("\\", "")
         a, b = f["rates"]["all_cell_eta"], f["rates"]["bridge_only_eta"]
         vals = [f["q"], a["0"]["rate"], a["3"]["rate"], a["6"]["rate"]]
         vals += [b["3"]["rate"], b["6"]["rate"]] if b else ["NA", "NA"]
-        row("S4", idx, f["design"], "q size all3 all6 br3 br6", vals, fw, scope="v122")
+        row(idx, f["design"], "q size all3 all6 br3 br6", vals, fw, scope="v122")
 
     boot = ext_uni["paired_15mer_component_bootstrap"]["contrasts"]
     loso = ext_uni["leave_one_stratum_out_disjoint"]
@@ -485,7 +515,6 @@ def reconcile(tex=TEX):
             bc["affine_mae_diff_point_pp"], *bc["affine_mae_boot_ci95_pp"], min(aff_loso), max(aff_loso),
         ]
         row(
-            "S5",
             idx,
             ckey,
             "ah ah_lo ah_hi loso_ah_lo loso_ah_hi aff aff_lo aff_hi loso_aff_lo loso_aff_hi",
@@ -494,10 +523,10 @@ def reconcile(tex=TEX):
             scope="v122",
         )
 
-    # Supplementary Table S6: Zero-training third-party estimand audit on siRBench v4 baselines-v1
-    s6_file = "v120_out/plan_a_sirbench_baselines_v1_audit.json"
-    S6 = read(E / s6_file)["panels"]["grouped__test"]
-    s6_order = [
+    # Supplementary Table S12: Zero-training third-party estimand audit on siRBench v4 baselines-v1
+    baseline_file = "v120_out/plan_a_sirbench_baselines_v1_audit.json"
+    baseline = read(E / baseline_file)["panels"]["grouped__test"]
+    baseline_order = [
         "iscore_2007_calibrated",
         "guide_thermodynamic_ridge",
         "iscore_2007_fixed",
@@ -506,45 +535,44 @@ def reconcile(tex=TEX):
         "uitei_sidirect_calibrated",
         "training_mean",
     ]
-    s6_metrics = [
+    baseline_metrics = [
         "equal_row_mae_pp",
         "equal_source_mae_pp",
         "equal_cluster_mae_pp",
         "row_medae_pp",
         "within_source_Ah",
     ]
-    s6_ranks = {
-        m: {entry["tool"]: entry["rank"] for entry in S6["rankings"][m]}
-        for m in s6_metrics
+    baseline_ranks = {
+        m: {entry["tool"]: entry["rank"] for entry in baseline["rankings"][m]}
+        for m in baseline_metrics
     }
-    for idx, tool in zip(table("sirbench_thirdparty"), s6_order, strict=True):
+    for idx, tool in zip(table("sirbench_thirdparty"), baseline_order, strict=True):
         assert tool.replace("_", r"\_") in src[idx].split("&")[0], (idx + 1, tool, src[idx])
-        t_rec = S6["tools"][tool]
+        t_rec = baseline["tools"][tool]
         vals = []
-        for m in s6_metrics:
-            vals.extend([t_rec[m], s6_ranks[m][tool]])
+        for m in baseline_metrics:
+            vals.extend([t_rec[m], baseline_ranks[m][tool]])
         row(
-            "S6",
             idx,
             tool,
             "eq_row rk_row eq_src rk_src eq_clust rk_clust medae rk_medae ah rk_ah",
             vals,
-            s6_file,
+            baseline_file,
             scope="v125",
         )
 
-    # Supplementary Table S7: Post-hoc representation (Arm A) and ukey-mean (Arm B) contrasts
+    # Supplementary Table S13: Post-hoc representation (Arm A) and ukey-mean (Arm B) contrasts
     ae2_file = "v120_out/ae2_posthoc_sensitivity_4080.json"
     AE2 = read(E / ae2_file)
     assert AE2["status"] == "complete" and AE2["forensic_census"]["n_roster"] == 31138
-    s7_specs = [
+    replay_specs = [
         ("arm_a_repr_fix_locked_y", "M1_minus_B4", "Arm~A: \\texttt{M1 $-$ B4}"),
         ("arm_a_repr_fix_locked_y", "M1_minus_M3", "Arm~A: \\texttt{M1 $-$ M3}"),
         ("arm_a_repr_fix_locked_y", "M1_minus_M2", "Arm~A: \\texttt{M1 $-$ M2}"),
         ("arm_b_repr_fix_ukey_mean_y", "M1_minus_B4", "Arm~B: \\texttt{M1 $-$ B4}"),
         ("arm_b_repr_fix_ukey_mean_y", "M1_minus_M3", "Arm~B: \\texttt{M1 $-$ M3}"),
     ]
-    for idx, (arm_k, ckey, marker) in zip(table("ae2_posthoc"), s7_specs, strict=True):
+    for idx, (arm_k, ckey, marker) in zip(table("ae2_posthoc"), replay_specs, strict=True):
         assert marker in src[idx], (idx + 1, marker, src[idx])
         c = AE2["arms"][arm_k]["contrasts"][ckey]
         ef = c["equal_family"]
@@ -558,7 +586,6 @@ def reconcile(tex=TEX):
             c["eb_tau051"]["mean_delta_pp"],
         ]
         row(
-            "S7",
             idx,
             f"{arm_k}:{ckey}",
             "ef ef_lo ef_hi lofo_no10 fam10 fam06 er ec eb",
@@ -567,7 +594,7 @@ def reconcile(tex=TEX):
             scope="v126",
         )
 
-    # Table 10 uses single rounding from replayed OOF means. A four-decimal
+    # Table 5 uses single rounding from replayed OOF means. A four-decimal
     # summary can cross a three-decimal rounding boundary (Arm A, M3, row).
     replay_file = ROOT / "reviewer/v127/ranks.csv"
     means = pd.read_csv(replay_file).query("panel == 'all'")
@@ -597,9 +624,32 @@ def reconcile(tex=TEX):
                 tag = arm.lower() + "_" + suffix
                 vals.extend([value, rank])
                 fields.extend([tag, tag + "_rk"])
-        row("10", idx, short, " ".join(fields), vals, "reviewer/v127/ranks.csv", scope="v127")
+        row(idx, short, " ".join(fields), vals, "reviewer/v127/ranks.csv", scope="v127")
 
     return pd.DataFrame(rows)
+
+
+def verify_manifest():
+    with (ROOT / "reviewer/v127/manifest.csv").open(encoding="utf-8") as fh:
+        entries = list(csv.DictReader(fh))
+    keys = [e["key"] for e in entries]
+    if len(set(keys)) != len(keys) or len(entries) != 39:
+        raise SystemExit("Unexpected Table S14 manifest size or duplicate keys")
+    for entry in entries:
+        path = ROOT / entry["path_from_multi_source_regression"]
+        if (path.stat().st_size != int(entry["bytes"])
+                or hashlib.sha256(path.read_bytes()).hexdigest() != entry["sha256"]):
+            raise SystemExit(f"Manifest mismatch for {entry['key']} ({path.name})")
+    print(f"Table S14 manifest: {len(entries)} files verified")
+
+
+def verify_ledger(ledger):
+    # Avoid comparing machine-dependent last bits of unrounded floating-point values.
+    fields = ["scope", "table", "tex_line", "row", "field", "printed", "result", "source"]
+    path = ROOT / "reviewer/table-ledger-v127.csv"
+    saved = pd.read_csv(path, dtype=str, keep_default_na=False)
+    if saved[fields].values.tolist() != ledger[fields].astype(str).values.tolist():
+        raise SystemExit("Stale table ledger. Regenerate with --strict --csv reviewer/table-ledger-v127.csv")
 
 
 if __name__ == "__main__":
@@ -608,9 +658,9 @@ if __name__ == "__main__":
     parser.add_argument("--csv", type=Path)
     parser.add_argument("--strict", action="store_true")
     args = parser.parse_args()
+    if not __debug__:
+        parser.error("Run with assertions enabled (omit -O)")
     ledger = reconcile(args.tex)
-    if args.csv:
-        ledger.to_csv(args.csv, index=False)
     print(ledger.groupby(["scope", "table", "result"]).size().to_string())
     flags = ledger[ledger.result != "match"]
     print(flags.to_string(index=False) if len(flags) else "No differences.")
@@ -622,4 +672,10 @@ if __name__ == "__main__":
         raise SystemExit(f"Table layout changed: got {got}")
     if args.strict and not flags.empty:
         raise SystemExit("Numerical discrepancies. See ledger.")
+    if args.strict:
+        verify_manifest()
+        if not args.csv and args.tex.resolve() == TEX.resolve():
+            verify_ledger(ledger)
+    if args.csv:
+        ledger.to_csv(args.csv, index=False)
     print(f"{len(ledger) - len(flags)}/{len(ledger)} numerical entries matched")

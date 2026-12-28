@@ -1,0 +1,77 @@
+{
+  "bulk_sha256": "dfddf5c7829a036029a59e822dc4faa73cded9c8ec6aafe1a74361c43831722b",
+  "id_fold_sha256": "8d78aa43de6ce0d716ad8d572298b0f9a5b026475e18fe981a6dd9ba5c6285e2",
+  "n_ids": 43078,
+  "n_common": 38002,
+  "n_patents": 90,
+  "extreme_id": "011-04-04-03959-10n-24h--7103597.00",
+  "extreme_test_fold": 0,
+  "n_features": 29,
+  "missing_molar": 5915,
+  "ridge_lambda": 25,
+  "threshold_pp": 300.39,
+  "folds": [
+    {
+      "fold": 0,
+      "n_test": 7561,
+      "n_train": {
+        "raw": 34462,
+        "omit_one": 34462,
+        "in_range": 30441
+      }
+    },
+    {
+      "fold": 1,
+      "n_test": 7339,
+      "n_train": {
+        "raw": 34462,
+        "omit_one": 34461,
+        "in_range": 30663
+      }
+    },
+    {
+      "fold": 2,
+      "n_test": 7841,
+      "n_train": {
+        "raw": 34462,
+        "omit_one": 34461,
+        "in_range": 30161
+      }
+    },
+    {
+      "fold": 3,
+      "n_test": 7661,
+      "n_train": {
+        "raw": 34463,
+        "omit_one": 34462,
+        "in_range": 30341
+      }
+    },
+    {
+      "fold": 4,
+      "n_test": 7600,
+      "n_train": {
+        "raw": 34463,
+        "omit_one": 34462,
+        "in_range": 30402
+      }
+    }
+  ],
+  "scores": {
+    "raw": {
+      "medae_pp": 521.330785,
+      "count_gt_threshold": 23946,
+      "pct_gt_threshold": 63.012473
+    },
+    "omit_one": {
+      "medae_pp": 21.875569,
+      "count_gt_threshold": 0,
+      "pct_gt_threshold": 0.0
+    },
+    "in_range": {
+      "medae_pp": 22.329334,
+      "count_gt_threshold": 0,
+      "pct_gt_threshold": 0.0
+    }
+  }
+}

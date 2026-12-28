@@ -1,14 +1,14 @@
 # Reproducibility Guide (v1.2.2 DOI + main v1.2.7 Remediation)
 
-The CPU checks cover **801/801** manuscript table entries (Tables 1--10 and S1--S7, including third-party Table S6 and complete 5-model Arm A / 4-model Arm B Table 10), recomputed prose claims, vector figures, and **305/305** unit tests. The four reviewer notebooks run separately on CPU.
+The ledger checks **801 selected values** in Tables 1–5, S1–S7 and S9–S13. Table 6 gives decision rules. Notebook 02 checks the Table S8 training counts. The Table S14 artifact manifest lists paths and hashes. The package suite contains **315 tests**.
 
 The [v1.2.2 Zenodo archive](https://doi.org/10.5281/zenodo.25652557) contains the frozen proposal release. Post-proposal audits and remediation commits on `main` retain that DOI without minting a new one.
 
 ---
 
-## 1. One-Command Verification (CPU, < 1 Minute)
+## 1. Verify a fresh checkout
 
-From the repository root (`lab/`), Python $\ge 3.10$:
+From the repository root, use Python 3.10 or later in a virtual environment. PDF verification needs TeX Live with pdflatex and bibtex plus Poppler. The other checks run without TeX.
 
 ```bash
 pip install -r requirements.txt
@@ -17,20 +17,71 @@ make all
 
 `make all` executes:
 1. `make verify` — `methods/multi-source-regression/reviewer/verify_tables.py --strict` (**801/801 numerical entries matched** against archived outputs).
-2. `make test` — `pytest -q` across all three reusable packages: `sap_evaluator` (190 tests), `tabular-audit` (63 tests), and `sirna-audit` (52 tests) (**305/305 passed**).
-3. `make figures` — `methods/multi-source-regression/manuscript/generate_figures_v120.py` (regenerates vector PDF Figures 2--6 from archived outputs; Figure 1 is native TikZ in `main.tex`).
-4. `make verify-pdf` — `methods/multi-source-regression/reviewer/verify_pdf.py` (checks release PDF SHA-256, vector-only figures with embedded fonts, recomputed prose claims, and a clean 4-pass `pdflatex`/`bibtex` rebuild using layout-preserving `pdftotext -layout` comparison).
+2. `make test` — `pytest -q` across all three reusable packages: `sap_evaluator` (200 tests), `tabular-audit` (63 tests), and `sirna-audit` (52 tests) (**315/315 passed**).
+3. `make replay-oof` — read both compressed archives and reproduce the two primary Track 1 contrasts and intervals at printed precision.
+4. `make verify-pdf` — `methods/multi-source-regression/reviewer/verify_pdf.py` (checks release PDF SHA-256, vector-only figures with embedded fonts, recomputed prose claims, and a clean `pdflatex`/`bibtex` rebuild using layout-preserving `pdftotext -layout` comparison).
+
+`make all` reads the archived figures. To regenerate Figures 2–5 and S1 separately, install matplotlib and run `make figures` in a scratch checkout. Figure 1 is native TikZ. The historical filename `fig6_eb_specification_curve.pdf` now corresponds to Figure S1.
+
+### Five-step protocol
+
+| Step | Input and entry point | Output and limit |
+|---|---|---|
+| 1 | Source and condition columns, `sirna-audit bipartite data.csv --source-col lab --cond-col dose` | Connectivity and minimum bridge count. For the distinct-cell cycle rank use `sap_evaluator.graph.cycle_space(...).q_simple`. Check independent replication and variance assumptions before using the F test. |
+| 2 | `tabular-audit contract --help` and `tabular-audit duplicates data.csv --source-col lab --item-col seq` | Contract and overlap diagnostics. The study's K4 key in `stage5_eval/run_cmsirnadb_pnpla3_and_dup_audit.py` uses normalized fields and two-decimal inhibition. Shared keys do not establish duplicate filings. |
+| 3 | Frozen test and outer development memberships, Notebook 03 and `sap_evaluator.certificates.certify_splits` for complete standardized splits | Check intersections and minimum purge for the declared partition and overlap rule. Notebook 02 compares the archived three arms. Outer development size is matched, gradient-training size varies. |
+| 4 | Before unblinding, `sap-eval leverage --sizes sizes.csv` with only `family_id,n_g`. After unblinding, `make replay-oof` for this archive. | Weight amplification conditional on the grouping. This study's original grouping included inhibition matching. The API replay uses observed test rosters, with 31,138 executed rows versus 31,139 planned. |
+| 5 | Notebook 04 §7, `sap_evaluator.transfer.zero_shot_table` and `supervised_calibration_table` | Report discrimination separately from supervised recalibration. Target median and affine maps share the same five component-blocked folds. |
+
+For a retrospective leverage check from the repository root, run
+
+```sh
+sap-eval leverage --roster methods/multi-source-regression/stage5_eval/unblinded_out/stage5_split_rosters.csv.gz
+```
+
+The default Equal-Family rule gives 31,138 rows, 45 families and a maximum leverage of 691.96 for FAM_10. For a new study, prefer the two-column size file and [choose a fixed working variance](sap_evaluator/README.md) before examining predictions. A size-only calculation cannot make outcome-derived grouping independent of labels.
+
+Use `sap-eval --predictions preds.csv --splits splits.csv` for standardized input including `split_role`. The released gzip files use study-specific track names, model IDs and `outer_role`. [The replay adapter](reviewer/replay_public_oof.py) maps those IDs, selects the five scheduled models and passes test rosters to the evaluator. It neither invents an inner split from `dev_train_val` nor issues a full SAP §15 certificate.
+
+### How to read the replay
+
+| Decision | What the files show | What remains untested |
+|---|---|---|
+| Record the locked verdict | Both lower limits clear +0.50 pp on the original 31,138-row execution (Table 3). | Refitting after canonical ingestion and fresh split certification. |
+| Restrict the model comparison | Joint repair changes the signs of both Equal-Family point estimates. Both intervals include zero (Tables 5 and S13). | Separate causal shares of each parser change. |
+| Report the observed leader | B3 has the lowest nine-seed mean MAE across three weightings in Arm A. Its Equal-Family comparison with M1 spans zero. | Uniform superiority across models or future families. |
+| Keep the external result conditional | Among five eligible third-party methods the MAE leader persists, while ranks 2 and 3 swap under Equal-Source MAE (Table S12). | Whether this persists for another metric or study panel. |
+
+### Optional fixed-fold Ridge sensitivity
+
+Use the [full bulk file](reviewer/v127/README.md) rather than the partial Windows cache. The script validates its hash locally. No raw file is written to the repository.
+
+```sh
+python3 methods/multi-source-regression/reviewer/ridge_extreme.py /path/to/CMsiRNA_data_update.tsv --check
+```
+
+This post hoc control reuses the public 28 B1 features and adds a missing-molar-dose indicator, with both dose features set to zero when unavailable. It fixes the S0 patent assignment before training, standardizes within each training set and scores the same 38,002 in-range test rows. See [aggregate results](reviewer/ridge_extreme.json). The historical Exp 2 feature helper was external to this release. Compare the three training policies **within this control**.
+
+| Training labels | Median absolute error (pp) | Errors above 300.39 pp |
+|---|---:|---:|
+| All | 521.33 | 23,946 |
+| Omit the most negative record | 21.88 | 0 |
+| Retain only [0,100] | 22.33 | 0 |
+
+The extreme record belongs to the held-out patent in fold 0. The script checks that its deletion has no effect in that fold. The other four training sets each lose one row. This result does not determine the validity of mildly negative assay measurements.
 
 ---
 
-## 2. Executed Reviewer Walkthrough Notebooks (CPU, One-Click Re-Run)
+## 2. Executed Reviewer Walkthrough Notebooks (CPU)
+
+Notebook reruns also require a Jupyter environment with matplotlib. Select the environment containing the installed packages.
 
 | Order | Notebook | Manuscript Coverage |
 |---|---|---|
-| 1 | [`01_Gate1_Identifiability_and_PNPLA3_Bridging.ipynb`](reviewer/01_Gate1_Identifiability_and_PNPLA3_Bridging.ipynb) | Tables 2--3 (incl. Theorem 4 $F_W$ rejection rates), Figure 2 |
-| 2 | [`02_Gate2_Leakage_and_3Arm_Audit.ipynb`](reviewer/02_Gate2_Leakage_and_3Arm_Audit.ipynb) | Tables 4--5, Figure 3 (S0/S2 contamination, K1--K4 duplicates, 3-arm audit) |
-| 3 | [`03_Gate3_Locked_SAP_Estimands_and_FAM10.ipynb`](reviewer/03_Gate3_Locked_SAP_Estimands_and_FAM10.ipynb) | Tables 1, 6--8, 10, S1--S3, Figures 4 & 6 (450 fits, LOFO, EB curve, 801/801 reconciliation) |
-| 4 | [`04_External_Validity_siRBench_ZenodoV4.ipynb`](reviewer/04_External_Validity_siRBench_ZenodoV4.ipynb) | Table 9, Table S5 and Figure 5 (all 5/5 models on Zenodo v4 `siRBench`) |
+| 1 | [`01_Gate1_Identifiability_and_PNPLA3_Bridging.ipynb`](reviewer/01_Gate1_Identifiability_and_PNPLA3_Bridging.ipynb) | Tables S3–S5 and Figure 2 (connectivity, bridging and simulation) |
+| 2 | [`02_Gate2_Leakage_and_3Arm_Audit.ipynb`](reviewer/02_Gate2_Leakage_and_3Arm_Audit.ipynb) | Tables 1, S6–S8 and Figure 3 (contamination, normalized matches, deletion policies) |
+| 3 | [`03_Gate3_Locked_SAP_Estimands_and_FAM10.ipynb`](reviewer/03_Gate3_Locked_SAP_Estimands_and_FAM10.ipynb) | Tables 2–3, 5, S1–S2, S9–S10 and S13, Figures 4 and S1, and the 801-entry ledger |
+| 4 | [`04_External_Validity_siRBench_ZenodoV4.ipynb`](reviewer/04_External_Validity_siRBench_ZenodoV4.ipynb) | Tables 4 and S11 and Figure 5 (unified five-model replay) |
 
 ---
 
@@ -44,6 +95,6 @@ Generated by `stage5_top_tier/run_ae2_v127_4080_patch.py` and archived in `stage
 
 ## 4. CPU replay of the post hoc comparison
 
-[Replay instructions and scope](reviewer/v127/README.md) · [S9 manifest](reviewer/v127/manifest.csv) · [Current 801-entry ledger](reviewer/table-ledger-v127.csv)
+[Replay instructions and scope](reviewer/v127/README.md) · [S14 manifest](reviewer/v127/manifest.csv) · [Current 801-entry ledger](reviewer/table-ledger-v127.csv)
 
-The ledger counts selected numerical values at printed precision. The verifier requires Table 10 and uses unrounded means computed from the stored OOF predictions. The separate replay checks those means against the row-level archive. The earlier v4 ledger is historical. The manuscript migration is already applied.
+The ledger counts selected numerical values at printed precision. The verifier requires Table 5 and uses unrounded means computed from the stored OOF predictions. The separate replay checks those means against the row-level archive. The earlier v4 ledger is historical. To regenerate the ledger after a source edit, run `python3 reviewer/verify_tables.py --strict --csv reviewer/table-ledger-v127.csv` from this directory.

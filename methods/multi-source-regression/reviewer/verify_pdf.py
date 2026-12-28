@@ -7,7 +7,7 @@ Only the temporary build directory receives TeX output.
 
 Checks, in order:
   1. The release PDF matches its pinned SHA-256.
-  2. Figures 2-6 are vector PDFs (no raster images) with every font embedded;
+  2. Figures 2-5 and S1 are vector PDFs (no raster images) with every font embedded;
      Figure 1 is native TikZ inside main.tex.
   3. Selected numerical claims in main.tex are recomputed from archived JSON/CSV
      outputs and must appear verbatim. (Table cells are reconciled separately
@@ -31,7 +31,7 @@ from tempfile import TemporaryDirectory
 ROOT = Path(__file__).resolve().parents[1]
 SOURCE = ROOT / "manuscript"
 RELEASE = SOURCE / "When_Do_Benchmark_Rankings_Survive_Scrutiny_v6_FINAL.pdf"
-DIGEST = "8c9c7991afd52ccd00c28751e2b7fcd97c72130bbdf55cc9f601913d182e5d43"
+DIGEST = "1c16eba9087f83b2bd529e12eab09a3a129fd455d022ea4cd6e0030c08e4185c"
 V120 = ROOT / "stage5_eval" / "v120_out" / "v120_cpu_diagnostics_and_a2.json"
 GRAPHS = ROOT / "stage5_eval" / "cmsirnadb_13genes_cycle_rank.csv"
 FTEST = ROOT / "stage5_eval" / "v120_out" / "pnpla3_ftest_rejection_rates.json"
@@ -113,7 +113,7 @@ def expected_claims():
     q0_names = " and ".join(rf"\texttt{{{n}}}" for n in q0)
     fw = json.loads(FTEST.read_text(encoding="utf-8"))
     if not fw["source_stream"]["regenerated_byte_for_byte"]:
-        raise SystemExit("F_W rates were not computed on the reproduced Table 3 stream")
+        raise SystemExit("F_W rates were not computed on the reproduced Table S4 stream")
     rate = {d["design"].split("_q")[0]: d["rates"] for d in fw["designs"]}
     size = lambda k: rate[k]["all_cell_eta"]["0"]["rate"]  # noqa: E731
     bridge = lambda k, s: rate[k]["bridge_only_eta"][s]["rate"]  # noqa: E731
@@ -131,7 +131,7 @@ def expected_claims():
     claims += [rf"{WORDS[len(k2)]} of the {WORDS[len(rows)]} disconnected all-dosed graphs "
                rf"({tt(k2)}) have $K=2$",
                rf"the other {WORDS[len(k3)]} ({tt(k3)}) have $K=3$",
-               rf"so {WORDS[total]} targeted anchor observations represent the algebraic minimum",
+               rf"so {WORDS[total]} targeted anchor cells represent the algebraic minimum",
                rf"for {q0_names}, where $q=0$"]
     gls = {g["design"].split("_q")[0]: g["rates"] for g in fw["gls_batch_aware_sensitivity"]["designs"]}
     gls_min = min(r["all_cell_eta"]["0"]["rate"] for r in gls.values())
@@ -194,15 +194,37 @@ def expected_claims():
         rf"$[{float(diff['lo_97p5']):+.3f},{float(diff['hi_97p5']):+.3f}]$",
         rf"across {len(changes)} fold--seed pairs ({changes.count(0)} ties, median absolute difference {sorted(map(abs, changes))[len(changes)//2]})",
     ]
+    # Historical and independent stress tests use different feature helpers.
+    historical = json.loads((ROOT / "stage5_eval/cmsirnadb_s0_vs_s2_common_support.json").read_text())
+    common = historical["common_retained_s2_support_metrics"]
+    full = historical["full_support_metrics"]
+    control = json.loads((ROOT / "reviewer/ridge_extreme.json").read_text())
+    raw, omitted, clean = [control["scores"][k] for k in ("raw", "omit_one", "in_range")]
+    cutoff = full["S0_medae_pp"]
+    if (control["threshold_pp"] != cutoff or control["n_common"] != common["n_common"]
+            or omitted["count_gt_threshold"] or clean["count_gt_threshold"]
+            or control["extreme_id"] != historical["top5_negative_outliers"][0]["id"]):
+        raise SystemExit("Inconsistent fixed-fold stress test support or exceedances")
+    claims += [
+        rf"full-support \texttt{{S0}} MedAE of ${cutoff:.2f}\text{{ pp}}$",
+        rf"On the same {common['n_common']:,} in-range rows, MedAE was ${common['S0_medae_pp']:.2f}\text{{ pp}}$ under \texttt{{S0}} and ${common['S2_medae_pp']:.2f}\text{{ pp}}$ under \texttt{{S2}}",
+        rf"MedAE was ${raw['medae_pp']:.2f}\text{{ pp}}$ with all training labels",
+        rf"${omitted['medae_pp']:.2f}\text{{ pp}}$ omitting only",
+        rf"${clean['medae_pp']:.2f}\text{{ pp}}$ excluding all negatives",
+        rf"Errors above ${cutoff:.2f}\text{{ pp}}$ fell from {raw['count_gt_threshold']:,} (${raw['pct_gt_threshold']:.2f}\%$) to zero under either deletion",
+        rf"target median MAE $= {uni['target_median_mae_disjoint_pp']:.2f}\text{{ pp}}$",
+        f"in all {len(changes)} fold--seed pairs, by up to {max(map(abs, changes)):,} rows",
+    ]
     return claims
 
 
 def verify_claims(tex):
     text = re.sub(r"\s+", " ", tex)
-    missing = [c for c in expected_claims() if c not in text]
+    claims = expected_claims()
+    missing = [c for c in claims if c not in text]
     if missing:
         raise SystemExit("v1.2.7 claims missing from main.tex:\n  " + "\n  ".join(missing))
-    print(f"claims  {len(expected_claims())} v1.2.7 prose values recomputed and found in main.tex")
+    print(f"claims  {len(claims)} v1.2.7 claim strings reconciled in main.tex")
 
 
 def main():
@@ -218,12 +240,15 @@ def main():
 
     figures = sorted(SOURCE.glob("fig[2-6]_*.pdf"))
     if [f.name for f in figures] != FIGURES:
-        raise SystemExit("Expected exactly one vector PDF for each of Figures 2-6: " + ", ".join(FIGURES))
+        raise SystemExit("Expected exactly one vector PDF for each of Figures 2-5 and S1: " + ", ".join(FIGURES))
     verify_figures(figures)
     tex = (SOURCE / "main.tex").read_text(encoding="utf-8")
     if r"\begin{tikzpicture}" not in tex or ".png}" in tex:
         raise SystemExit("Figure 1 must be native TikZ and no figure may be a PNG")
     verify_claims(tex)
+    figures_main = re.findall(r"\\begin\{figure\}(.*?)\\end\{figure\}", tex.split(r"\appendix")[0], re.S)
+    if len(figures_main) != 5 or any(r"\textbf{Alt text:}" not in fig for fig in figures_main):
+        raise SystemExit("Each main figure requires a text alternative")
 
     with TemporaryDirectory(prefix="verify-v120-") as directory:
         work = Path(directory)
@@ -236,11 +261,22 @@ def main():
         log = (work / "main.log").read_text(encoding="utf-8", errors="replace")
         problems = {
             "errors": len(re.findall(r"^! ", log, flags=re.M)),
-            "overfull boxes": log.count("Overfull \\hbox"),
+            "overfull boxes": len(re.findall(r"Overfull \\[hv]box", log)),
             "undefined references": len(re.findall(r"(Reference|Citation) .* undefined", log)),
         }
         if any(problems.values()):
             raise SystemExit(f"Clean build is not clean: {problems}")
+        # Check final LaTeX labels, including both labels within Table S4.
+        aux = (work / "main.aux").read_text(encoding="utf-8")
+        for prefix, main_count, sup_count in (("tab", 6, 14), ("fig", 5, 1)):
+            names = re.findall(r"\\newlabel\{(" + prefix + r":[^}]+)\}\{\{([^}]+)\}", aux)
+            labels = re.findall(r"\\label\{(" + prefix + r":[^}]+)\}", tex)
+            expected = [str(i+1) for i in range(main_count)] + [f"S{i+1}" for i in range(sup_count)]
+            if prefix == "tab":
+                expected.insert(labels.index("tab:pnpla3_ftest"), "S4")
+            if dict(names) != dict(zip(labels, expected, strict=True)) or len(names) != len(labels):
+                raise SystemExit(f"Unexpected compiled {prefix} numbering")
+        print("labels  Tables 1-6 and S1-S14, Figures 1-5 and S1, five text alternatives")
         build = work / "main.pdf"
         for pdf in (RELEASE, build):
             if raster_images(work, pdf):

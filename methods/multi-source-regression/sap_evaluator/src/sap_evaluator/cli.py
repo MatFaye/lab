@@ -24,6 +24,7 @@ ineligible or missing, 2 on a usage or input error.
 from __future__ import annotations
 
 import argparse
+import csv
 import hashlib
 import sys
 from collections.abc import Sequence
@@ -33,6 +34,7 @@ from typing import Any
 from . import __version__
 from .certificates import certify_splits
 from .ingest import InputError, read_predictions
+from .leverage import leverage_report, read_family_sizes
 from .markdown import render_markdown
 from .pipeline import EvaluationReport, evaluate
 from .protocol import DEFAULT_PROTOCOL
@@ -68,6 +70,9 @@ def build_parser() -> argparse.ArgumentParser:
         description=(
             "Evaluate out-of-fold predictions of the 450-run ablation under the locked "
             "pre-unblinding SAP and write sap_report.json plus Markdown tables."
+        ),
+        epilog=(
+            "For a pre-lock family-size audit without predictions, run sap-eval leverage --help."
         ),
     )
     parser.add_argument("--version", action="version", version=f"%(prog)s {__version__}")
@@ -163,8 +168,36 @@ def _all_clear(report: EvaluationReport) -> bool:
     return cells_ok and certs_ok
 
 
+def _leverage(argv: Sequence[str]) -> int:
+    parser = argparse.ArgumentParser(
+        prog=f"{PROG} leverage",
+        description="Report weight amplification using only a fixed design. Output: JSON.",
+    )
+    inputs = parser.add_mutually_exclusive_group(required=True)
+    inputs.add_argument("--sizes", type=Path, help="family_id,n_g CSV")
+    inputs.add_argument("--roster", type=Path, help="Stage 5 outer roster CSV or CSV.gz")
+    parser.add_argument(
+        "--tau2",
+        type=float,
+        default=float("inf"),
+        help="fixed variance ratio, 0 for Equal-Row, inf for Equal-Family (default)",
+    )
+    args = parser.parse_args(argv)
+    try:
+        sizes = read_family_sizes(args.roster or args.sizes, roster=args.roster is not None)
+        print(dumps(leverage_report(sizes, args.tau2)))
+    except (ValueError, OSError, EOFError, csv.Error) as exc:
+        print(f"{parser.prog}: error: {exc}", file=sys.stderr)
+        return 2
+    return 0
+
+
 def main(argv: Sequence[str] | None = None) -> int:
     """Entry point of ``sap-eval``; returns the exit status."""
+    if argv is None:
+        argv = sys.argv[1:]
+    if argv and argv[0] == "leverage":
+        return _leverage(argv[1:])
     args = build_parser().parse_args(argv)
     try:
         report, _, json_path, md_path = run(args)
