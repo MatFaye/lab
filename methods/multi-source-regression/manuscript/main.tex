@@ -526,7 +526,7 @@ We release \texttt{bench-audit} on PyPI as \texttt{benchlint}. With an existing 
 On retrospective benchmarks, these checks diagnose threats to a specific claim. Theorem~\ref{thm:bridge}'s anchor budgets apply prospectively. Our empirical case study spans one domain, two corpora, and five compact model families (18,049--80,770 active parameters) used as controlled instruments. We excluded pretrained \texttt{OligoFormer} (lacks modification/dose channels; pretraining overlaps \texttt{siRBench}~\cite{bai2024oligoformer,tzimotoudis2026sirbench}), and foundation baselines (\texttt{TabPFN}, \texttt{BERT-siRNA}) are absent from \texttt{siRBench} v4 \texttt{baselines-v1}, as evaluated here. Whether these patterns hold in other domains, for large pretrained models or for wider performance gaps remains open. Statistically, Theorem~\ref{thm:ftest} assumes homoscedastic Gaussian replicate errors, EB interval narrowing is empirical, confirmatory intervals condition on $H$, neural Family-Macro three-arm contrasts have limited power, and the Windows 31,138-row roster differs by one \texttt{PNPLA3}/\texttt{FAM\_12} row from Linux 31,139 (Supplementary Note~S1.1). Finally, future duplex benchmarks should apply joint antisense--sense 15-mer clustering and specify canonical deduplication tie-breaks plus explicit length/token bounds (Section~\ref{sec:res_forensics}).
 
 \paragraph{Data and Code Availability.}
-The \url{https://github.com/MatFaye/lab} repository provides the SAP, code, proofs and RTX~4080 outputs. Zenodo archives \texttt{v1.2.2} (DOI \texttt{10.5281/\allowbreak zenodo.25652557}, concept \texttt{10.5281/\allowbreak zenodo.25621488}). Later \texttt{main} additions include \texttt{v1.2.7} audits, provenance ledgers and Arm~A/B OOF replays [\texttt{80a5356c...}]. The companion tool is at \url{https://github.com/MatFaye/bench-audit} (\texttt{pip install benchlint==0.1.0}). Inputs are public \texttt{CMsiRNAdb}~\cite{he2026cmsirnadb} and \texttt{siRBench} v4 (\texttt{10.5281/\allowbreak zenodo.23457018}~\cite{tzimotoudis2026zenodo}). The reproducibility guide rebuilds the in-memory 30-cell \texttt{PNPLA3} design from the full export.
+The \url{https://github.com/MatFaye/lab} repository provides the SAP, code, proofs and RTX~4080 outputs. Zenodo archives the latest release via concept DOI \texttt{10.5281/\allowbreak zenodo.25621488} (covering the \texttt{v1.2.7} audits, provenance ledgers and Arm~A/B OOF replays [\texttt{80a5356c...}]), alongside the historical pre-unblinding \texttt{v1.2.2} snapshot (DOI \texttt{10.5281/\allowbreak zenodo.25652557}). The companion tool is at \url{https://github.com/MatFaye/bench-audit} (\texttt{pip install benchlint==0.1.0}). Inputs are public \texttt{CMsiRNAdb}~\cite{he2026cmsirnadb} and \texttt{siRBench} v4 (\texttt{10.5281/\allowbreak zenodo.23457018}~\cite{tzimotoudis2026zenodo}). The reproducibility guide rebuilds the in-memory 30-cell \texttt{PNPLA3} design from the full export.
 
 \paragraph{Acknowledgements and Use of Generative AI Tools.}
 LLM assistants (Google Gemini, Anthropic Claude, OpenAI GPT) assisted under author supervision with script/package implementation, unit tests, dual-implementation cross-checking, and technical copy-editing (Supplementary Note~S3). The authors conceived the study and take responsibility for the analyses and manuscript.
@@ -750,7 +750,7 @@ Separate post hoc repair runs};
 \arrowdown{12.56}{3.32}{3.76}
 \panelbox{0}{3.76}{16.5}{4.62}{Ink}{Ink}
 \hdr{.25}{4.19}{white}{2 \quad Archived evidence}
-\node[anchor=east,text=white] at (16.25,4.19){GitHub snapshot including work after Zenodo v1.2.2};
+\node[anchor=east,text=white] at (16.25,4.19){GitHub and Zenodo concept DOI (post-v1.2.2 release)};
 \panelbox{0}{4.9}{5.3}{7.03}{Frost}{Ink!60}
 \hdr{.2}{5.3}{Ink}{Frozen OOF predictions}
 \node at (.2,6.27){2,989,248 rows in total\\
@@ -1069,7 +1069,7 @@ A companion nine-point audit across all 59 \texttt{S5\_mod} patents and Zenodo v
   \scriptsize
   \setlength{\tabcolsep}{3.2pt}
   \renewcommand{\thetable}{S14}
-  \caption{\textbf{Claim-to-artifact provenance.} The input manifest \texttt{reviewer/v127/manifest.csv} maps the keys below to repository paths and SHA-256 digests. The archived v1.2.2 DOI covers the original release. The subsequent CPU diagnostics and representation replay are distributed separately on GitHub.}
+  \caption{\textbf{Claim-to-artifact provenance.} The input manifest \texttt{reviewer/v127/manifest.csv} maps the keys below to repository paths and SHA-256 digests. The historical v1.2.2 DOI covers the original release, while the Zenodo concept DOI (\texttt{10.5281/zenodo.25621488}) and GitHub archive the subsequent CPU diagnostics and representation replay.}
   \label{tab:claim_ledger}
   \begin{tabularx}{\textwidth}{@{}lXlX@{}}
     \toprule
