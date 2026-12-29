@@ -103,20 +103,20 @@ Our starting point was a comparison conducted under a locked statistical analysi
 \panelbox{0}{1.35}{7.15}{4.38}{white}{Ink!35}
 \node[font=\sffamily\bfseries\fontsize{8.2}{10}\selectfont,text=Ink] at (.25,1.62){All reported doses};
 % Component 1 (top)
-\fill[Frost,rounded corners=2.5pt] (.25,1.82) rectangle (6.90,2.72);
-\node[font=\sffamily\fontsize{7.2}{9}\selectfont,text=Ink!75,anchor=east] at (6.78,2.00){Component 1 (4 patents, 9 doses)};
-\foreach \x in {.75,1.95,3.15,4.35}{\fill[Ink] (\x,2.14) circle (2.6pt);}
-\foreach \x in {1.15,2.35,3.55,4.75}{\fill[Ink!70] (\x-.09,2.45) rectangle (\x+.09,2.63);}
-\draw[Ink!70,line width=.65pt] (.75,2.14)--(1.15,2.54)--(1.95,2.14)--(2.35,2.54)--(3.15,2.14)--(3.55,2.54)--(4.35,2.14)--(4.75,2.54);
-\draw[Ink!55,line width=.55pt] (.75,2.14)--(2.35,2.54) (1.95,2.14)--(3.55,2.54) (3.15,2.14)--(4.75,2.54);
+\fill[Frost,rounded corners=2.5pt] (.25,1.82) rectangle (6.90,2.78);
+\node[font=\sffamily\fontsize{7.2}{9}\selectfont,text=Ink!75,anchor=east] at (6.78,1.98){Component 1 (4 patents, 9 doses)};
+\foreach \x in {.75,1.95,3.15,4.35}{\fill[Ink] (\x,2.24) circle (2.5pt);}
+\foreach \x in {1.15,2.35,3.55,4.75}{\fill[Ink!70] (\x-.085,2.51) rectangle (\x+.085,2.68);}
+\draw[Ink!70,line width=.65pt] (.75,2.24)--(1.15,2.595)--(1.95,2.24)--(2.35,2.595)--(3.15,2.24)--(3.55,2.595)--(4.35,2.24)--(4.75,2.595);
+\draw[Ink!55,line width=.55pt] (.75,2.24)--(2.35,2.595) (1.95,2.24)--(3.55,2.595) (3.15,2.24)--(4.75,2.595);
 % Component 2 (bottom)
-\fill[Frost,rounded corners=2.5pt] (.25,2.90) rectangle (6.90,3.80);
+\fill[Frost,rounded corners=2.5pt] (.25,2.92) rectangle (6.90,3.88);
 \node[font=\sffamily\fontsize{7.2}{9}\selectfont,text=Ink!75,anchor=east] at (6.78,3.08){Component 2 (4 patents, 7 doses)};
-\foreach \x in {.75,1.95,3.15,4.35}{\fill[Ink] (\x,3.22) circle (2.6pt);}
-\foreach \x in {1.15,2.35,3.55,4.75}{\fill[Ink!70] (\x-.09,3.53) rectangle (\x+.09,3.71);}
-\draw[Ink!70,line width=.65pt] (.75,3.22)--(1.15,3.62)--(1.95,3.22)--(2.35,3.62)--(3.15,3.22)--(3.55,3.62)--(4.35,3.22)--(4.75,3.62);
-\draw[Ink!55,line width=.55pt] (.75,3.22)--(2.35,3.62) (1.95,3.22)--(3.55,3.62);
-\node[font=\sffamily\fontsize{7.6}{9.5}\selectfont,text=Ink] at (.25,4.12){8 patents, 16 doses, 30 cells $\;\Rightarrow\; K=2,\; q=8$};
+\foreach \x in {.75,1.95,3.15,4.35}{\fill[Ink] (\x,3.34) circle (2.5pt);}
+\foreach \x in {1.15,2.35,3.55,4.75}{\fill[Ink!70] (\x-.085,3.61) rectangle (\x+.085,3.78);}
+\draw[Ink!70,line width=.65pt] (.75,3.34)--(1.15,3.695)--(1.95,3.34)--(2.35,3.695)--(3.15,3.34)--(3.55,3.695)--(4.35,3.34)--(4.75,3.695);
+\draw[Ink!55,line width=.55pt] (.75,3.34)--(2.35,3.695) (1.95,3.34)--(3.55,3.695);
+\node[font=\sffamily\fontsize{7.6}{9.5}\selectfont,text=Ink] at (.25,4.14){8 patents, 16 doses, 30 cells $\;\Rightarrow\; K=2,\; q=8$};
 
 % Middle transition arrow
 \draw[arr,line width=1.0pt] (7.28,2.85)--(9.18,2.85);
@@ -127,13 +127,13 @@ Our starting point was a comparison conducted under a locked statistical analysi
 % Right box: Molar doses only
 \panelbox{9.30}{1.35}{16.50}{4.38}{white}{Ink!35}
 \node[font=\sffamily\bfseries\fontsize{8.2}{10}\selectfont,text=Ink] at (9.55,1.62){Molar-filtered subset};
-% Retained Component 1
-\fill[Mint,rounded corners=2.5pt] (9.55,1.82) rectangle (16.25,2.72);
-\node[font=\sffamily\fontsize{7.2}{9}\selectfont,text=Sea,anchor=east] at (16.13,2.00){Retained (already connected)};
-\foreach \x in {10.05,11.25,12.45,13.65}{\fill[Sea] (\x,2.14) circle (2.6pt);}
-\foreach \x in {10.45,11.65,12.85,14.05}{\fill[Sea!75] (\x-.09,2.45) rectangle (\x+.09,2.63);}
-\draw[Sea!80,line width=.65pt] (10.05,2.14)--(10.45,2.54)--(11.25,2.14)--(11.65,2.54)--(12.45,2.14)--(12.85,2.54)--(13.65,2.14)--(14.05,2.54);
-\draw[Sea!55,line width=.55pt] (10.05,2.14)--(11.65,2.54) (11.25,2.14)--(12.85,2.54);
+% Retained Component 1 (identical schematic topology to left Component 1)
+\fill[Mint,rounded corners=2.5pt] (9.55,1.82) rectangle (16.25,2.78);
+\node[font=\sffamily\fontsize{7.2}{9}\selectfont,text=Sea,anchor=east] at (16.13,1.98){Retained (already connected)};
+\foreach \x in {10.05,11.25,12.45,13.65}{\fill[Sea] (\x,2.24) circle (2.5pt);}
+\foreach \x in {10.45,11.65,12.85,14.05}{\fill[Sea!75] (\x-.085,2.51) rectangle (\x+.085,2.68);}
+\draw[Sea!80,line width=.65pt] (10.05,2.24)--(10.45,2.595)--(11.25,2.24)--(11.65,2.595)--(12.45,2.24)--(12.85,2.595)--(13.65,2.24)--(14.05,2.595);
+\draw[Sea!55,line width=.55pt] (10.05,2.24)--(11.65,2.595) (11.25,2.24)--(12.85,2.595) (12.45,2.24)--(14.05,2.595);
 % Dropped Component 2
 \draw[Brick!55,dashed,rounded corners=2.5pt,line width=.6pt] (9.55,2.90) rectangle (16.25,3.80);
 \midtext{12.90}{3.35}{Brick!85}{\fontsize{7.8}{9.5}\selectfont Non-molar component dropped wholesale}
@@ -312,7 +312,7 @@ How secure was B4's lead over mixtures of family and row weighting? Under family
 
 The shift also has a direct explanation. The B3 minus B4 difference fell from $+0.1672$ to $+0.0188$ pp when records replaced families as the scoring unit. The covariance term in step 4 was therefore about $-0.1484$ pp. Giving larger families more influence narrowed the gap without changing its sign.
 
-To locate the changes we moved continuously from family to cluster weighting (Figure~\ref{fig:path}A). This post hoc calculation uses only the endpoint scores. For B3 minus B4 the family difference was $+0.1672$ pp and the cluster difference was $-0.6223$ pp. Setting their weighted average to zero puts the crossover at approximately $21.2\%$ cluster weight. Checking the other models confirmed that these two were competing for first place at that point.
+We next traced a different path, from family to cluster weighting (Figure~\ref{fig:path}A). This post hoc calculation uses only the endpoint scores. For B3 minus B4 the family difference was $+0.1672$ pp and the cluster difference was $-0.6223$ pp. Setting their weighted average to zero puts the crossover at approximately $21.2\%$ cluster weight. Checking the other models confirmed that these two were competing for first place at that point.
 
 The first change in the two-model shortlist came earlier, at about $8.2\%$, when B3 overtook M3. At $15\%$, for example, B4 still led but the shortlist already contained B3. At about $79.8\%$, M1 replaced B4 in the top two. The percentages describe the share of the score assigned to the cluster-weighted rule. They do not estimate the prevalence of a biological subgroup. The six pairwise crossings on this path matter differently to the team. Only three affect either first place or membership of the top two. The middle one of these three crossings changes the winner within the same shortlist. A laboratory with two evaluation slots can therefore ignore that particular crossing even though it determines the recommendation for a laboratory with one slot (Supplementary Note~S6.2).
 
@@ -367,7 +367,7 @@ The first change in the two-model shortlist came earlier, at about $8.2\%$, when
 \node[font=\sffamily\fontsize{7.8}{9.5}\selectfont,text=Ink] at (0,9.24){Top-two membership};
 \node[font=\sffamily\fontsize{7.8}{9.5}\selectfont,text=Ink] at (0,9.68){Winner};
 \node[font=\sffamily\fontsize{7.8}{9.5}\selectfont,text=Ink] at (0,10.12){B3 minus B4 sign};
-\node[font=\sffamily\fontsize{7.8}{9.5}\selectfont,text=Ink] at (0,10.56){Materiality verdict};
+\node[font=\sffamily\fontsize{7.8}{9.5}\selectfont,text=Ink] at (0,10.56){B3 vs B4 verdict};
 \begin{scope}[xshift=3.45cm]
 \foreach \f in {1,...,48}{
   \pgfmathsetmacro{\xx}{(\f-1)*0.245}
@@ -531,7 +531,7 @@ The reversal came from a smaller study. Omitting the largest study, \texttt{Hues
 % Highlight Simone reversal in Brick
 \pgfmathsetmacro{\xsim}{(-0.0968+0.15)*16.20}
 \fill[Brick] (\xsim,6.84) circle (3.2pt);
-\node[font=\sffamily\bfseries\fontsize{7.4}{9}\selectfont,text=Brick,anchor=west] at (\xsim+.18,6.84){$-0.0968$};
+\node[font=\sffamily\bfseries\fontsize{7.4}{9}\selectfont,text=Brick,anchor=west,fill=white,inner sep=1pt] at (\xsim+.16,6.64){$-0.0968$};
 % Key labels for Huesken and hsieh
 \pgfmathsetmacro{\xhue}{(0.5454+0.15)*16.20}
 \node[font=\sffamily\fontsize{7.4}{9}\selectfont,text=Ink,anchor=west] at (\xhue+.16,6.36){$+0.5454$};
