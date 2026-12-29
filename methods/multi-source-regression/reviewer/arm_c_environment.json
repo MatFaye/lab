@@ -42,6 +42,8 @@
     "oof_sha256": "aae47feb4978b78874b2f8016bcffa06cac93b480193eff8b930c191ab67ada8",
     "splits_manifest_filename": "arm_c_splits_manifest.csv.gz",
     "splits_manifest_sha256": "525cfce875ffd6fa763ec9bc6606cbe1898f92944e73baafd7e40f7fba31021a",
-    "zenodo_dataset_doi": "10.5281/zenodo.25760333"
+    "zenodo_dataset_doi": "10.5281/zenodo.25760332",
+    "zenodo_dataset_concept_doi": "10.5281/zenodo.25760332",
+    "zenodo_dataset_v1_doi": "10.5281/zenodo.25760333"
   }
 }
