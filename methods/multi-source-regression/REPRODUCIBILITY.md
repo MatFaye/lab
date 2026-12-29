@@ -1,6 +1,6 @@
-# Reproducibility Guide (v1.2.2 DOI + main v1.2.7 Remediation)
+# Reproducibility Guide (v7 manuscript and v1.2.2 archive)
 
-The ledger checks **801 selected values** in Tables 1–5, S1–S7 and S9–S13. Table 6 gives decision rules. Notebook 02 checks the Table S8 training counts. The Table S14 artifact manifest lists paths and hashes. The package suite contains **315 tests**.
+The ledger checks **879 selected values** in Tables 1–5, S1–S7, S9–S13 and S15. The 78 checks in Table S15 cover absolute errors for the three training arms. Tables 6 and 7 give decision rules and their limits. Notebook 02 checks the Table S8 training counts. The Table S14 manifest lists 39 input paths and hashes. For S15, strict mode also checks two ordered SHA-256 digests covering all 270 Original/Matched neural fold files and compares their row indices with the Purged test folds. The package suite contains **315 tests**.
 
 The [v1.2.2 Zenodo archive](https://doi.org/10.5281/zenodo.25652557) contains the frozen proposal release. Post-proposal audits and remediation commits on `main` retain that DOI without minting a new one.
 
@@ -16,12 +16,12 @@ make all
 ```
 
 `make all` executes:
-1. `make verify` — `methods/multi-source-regression/reviewer/verify_tables.py --strict` (**801/801 numerical entries matched** against archived outputs).
+1. `make verify` — `methods/multi-source-regression/reviewer/verify_tables.py --strict` (**879/879 numerical entries matched** against archived outputs).
 2. `make test` — `pytest -q` across all three reusable packages: `sap_evaluator` (200 tests), `tabular-audit` (63 tests), and `sirna-audit` (52 tests) (**315/315 passed**).
 3. `make replay-oof` — read both compressed archives and reproduce the two primary Track 1 contrasts and intervals at printed precision.
 4. `make verify-pdf` — `methods/multi-source-regression/reviewer/verify_pdf.py` (checks release PDF SHA-256, vector-only figures with embedded fonts, recomputed prose claims, and a clean `pdflatex`/`bibtex` rebuild using layout-preserving `pdftotext -layout` comparison).
 
-`make all` reads the archived figures. To regenerate Figures 2–5 and S1 separately, install matplotlib and run `make figures` in a scratch checkout. Figure 1 is native TikZ. The historical filename `fig6_eb_specification_curve.pdf` now corresponds to Figure S1.
+`make all` reads the archived figures. To regenerate Figures 2–5 and S2 separately, install matplotlib and run `make figures` in a scratch checkout. Figure 1 (audit protocol) and Figure S1 (provenance) are TikZ diagrams compiled from `main.tex`. The historical filename `fig6_eb_specification_curve.pdf` corresponds to Figure S2.
 
 ### Five-step protocol
 
@@ -103,14 +103,24 @@ The extreme record belongs to the held-out patent in fold 0. The script checks t
 
 ## 2. Executed Reviewer Walkthrough Notebooks (CPU)
 
-Notebook reruns also require a Jupyter environment with matplotlib. Select the environment containing the installed packages.
+To rerun all five notebooks after installing the core requirements, use the same environment and a Python kernel with these optional dependencies:
+
+```sh
+python3 -m pip install nbconvert ipykernel matplotlib benchlint==0.1.0
+make notebooks
+```
+
+This optional target executes the notebooks without overwriting their saved outputs. It runs separately from `make all`. For interactive use, start Jupyter in [the reviewer folder](reviewer/) and select the same kernel. Only Notebook 05 requires [bench-audit](https://github.com/MatFaye/bench-audit) (distribution `benchlint`, Python package `bench_audit`, CLI `bench-audit`).
 
 | Order | Notebook | Manuscript Coverage |
 |---|---|---|
 | 1 | [`01_Gate1_Identifiability_and_PNPLA3_Bridging.ipynb`](reviewer/01_Gate1_Identifiability_and_PNPLA3_Bridging.ipynb) | Tables S3–S5 and Figure 2 (connectivity, bridging and simulation) |
 | 2 | [`02_Gate2_Leakage_and_3Arm_Audit.ipynb`](reviewer/02_Gate2_Leakage_and_3Arm_Audit.ipynb) | Tables 1, S6–S8 and Figure 3 (contamination, normalized matches, deletion policies) |
-| 3 | [`03_Gate3_Locked_SAP_Estimands_and_FAM10.ipynb`](reviewer/03_Gate3_Locked_SAP_Estimands_and_FAM10.ipynb) | Tables 2–3, 5, S1–S2, S9–S10 and S13, Figures 4 and S1, and the 801-entry ledger |
+| 3 | [`03_Gate3_Locked_SAP_Estimands_and_FAM10.ipynb`](reviewer/03_Gate3_Locked_SAP_Estimands_and_FAM10.ipynb) | Tables 2–3, 5, S1–S2, S9–S10 and S13, Figures 4 and S2, and the 879-entry ledger |
 | 4 | [`04_External_Validity_siRBench_ZenodoV4.ipynb`](reviewer/04_External_Validity_siRBench_ZenodoV4.ipynb) | Tables 4 and S11 and Figure 5 (unified five-model replay) |
+| 5 | [`05_Bench_Audit_Track1_Rankings.ipynb`](reviewer/05_Bench_Audit_Track1_Rankings.ipynb) | Table 2 and the eight-model reference panel. Counts distinct model pairs separately from reversals across pairs of weightings. |
+
+Notebook 05 uses `stage5_eval/unblinded_out/stage5_oof_predictions.csv.gz`. Keep the archived `sap_unblinded_analysis.json` beside it (manifest L2 and L4). To use an identical copy elsewhere, set `BENCH_AUDIT_OOF` to its absolute path before starting the kernel. The file has 2,989,248 rows across both tracks. Track 1 has 1,494,624 predictions: 31,138 rows per run for five models with nine seeds each and three single-run references. This descriptive replay covers frozen predictions and rankings. Across three MAE weightings, 5/10 pairs reverse in the original panel, four involving M1. Adding references changes the count to 14/28, six involving M1. Count distinct pairs within MAE separately from the API records that combine row-relative MAE and MedAE comparisons. Use Notebook 03 or `make replay-oof` for the conditional primary contrasts. The separate repair archive below has different inputs and row counts.
 
 ---
 
@@ -124,6 +134,6 @@ Generated by `stage5_top_tier/run_ae2_v127_4080_patch.py` and archived in `stage
 
 ## 4. CPU replay of the post hoc comparison
 
-[Replay instructions and scope](reviewer/v127/README.md) · [S14 manifest](reviewer/v127/manifest.csv) · [Current 801-entry ledger](reviewer/table-ledger-v127.csv)
+[Replay instructions and scope](reviewer/v127/README.md) · [S14 manifest](reviewer/v127/manifest.csv) · [Current 879-entry ledger](reviewer/table-ledger-v127.csv)
 
 The ledger counts selected numerical values at printed precision. The verifier requires Table 5 and uses unrounded means computed from the stored OOF predictions. The separate replay checks those means against the row-level archive. The earlier v4 ledger is historical. To regenerate the ledger after a source edit, run `python3 reviewer/verify_tables.py --strict --csv reviewer/table-ledger-v127.csv` from this directory.

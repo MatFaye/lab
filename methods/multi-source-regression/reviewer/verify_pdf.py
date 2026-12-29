@@ -7,8 +7,8 @@ Only the temporary build directory receives TeX output.
 
 Checks, in order:
   1. The release PDF matches its pinned SHA-256.
-  2. Figures 2-5 and S1 are vector PDFs (no raster images) with every font embedded;
-     Figure 1 is native TikZ inside main.tex.
+  2. Figures 2-5 and S2 are vector PDFs (no raster images) with every font embedded;
+     Figures 1 and S1 are native TikZ inside main.tex.
   3. Selected numerical claims in main.tex are recomputed from archived JSON/CSV
      outputs and must appear verbatim. (Table cells are reconciled separately
      by verify_tables.py.)
@@ -21,6 +21,7 @@ from __future__ import annotations
 import argparse
 import csv
 from hashlib import sha256
+from itertools import combinations
 import json
 from pathlib import Path
 import re
@@ -31,7 +32,7 @@ from tempfile import TemporaryDirectory
 ROOT = Path(__file__).resolve().parents[1]
 SOURCE = ROOT / "manuscript"
 RELEASE = SOURCE / "When_Do_Benchmark_Rankings_Survive_Scrutiny_v7_FINAL.pdf"
-DIGEST = "e4e60d9c2d86ff4d9b6f9ba3e4d4b9f7e29858746e7cfa671042e8421a20448c"
+DIGEST = "477632f6dc2e7570d59765915a82250829bb434ac7960bf516cb8395d79baa88"
 V120 = ROOT / "stage5_eval" / "v120_out" / "v120_cpu_diagnostics_and_a2.json"
 GRAPHS = ROOT / "stage5_eval" / "cmsirnadb_13genes_cycle_rank.csv"
 FTEST = ROOT / "stage5_eval" / "v120_out" / "pnpla3_ftest_rejection_rates.json"
@@ -66,7 +67,7 @@ def verify_figures(figures):
         print(f"figure  {fig.name}  vector, {len(fonts)} embedded fonts")
 
 
-def candidate_claim():
+def candidate_claims():
     """Rank the same Track 1 mean losses before and after including B0--B2."""
     path = ROOT / "stage5_eval/unblinded_out/sap_unblinded_analysis.json"
     models = json.loads(path.read_text())["tracks"]["s5_leave_family"]["models"]
@@ -87,8 +88,51 @@ def candidate_claim():
             positions.append(str(1 + sum(x < focus for x in losses)))
         return "/".join(positions)
 
-    return (r"moves \texttt{M1} from " + ranks(panel) + " of five to "
-            + ranks(panel + references) + " of eight (family/row/cluster)")
+    def changing_pairs(codes):
+        # Count each unordered pair once, even if it flips on multiple axes.
+        fields = ("primary_mae_mean", "row_weighted_mae_mean", "cluster_macro_mae_mean")
+        changed = set()
+        for a, b in combinations(codes, 2):
+            gaps = [by_code[a][key] - by_code[b][key] for key in fields]
+            if 0 in gaps:
+                raise SystemExit("Expected three strict orders in archived Track 1 MAEs")
+            if min(gaps) < 0 < max(gaps):
+                changed.add((a, b))
+        return changed
+
+    five = changing_pairs(panel)
+    others = {pair for pair in five if "M1" not in pair}
+    eight = changing_pairs(panel + references)
+    if others != {("B4", "M3")} or len(five - others) != 4:
+        raise SystemExit("The five-model reversal pattern has changed")
+    return [
+        (r"moves \texttt{M1} from " + ranks(panel) + " of five to "
+         + ranks(panel + references) + " of eight (family/row/cluster)"),
+        rf"${len(five)}/10$ distinct pairs changed order across the three MAE weightings",
+        (rf"All ${len(five - others)}$ comparisons involving \texttt{{M1}} changed, "
+         rf"compared with only ${len(others)}/6$ among the remaining models "
+         r"(\texttt{B4} versus \texttt{M3})"),
+        (rf"${len(eight)}/28$ pairs change order, "
+         rf"${sum('M1' in pair for pair in eight)}$ involving \texttt{{M1}}"),
+    ]
+
+
+def absolute_error_claim():
+    """Connect S15's full-precision ledger, rebuilt by make verify, to Table 1."""
+    with (ROOT / "reviewer/table-ledger-v127.csv").open(encoding="utf-8") as f:
+        cells = {(r["row"].split("_")[0], r["field"]): float(r["source_value"])
+                 for r in csv.DictReader(f)
+                 if r["table"] == "S15" and r["row"].endswith(" macro")}
+
+    def change(model):
+        return cells[model, "purged"] - cells[model, "match"]
+
+    path = ROOT / "stage5_top_tier/outputs/ext_a_neural_audit_results.json"
+    effect = json.loads(path.read_text())["M1_minus_B4"]["macro"]["B_matched"]["mean"]
+    if abs(change("M1") - change("B4") - effect) > 1e-9:
+        raise SystemExit("Table S15 changes disagree with the Table 1 contrast")
+    return (rf"family-macro MAE rose by ${change('M1'):.4f}\text{{ pp}}$ for \texttt{{M1}} "
+            rf"and ${change('B4'):.4f}\text{{ pp}}$ for \texttt{{B4}}")
 
 
 def weighting_claims():
@@ -140,7 +184,7 @@ def expected_claims():
     a2 = d["a2_eb_spec_curve"]
     grid = {r["tau2"].split()[0]: r for r in a2["grid"]}
     er, dl, ef = grid["0"], grid[f"{a2['dl_b4']:g}"], grid["inf"]
-    claims = weighting_claims() + [candidate_claim()]
+    claims = weighting_claims() + candidate_claims() + [absolute_error_claim()]
     f_fm = d["ridge_20seed_t19"]["Family_Macro_MAE"]
     claims.append(f"Family-Macro 20-seed $t_{{19}}$ 95\\% CI ${f_fm['B_matched_mean']:+.4f}$ "
                   f"$[{f_fm['ci95_lo']:+.4f}, {f_fm['ci95_hi']:+.4f}]$")
@@ -149,7 +193,7 @@ def expected_claims():
                rf"and ${a2['dl_m3']:.6f}$ for \texttt{{M1$-$M3}}",
                rf"$\Lambda_{{10}} = {er['Lambda_10']:.2f}$",
                rf"$\bar n = {ef['Lambda_10']:.2f}$",
-               rf"${ef['Lambda_10']:.2f}\times \to {dl['Lambda_10']:.2f}\times$",
+               rf"${ef['Lambda_10']:.2f}\times$ to ${dl['Lambda_10']:.2f}\times$",
                rf"${dl['Lambda_10']:.2f}\times$ rather than the ${ef['Lambda_10']:.2f}\times$",
                rf"${ef['s_FAM10_pct']:.4f}\%$ to ${dl['s_FAM10_pct']:.4f}\%$",
                rf"(\texttt{{FAM\_10}}, weighted ${ef['Lambda_10']:.0f}\times$ its row share)"]
@@ -291,8 +335,8 @@ def verify_claims(tex):
     claims = expected_claims()
     missing = [c for c in claims if c not in text]
     if missing:
-        raise SystemExit("v1.2.7 claims missing from main.tex:\n  " + "\n  ".join(missing))
-    print(f"claims  {len(claims)} v1.2.7 claim strings reconciled in main.tex")
+        raise SystemExit("Manuscript claims missing from main.tex:\n  " + "\n  ".join(missing))
+    print(f"claims  {len(claims)} prose claims reconciled in main.tex")
 
 
 def main():
@@ -308,11 +352,11 @@ def main():
 
     figures = sorted(SOURCE.glob("fig[2-6]_*.pdf"))
     if [f.name for f in figures] != FIGURES:
-        raise SystemExit("Expected exactly one vector PDF for each of Figures 2-5 and S1: " + ", ".join(FIGURES))
+        raise SystemExit("Expected exactly one vector PDF for each of Figures 2-5 and S2: " + ", ".join(FIGURES))
     verify_figures(figures)
     tex = (SOURCE / "main.tex").read_text(encoding="utf-8")
-    if r"\begin{tikzpicture}" not in tex or ".png}" in tex:
-        raise SystemExit("Figure 1 must be native TikZ and no figure may be a PNG")
+    if tex.count(r"\begin{tikzpicture}") != 2 or ".png}" in tex:
+        raise SystemExit("Figures 1 and S1 must use native TikZ and no figure may be a PNG")
     verify_claims(tex)
     figures_main = re.findall(r"\\begin\{figure\}(.*?)\\end\{figure\}", tex.split(r"\appendix")[0], re.S)
     if len(figures_main) != 5 or any(r"\textbf{Alt text:}" not in fig for fig in figures_main):

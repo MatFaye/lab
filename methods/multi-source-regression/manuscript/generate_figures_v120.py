@@ -187,7 +187,7 @@ def figure3(outdir: Path) -> None:
 
 # --------------------------------------------------------------------------- Figure 4
 def figure4(outdir: Path) -> None:
-    """Gate 3: four intervals and the same 450 fits under five evaluation targets."""
+    """Gate 3: four intervals and the same 90 Track 1 fits under five evaluation targets."""
     tr = read(U / "sap_unblinded_analysis.json")["tracks"]["s5_leave_family"]
     rep = read(U / "sap_eval_crosscheck" / "sap_report.json")["report"]["confirmatory"]["analyses"]
     models = {k[:2]: v for k, v in tr["models"].items()}
@@ -220,7 +220,7 @@ def figure4(outdir: Path) -> None:
     ax_a.set_yticks(ys, ticks)
     ax_a.set_ylim(min(ys) - 0.6, 0.6)
     ax_a.set_xlabel("Track 1 Family-Macro MAE contrast (pp)")
-    ax_a.set_title("A  Four intervals (20,000 draws)")
+    ax_a.set_title("A  Parametric CI and three 20,000-draw bootstraps", loc="center", x=0.16)
     ax_a.grid(axis="y", visible=False)
     value_axis(ax_a, ys, widths, colours)
 
@@ -249,7 +249,7 @@ def figure4(outdir: Path) -> None:
     ax_b.set_yticks(ys, [t[0] for t in targets])
     ax_b.set_ylim(-0.6, len(targets) - 0.4)
     ax_b.set_xlabel(r"M1$-$B4 contrast (pp; $<0$ favours M1)")
-    ax_b.set_title("B  Same 90 Track 1 fits, five targets")
+    ax_b.set_title("B  Same 90 Track 1 fits, five targets", loc="right")
     ax_b.grid(axis="y", visible=False)
     value_axis(ax_b, ys, [f"{t[1]:+.3f}" for t in targets], [t[4] for t in targets])
     save(fig, outdir, "fig4_estimand_and_4intervals.pdf")

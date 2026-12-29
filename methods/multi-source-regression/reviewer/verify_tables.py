@@ -653,14 +653,21 @@ def reconcile(tex=TEX):
 
     oof = pd.read_csv(
         U / "stage5_oof_predictions.csv.gz",
-        usecols=["track", "model", "seed", "row_idx", "family_id", "y_true", "y_pred"],
+        usecols=["track", "model", "seed", "fold", "row_idx", "family_id", "y_true", "y_pred"],
     )
+    if len(oof) != 2_989_248 or oof.model.str.startswith(("B0_", "B1_", "B2_")).sum() != 186_828:
+        raise ValueError("Figure S1: unexpected OOF archive composition")
     oof = oof[oof.track == "s5_leave_family"]
+    if len(oof) != 1_494_624:
+        raise ValueError("Unexpected Track 1 row count")
     ref_meta = (
         oof[(oof.model == "B3_MLP_SeqMod") & (oof.seed == 101)]
         .sort_values("row_idx")
         .reset_index(drop=True)
     )
+    if not np.array_equal(ref_meta.row_idx, np.arange(31_138)):
+        raise ValueError("S15: unexpected Track 1 row index")
+    fold_indices = {f: set(ref_meta.loc[ref_meta.fold == f, "row_idx"]) for f in range(5)}
     y_true_arr = ref_meta["y_true"].to_numpy()
     fam_codes, _ = pd.factorize(ref_meta["family_id"])
     n_fams = int(fam_codes.max()) + 1
@@ -676,9 +683,13 @@ def reconcile(tex=TEX):
         for arm_dir in ("ext_a_original", "ext_a_matched"):
             per_seed = []
             for s in prime_seeds:
-                pred_arr = np.empty(len(y_true_arr), dtype=float)
+                pred_arr = np.full(len(y_true_arr), np.nan)
                 for f in range(5):
-                    d = read(X / arm_dir / model_name / f"fold_{f}" / f"seed_{s}" / "preds.json")["preds"]
+                    record = read(X / arm_dir / model_name / f"fold_{f}" / f"seed_{s}" / "preds.json")
+                    d = record["preds"]
+                    if ((record["model"], record["fold"], record["seed"]) != (model_name, f, s)
+                            or len(d) != len(fold_indices[f]) or set(map(int, d)) != fold_indices[f]):
+                        raise ValueError(f"S15: wrong fold support for {arm_dir}/{model_name}/{f}/{s}")
                     for k, v in d.items():
                         pred_arr[int(k)] = float(v)
                 per_seed.append(_score_abs(np.abs(pred_arr - y_true_arr)))
@@ -688,6 +699,9 @@ def reconcile(tex=TEX):
         per_seed_p = []
         for s in prime_seeds:
             sub = purg_sub[purg_sub.seed == s].sort_values("row_idx")
+            for key in ("row_idx", "fold", "family_id", "y_true"):
+                if not np.array_equal(sub[key], ref_meta[key]):
+                    raise ValueError(f"S15: {key} mismatch for {model_name}/{s}")
             per_seed_p.append(_score_abs(np.abs(sub["y_pred"].to_numpy() - y_true_arr)))
         arr_p = np.asarray(per_seed_p)
         arm_stats["purged"] = (arr_p.mean(axis=0), arr_p.std(axis=0, ddof=1))
@@ -723,6 +737,19 @@ def verify_manifest():
                 or hashlib.sha256(path.read_bytes()).hexdigest() != entry["sha256"]):
             raise SystemExit(f"Manifest mismatch for {entry['key']} ({path.name})")
     print(f"Table S14 manifest: {len(entries)} files verified")
+
+    # S15 uses 270 individual prediction files outside the 39-file release list.
+    # Hash ordered relative paths and file digests so a swap or omission is detected.
+    for arm, expected in (
+        ("ext_a_original", "c015fa9bc9429f83ea27a3a94c7d1d7661b3713f700caecbd44d9b21d76899ff"),
+        ("ext_a_matched", "80c21ef2051647e2e3e240fd315950316783d63baf7cef20e9a9bf55df979adf"),
+    ):
+        files = sorted((X / arm).glob("*/fold_*/seed_*/preds.json"))
+        lines = (f"{p.relative_to(X).as_posix()} {hashlib.sha256(p.read_bytes()).hexdigest()}\n"
+                 for p in files)
+        if len(files) != 135 or hashlib.sha256("".join(lines).encode()).hexdigest() != expected:
+            raise SystemExit(f"Table S15: file count or digest mismatch for {arm}")
+    print("Table S15: 270 fold prediction files verified")
 
 
 def verify_ledger(ledger):
