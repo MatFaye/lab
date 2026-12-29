@@ -57,7 +57,7 @@ Identifiability, Leakage, and Estimand Sensitivity in Multi-Source siRNA Potency
 \maketitle
 
 \begin{abstract}
-\noindent A benchmark can retain its winner while changing which two models a team would shortlist. We translate reproducibility, replicability and robustness into a protocol for evaluating small interfering RNA (siRNA) predictors. We check whether the design separates source and dose effects, whether training and test sets satisfy a declared overlap rule, and how much influence each group receives. After finding representation errors in a locked analysis, we rebuilt the splits and refitted five models on 31,139 patent-derived records from \texttt{CMsiRNAdb}. In this retrospective analysis, the same predictions favoured a positional model when records or families received equal weight and a multilayer perceptron when sequence clusters received equal weight. As the score shifted from family to cluster weighting, the shortlist changed before the winner did. Neither model established a material advantage over the other under any of the three weighting rules. Among five eligible third-party predictors on 3,051 grouped test records from \texttt{siRBench}, one led under record, study and cluster weighting even as second and third place changed hands. For fixed predictions, a strict winner survives every mixture of two mean absolute error weightings exactly when it beats every competitor at both endpoints. The open-source \texttt{bench-audit} tool lets readers check rankings on their own prediction tables.
+\noindent A benchmark can retain its winner while changing which two models a team would shortlist. We present a five-step protocol for selecting predictors of small interfering RNA (siRNA) activity. We check source and dose comparability, record representation and split isolation before asking which selections survive reweighting. For fixed predictions, a shortlist remains uniquely selected across all mixtures of specified mean absolute error weightings if and only if every selected model beats every excluded model under each rule. The smallest gap measures how narrowly the choice survives. After identifying representation errors in a locked analysis, we retrospectively rebuilt the evaluation of five models on 31,139 patent-derived \texttt{CMsiRNAdb} records. As weighting shifted from families to sequence clusters, the shortlist changed before the winner. Omitting a single-record family from scoring changed the winner while evidence for a material advantage remained inconclusive. Among five eligible third-party predictors on 3,051 grouped test \texttt{siRBench} records, one led across all mixtures of record, study and cluster weights. Its smallest lead was about 0.06 percentage points. Omitting one study reversed the record-weighted result. The open-source \texttt{bench-audit} tool lets readers compare rankings on their own prediction tables.
 \end{abstract}
 
 \noindent\textbf{Keywords:} siRNA efficacy, benchmark evaluation, data leakage, identifiability, estimands, model selection.
@@ -65,10 +65,10 @@ Identifiability, Leakage, and Estimand Sensitivity in Multi-Source siRNA Potency
 \medskip
 \noindent\textbf{Key Points}
 \begin{itemize}\setlength{\itemsep}{1pt}
-  \item Decide whether the benchmark must identify one winner, a shortlist or a complete order. Each requires a different set of comparisons.
-  \item Check which sources can be compared and which sequences cross a split before interpreting a difference in prediction error.
-  \item For fixed predictions, the two endpoint rankings can certify a shortlist across all mixtures of two mean absolute error (MAE) weighting rules.
-  \item Report changes in rank separately from evidence that a difference matters in practice.
+  \item Specify whether the decision concerns one winner, a shortlist or the full ranking.
+  \item Check which sources can be compared and which sequence clusters cross the split.
+  \item Report the smallest lead over excluded models across the intended mean absolute error (MAE) weightings.
+  \item Identify groups whose omission changes the choice and assess material advantage separately.
 \end{itemize}
 
 \section{Introduction}
@@ -79,35 +79,137 @@ The choice matters for therapeutic siRNA benchmarks. The public \texttt{CMsiRNAd
 
 Methods including DataSAIL and SpanSeq construct splits to reduce similarity across partitions~\cite{joeres2025datasail,florensa2024spanseq}. Other audits have traced benchmark distortions to representation, shortcuts and evaluation code~\cite{liu2026massspecgym,khodagholi2026encoding}. The distinction between averaging over individuals and over groups is familiar in studies with informative cluster size~\cite{kahan2023informative}. It also matters for the population a benchmark represents~\cite{binette2024estimands}. These observations suggest that an audit should begin by asking which comparison the intended use requires.
 
-We present a five-step protocol and apply it to a ranking that we had previously evaluated under a locked statistical analysis plan (SAP). A subsequent audit uncovered two errors in how our software represented duplexes. We retained the original analysis as a historical record and rebuilt the evaluation. The rebuilt analysis is retrospective throughout. Its purpose is to determine which conclusions remain defensible after the input representation and evaluation design have changed. We then apply the same selection question to independently supplied predictions from \texttt{siRBench}~\cite{tzimotoudis2026sirbench}. This second example shows how a winner can survive even when the complete ranking fails.
+Consider two teams using the same test predictions. One has a single evaluation slot. The other can take two predictors forward. If the second and third models exchange places, the first team can act on the ranking while the second must revisit its choice. Conversely, a swap between first and second can change the winner while leaving the two-model shortlist intact. A count of rank reversals cannot tell either team what to do. The relevant comparisons are the ones that cross its selection boundary.
+
+We combine established results from experimental design and statistics in a five-step protocol for choosing siRNA predictors. The first three steps ask what the data can identify, which records the benchmark represents and what the split isolates. The last two follow the intended selection across scoring rules and prediction panels. When does the choice survive? How small can its lead become? Which groups can change it?
+
+Our starting point was a comparison conducted under a locked statistical analysis plan (SAP). An audit later uncovered two errors in how our software represented duplexes. We preserved the locked analysis and rebuilt the evaluation retrospectively. This history lets us distinguish conclusions that depend on the evaluation pipeline from those that change simply because we score the same predictions differently. We then apply the selection rule to third-party predictions from \texttt{siRBench}~\cite{tzimotoudis2026sirbench}, where the models and source studies differ.
 
 \begin{figure}[htbp]
 \centering
 \begin{tikzpicture}[flow]
-\fill[Ink] (0,0) rectangle (16.55,.94);
-\hdr{.26}{.47}{white}{CHECK}
-\hdr{4.08}{.47}{white}{QUESTION FOR THE ANALYST}
-\hdr{10.9}{.47}{white}{ACTION IF THE CHECK FAILS}
-\foreach \yy/\step/\topic/\qone/\qtwo/\aone/\atwo in {
-1.04/1/Design/Can the sources be compared/at common dose conditions?/Limit attribution or plan/comparable anchor cells.,
-2.50/2/Records/Do units and input representations/preserve the intended distinctions?/Trace suspect rows before/merging or excluding them.,
-3.96/3/Splits/Are held-out groups isolated under/the declared overlap rule?/Rebuild the split and refit/if prohibited overlap remains.,
-5.42/4/Selection/Do the selected models stay ahead/under the relevant scoring rules?/Report the unstable pairs and/check the decision margin.,
-6.88/5/Transfer/Do conclusions hold for the new/assay or prediction panel?/Limit the claim and report/any label fitting separately.}{
-\begin{scope}[yshift=-\yy cm]
-\fill[Frost] (0,0) rectangle (10.18,1.34);
-\fill[Mint] (10.64,0) rectangle (16.55,1.34);
-\fill[Ink] (.53,.67) circle (.30cm);
-\midtext{.53}{.67}{white}{\textbf{\step}}
-\hdr{1.08}{.67}{Ink}{\topic}
-\node at (4.08,.67){\qone\\\qtwo};
-\draw[arr] (10.22,.67)--(10.59,.67);
-\node[text=Sea] at (10.9,.67){\aone\\\atwo};
-\end{scope}}
+% Top 5-step protocol bar
+\foreach \xx/\step/\lbl in {0/1/Design,3.35/2/Records,6.70/3/Isolation,10.05/4/Selection,13.40/5/Transfer}{
+  \fill[Frost,rounded corners=2pt] (\xx,0) rectangle (\xx+2.95,.62);
+  \draw[Ink!45,rounded corners=2pt,line width=.5pt] (\xx,0) rectangle (\xx+2.95,.62);
+  \fill[Ink] (\xx+.34,.31) circle (.20cm);
+  \midtext{\xx+.34}{.31}{white}{\fontsize{7.5}{9}\selectfont\bfseries\step}
+  \node[font=\sffamily\bfseries\fontsize{8.2}{10}\selectfont,text=Ink] at (\xx+.68,.31){\lbl};
+}
+\foreach \xx in {2.97,6.32,9.67,13.02}{\draw[arr] (\xx,.31)--(\xx+.35,.31);}
+
+% Panel A: Which sources are comparable? (PNPLA3 real topology summary)
+\hdr{0}{1.08}{Ink}{A \quad Which sources are comparable? \normalfont\fontsize{8.0}{10}\selectfont(\texttt{PNPLA3} bipartite topology, schematic)}
+\panelbox{0}{1.35}{7.15}{4.38}{white}{Ink!35}
+\node[font=\sffamily\bfseries\fontsize{8.2}{10}\selectfont,text=Ink] at (.25,1.62){All reported doses};
+% Component 1 (top)
+\fill[Frost,rounded corners=2.5pt] (.25,1.82) rectangle (6.90,2.72);
+\node[font=\sffamily\fontsize{7.2}{9}\selectfont,text=Ink!75,anchor=east] at (6.78,2.00){Component 1 (4 patents, 9 doses)};
+\foreach \x in {.75,1.95,3.15,4.35}{\fill[Ink] (\x,2.14) circle (2.6pt);}
+\foreach \x in {1.15,2.35,3.55,4.75}{\fill[Ink!70] (\x-.09,2.45) rectangle (\x+.09,2.63);}
+\draw[Ink!70,line width=.65pt] (.75,2.14)--(1.15,2.54)--(1.95,2.14)--(2.35,2.54)--(3.15,2.14)--(3.55,2.54)--(4.35,2.14)--(4.75,2.54);
+\draw[Ink!55,line width=.55pt] (.75,2.14)--(2.35,2.54) (1.95,2.14)--(3.55,2.54) (3.15,2.14)--(4.75,2.54);
+% Component 2 (bottom)
+\fill[Frost,rounded corners=2.5pt] (.25,2.90) rectangle (6.90,3.80);
+\node[font=\sffamily\fontsize{7.2}{9}\selectfont,text=Ink!75,anchor=east] at (6.78,3.08){Component 2 (4 patents, 7 doses)};
+\foreach \x in {.75,1.95,3.15,4.35}{\fill[Ink] (\x,3.22) circle (2.6pt);}
+\foreach \x in {1.15,2.35,3.55,4.75}{\fill[Ink!70] (\x-.09,3.53) rectangle (\x+.09,3.71);}
+\draw[Ink!70,line width=.65pt] (.75,3.22)--(1.15,3.62)--(1.95,3.22)--(2.35,3.62)--(3.15,3.22)--(3.55,3.62)--(4.35,3.22)--(4.75,3.62);
+\draw[Ink!55,line width=.55pt] (.75,3.22)--(2.35,3.62) (1.95,3.22)--(3.55,3.62);
+\node[font=\sffamily\fontsize{7.6}{9.5}\selectfont,text=Ink] at (.25,4.12){8 patents, 16 doses, 30 cells $\;\Rightarrow\; K=2,\; q=8$};
+
+% Middle transition arrow
+\draw[arr,line width=1.0pt] (7.28,2.85)--(9.18,2.85);
+\midtext{8.23}{2.46}{Ink}{\fontsize{7.6}{9.5}\selectfont\bfseries Molar doses only}
+\midtext{8.23}{3.20}{Brick}{\fontsize{7.4}{9.2}\selectfont 4 of 8 patents}
+\midtext{8.23}{3.48}{Brick}{\fontsize{7.4}{9.2}\selectfont removed}
+
+% Right box: Molar doses only
+\panelbox{9.30}{1.35}{16.50}{4.38}{white}{Ink!35}
+\node[font=\sffamily\bfseries\fontsize{8.2}{10}\selectfont,text=Ink] at (9.55,1.62){Molar-filtered subset};
+% Retained Component 1
+\fill[Mint,rounded corners=2.5pt] (9.55,1.82) rectangle (16.25,2.72);
+\node[font=\sffamily\fontsize{7.2}{9}\selectfont,text=Sea,anchor=east] at (16.13,2.00){Retained (already connected)};
+\foreach \x in {10.05,11.25,12.45,13.65}{\fill[Sea] (\x,2.14) circle (2.6pt);}
+\foreach \x in {10.45,11.65,12.85,14.05}{\fill[Sea!75] (\x-.09,2.45) rectangle (\x+.09,2.63);}
+\draw[Sea!80,line width=.65pt] (10.05,2.14)--(10.45,2.54)--(11.25,2.14)--(11.65,2.54)--(12.45,2.14)--(12.85,2.54)--(13.65,2.14)--(14.05,2.54);
+\draw[Sea!55,line width=.55pt] (10.05,2.14)--(11.65,2.54) (11.25,2.14)--(12.85,2.54);
+% Dropped Component 2
+\draw[Brick!55,dashed,rounded corners=2.5pt,line width=.6pt] (9.55,2.90) rectangle (16.25,3.80);
+\midtext{12.90}{3.35}{Brick!85}{\fontsize{7.8}{9.5}\selectfont Non-molar component dropped wholesale}
+\node[font=\sffamily\fontsize{7.6}{9.5}\selectfont,text=Ink] at (9.55,4.12){4 patents, 9 doses, 15 cells $\;\Rightarrow\; K=1,\; q=3$};
+
+% Panel B: What does a bridge miss?
+\draw[Ink!20] (0,4.68)--(16.50,4.68);
+\hdr{0}{5.02}{Ink}{B \quad What does a bridge miss? \normalfont\fontsize{8.0}{10}\selectfont(Equal-budget 18-observation simulation; $h_e = w_e R_{\mathrm{eff}}(e)$)}
+
+% B1: Single bridge
+\panelbox{0}{5.28}{7.95}{7.86}{white}{Ink!35}
+\node[font=\sffamily\bfseries\fontsize{8.0}{10}\selectfont,text=Brick] at (.25,5.54){One cross-component link (\texttt{Span\_Hub})};
+\fill[Frost,rounded corners=2pt] (.30,5.76) rectangle (3.65,6.22);
+\midtext{1.98}{5.99}{Ink}{\fontsize{7.6}{9}\selectfont Component 1}
+\fill[Frost,rounded corners=2pt] (.30,7.12) rectangle (3.65,7.58);
+\midtext{1.98}{7.35}{Ink}{\fontsize{7.6}{9}\selectfont Component 2}
+\draw[Brick,line width=1.6pt] (1.98,6.22)--(1.98,7.12);
+\fill[Brick] (1.98,6.22) circle (2.6pt);
+\fill[Brick] (1.89,7.03) rectangle (2.07,7.21);
+\node[font=\sffamily\bfseries\fontsize{7.8}{9.5}\selectfont,text=Brick] at (2.15,6.67){$e^*$};
+\node[font=\sffamily\fontsize{7.7}{10.5}\selectfont,text=Ink] at (3.95,6.62){$\Delta K=-1,\;\Delta q=0$\\[2pt]
+\textcolor{Brick}{\bfseries $h_{e^*}=1,\; r_{e^*}\equiv 0$}\\[2pt]
+Unpenalized WLS absorbs\\
+bridge-only interaction\\
+{\fontsize{7.2}{9}\selectfont Sim.\ mean leverage $= 1.0000$}};
+
+% B2: Redundant cycle
+\panelbox{8.55}{5.28}{16.50}{7.86}{white}{Ink!35}
+\node[font=\sffamily\bfseries\fontsize{8.0}{10}\selectfont,text=Sea] at (8.80,5.54){Two cross-component links (\texttt{CyclePlus1})};
+\fill[Frost,rounded corners=2pt] (8.85,5.76) rectangle (12.20,6.22);
+\midtext{10.52}{5.99}{Ink}{\fontsize{7.6}{9}\selectfont Component 1}
+\fill[Frost,rounded corners=2pt] (8.85,7.12) rectangle (12.20,7.58);
+\midtext{10.52}{7.35}{Ink}{\fontsize{7.6}{9}\selectfont Component 2}
+\draw[Sea,line width=1.5pt] (9.75,6.22)--(9.75,7.12) (11.30,6.22)--(11.30,7.12);
+\draw[Sea,dashed,line width=.9pt] (9.75,6.22)--(11.30,6.22) (9.75,7.12)--(11.30,7.12);
+\foreach \x in {9.75,11.30}{\fill[Sea] (\x,6.22) circle (2.5pt); \fill[Sea] (\x-.09,7.03) rectangle (\x+.09,7.21);}
+\midtext{10.52}{6.67}{Sea}{\fontsize{7.5}{9}\selectfont\bfseries Cycle $C$}
+\node[font=\sffamily\fontsize{7.7}{10.5}\selectfont,text=Ink] at (12.50,6.62){$\Delta K=-1,\;\Delta q=+1$\\[2pt]
+\textcolor{Sea}{\bfseries $e\in C \Rightarrow h_e < 1$}\\[2pt]
+Two routes test agreement\\
+within the cycle space\\
+{\fontsize{7.2}{9}\selectfont Sim.\ mean leverage $= 0.5540$}};
+
+% Panel C: Which development records must be removed?
+\draw[Ink!20] (0,8.16)--(16.50,8.16);
+\hdr{0}{8.50}{Ink}{C \quad Which development records must be removed? \normalfont\fontsize{8.0}{10}\selectfont(Fixed-partition isolation cost)}
+% Fold matrix (left)
+\node[font=\sffamily\fontsize{7.6}{9.5}\selectfont,text=Ink!80] at (0,8.94){Illustration: 1 cluster across 2 test folds ($n_c=2,\; r_c=2$)};
+\foreach \f [count=\k from 0] in {1,2,3,4,5}{\midtext{2.55+\k*.95}{9.34}{Ink}{\fontsize{7.6}{9}\selectfont Fold \f}}
+\node[font=\sffamily\fontsize{7.8}{9.5}\selectfont,text=Ink] at (0,9.82){Record $a$ (Fam.\ 1)};
+\node[font=\sffamily\fontsize{7.8}{9.5}\selectfont,text=Ink] at (0,10.38){Record $b$ (Fam.\ 2)};
+% Cells for row a: T, X, ., ., .
+\fill[Ink,rounded corners=1.5pt] (2.30,9.62) rectangle (2.80,10.02); \midtext{2.55}{9.82}{white}{\fontsize{7.6}{9}\selectfont\bfseries T}
+\fill[Brick!16,rounded corners=1.5pt] (3.25,9.62) rectangle (3.75,10.02); \draw[Brick,line width=.6pt,rounded corners=1.5pt] (3.25,9.62) rectangle (3.75,10.02); \midtext{3.50}{9.82}{Brick}{\fontsize{8.2}{9}\selectfont\bfseries $\times$}
+\foreach \k in {2,3,4}{\fill[Frost,rounded corners=1.5pt] (2.30+\k*.95,9.62) rectangle (2.80+\k*.95,10.02); \midtext{2.55+\k*.95}{9.82}{Ink!50}{\fontsize{9}{9}\selectfont $\cdot$}}
+% Cells for row b: X, T, ., ., .
+\fill[Brick!16,rounded corners=1.5pt] (2.30,10.18) rectangle (2.80,10.58); \draw[Brick,line width=.6pt,rounded corners=1.5pt] (2.30,10.18) rectangle (2.80,10.58); \midtext{2.55}{10.38}{Brick}{\fontsize{8.2}{9}\selectfont\bfseries $\times$}
+\fill[Ink,rounded corners=1.5pt] (3.25,10.18) rectangle (3.75,10.58); \midtext{3.50}{10.38}{white}{\fontsize{7.6}{9}\selectfont\bfseries T}
+\foreach \k in {2,3,4}{\fill[Frost,rounded corners=1.5pt] (2.30+\k*.95,10.18) rectangle (2.80+\k*.95,10.58); \midtext{2.55+\k*.95}{10.38}{Ink!50}{\fontsize{9}{9}\selectfont $\cdot$}}
+% Legend below matrix
+\fill[Ink,rounded corners=1pt] (0,10.82) rectangle (.26,11.06); \node[font=\sffamily\fontsize{7.3}{9}\selectfont,text=Ink] at (.34,10.94){Outer test};
+\fill[Brick!16,rounded corners=1pt] (2.05,10.82) rectangle (2.31,11.06); \draw[Brick,line width=.5pt,rounded corners=1pt] (2.05,10.82) rectangle (2.31,11.06); \midtext{2.18}{10.94}{Brick}{\fontsize{7.2}{8}\selectfont $\times$}
+\node[font=\sffamily\fontsize{7.3}{9}\selectfont,text=Ink] at (2.40,10.94){Mandatory exclusion};
+\fill[Frost,rounded corners=1pt] (5.10,10.82) rectangle (5.36,11.06); \midtext{5.23}{10.94}{Ink!50}{\fontsize{8}{8}\selectfont $\cdot$}
+\node[font=\sffamily\fontsize{7.3}{9}\selectfont,text=Ink] at (5.44,10.94){Retained dev};
+
+% Formula box (right)
+\panelbox{8.55}{8.82}{16.50}{11.08}{Frost}{Ink!45}
+\node[font=\sffamily\bfseries\fontsize{8.2}{10}\selectfont,text=Ink] at (8.85,9.20){Compulsory row--fold exclusions:};
+\node[font=\sffamily\fontsize{8.8}{10.5}\selectfont,text=Ink] at (8.85,9.72){$P_{\min}(\pi) = \sum_{c} n_c(r_c - 1)$};
+\node[font=\sffamily\fontsize{7.6}{9.5}\selectfont,text=Ink!85] at (8.85,10.22){Example above: $2(2-1)=2$ exclusions};
+\node[font=\sffamily\bfseries\fontsize{7.8}{9.5}\selectfont,text=Sea] at (8.85,10.68){Arm C: $34{,}685 / 124{,}556$ dev positions (exact bound)};
 \end{tikzpicture}
-\caption{\textbf{Five checks before acting on a ranking.} Run steps 1--3 before fitting. Specify the target population and margin in step 4 before viewing scores, then audit the resulting order. Repeat the relevant checks for each new panel.}
+\caption{\textbf{What can the benchmark compare?} (A) Circles represent patents and squares represent doses. Restricting \texttt{PNPLA3} to molar doses removes four patents. (B) Simulated links retain all eight. A single bridge has unit leverage and zero cell-mean residual under unpenalized weighted least squares. A second link closes a cycle. (C) In the example, two records in one sequence cluster force two development exclusions across folds.}
 \label{fig:framework}
-\par{\raggedright\footnotesize\textbf{Alt text:} Five rows link design, records, splits, selection and transfer to the action required when a check fails.\par}
+\par{\raggedright\footnotesize\textbf{Alt text:} Filtering removes one component. One simulated link joins both components, and two links create a cycle. A fold matrix marks two compulsory exclusions.\par}
 \end{figure}
 
 \section{Materials and methods}
@@ -117,55 +219,102 @@ We present a five-step protocol and apply it to a ranking that we had previously
 We use potency prediction in the benchmark sense of predicting percentage inhibition at a specified dose. The endpoint is dose-specific efficacy. These observations do not identify a concentration--response curve or an $\mathrm{IC}_{50}$. We measure mean absolute error (MAE) in percentage points (pp). The protocol in Figure~\ref{fig:framework} separates three questions. Can the study design identify the proposed comparison? Does the split test the advertised form of generalization? How sensitive is the selection to the population being scored?
 
 \paragraph{Step 1. Check the observation design.}
-For each target, draw a bipartite graph with a vertex for each source and each dose, and one edge per observed source--dose cell. Under an additive model, differences between sources in separate connected components cannot be estimated without further assumptions~\cite{bailey2011combinatorics,jochmans2019fixed}. With $K$ components, $K-1$ new cells suffice exactly when jointly feasible links span the existing components. Each link in a minimum connecting set is a bridge. Its fitted cell residual is identically zero, so an interaction confined to it escapes a residual check. If testing additivity matters, design for redundancy as well as connectivity.
+Suppose two patents report inhibition at different doses. Can we attribute a difference in their measurements to the source? A shared dose gives a direct comparison. A chain of shared doses through other patents can also suffice (Figure~\ref{fig:framework}A).
 
-We used the patent data to diagnose topology. We reserve the exact lack-of-fit test for designs with independent Gaussian replicate errors, a common within-cell mean for replicates, common variance, a cycle and residual degrees of freedom for pure error. Supplementary Note~S2 gives the derivations and Note~S4 reports simulations.
+For each target, link each source to the doses it reports. For source $i$, dose $j$ and replicate $k$, consider the additive model $y_{ijk}=\alpha_i+\beta_j+\varepsilon_{ijk}$. Adding a constant to the source effects in one connected component and subtracting it from its dose effects leaves every fitted value unchanged. With $K$ components, the design matrix $D$ therefore has $\dim\ker D=K$. Source contrasts are estimable exactly within components~\cite{bailey2011combinatorics,jochmans2019fixed}.
+
+Connectivity alone does not tell us whether the additive model can be checked. With $E$ observed cells, $|I|$ sources and $|J|$ doses, the number of independent cycles is $q=E-|I|-|J|+K$. If jointly feasible links span the components, $K-1$ new cells connect them. Each link in such a minimum set is a bridge. It reduces $K$ by one and leaves $q$ unchanged.
+
+A bridge supplies the entire comparison between its two sides. Under unpenalized weighted least squares its leverage is $h_{e^*}=1$, so the fitted cell mean equals the observed mean for any response. Even a large interaction confined to that cell leaves zero cell-mean residual. A second route closes a cycle and gives each edge on that cycle leverage below one (Figure~\ref{fig:framework}B).
+
+We used the patent observations to diagnose topology. In a controlled design with $N$ observations, the weighted lack-of-fit test compares variation around the additive fit with variation among replicates within cells. Write $SS_{\mathrm{lack}}$ for the residual sum of squares of the cell means weighted by replicate counts and $SS_{\mathrm{pure}}$ for the within-cell sum of squares. Under additivity,
+\[
+  F_W = \frac{SS_{\mathrm{lack}}/q}{SS_{\mathrm{pure}}/(N-E)} \sim F_{q,\,N-E}.
+\]
+This exact reference distribution requires $q\ge 1$, $N>E$ and independent Gaussian errors with common variance around a common mean within each cell. An interaction confined to bridges leaves the distribution unchanged. Supplementary Note~S2 gives the proof and Note~S4 reports simulations.
 
 \paragraph{Step 2. Audit records before grouping.}
 Check the label range and dose units, then inspect records that become identical after parsing. The historical audit identified fallback base extraction around an abasic site and truncation that displaced cross-strand edges. We revised base extraction and antiparallel alignment. We also averaged inhibition within each declared record key to remove dependence on file order. This convention still pools conjugates if the key cannot distinguish them. Negative inhibition measurements fall outside the chosen $[0,100]$ evaluation range, even when assay variability could plausibly explain them.
 
+Before forming families, trace a merged record back to the chemical descriptions of its constituents. If two distinct conjugates share the same key, their average is an evaluation convention. Counting that average as a single record can have consequences much later, when the scoring rule gives every family the same total weight.
+
 \paragraph{Step 3. Define and verify isolation.}
 Starting from the public export, we linked patents by shared titles or multiple common guide sequences, without using inhibition agreement to infer family links. We held out entire families in five folds. Two records were linked if they shared any exact 15-mer across the guide or passenger strands of the cleaned sequences or their revised representations. Connected components of these links defined the sequence clusters. For each fold we removed from development every record in a test cluster.
 
-With fixed test assignments, each such removal is compulsory under this component rule. Summing the counts over folds gives the minimum $P_{\min}$ in development row--fold positions. Compare the observed count with this bound and separately check the intersections. Minimality applies only to this partition and relation. It gives no guarantee against other sources of dependence.
+Why count exclusions in row--fold positions? A record belongs to one outer test fold, but its cluster can occur in several. Let $n_c$ be the number of records in cluster $c$ and $r_c$ the number of outer test folds it reaches under partition $\pi$. Every record in that cluster must be removed from development in the other $r_c-1$ folds that contain a test member. Thus
+\[
+  P_{\min}(\pi) = \sum_{c} n_c(r_c - 1).
+\]
+For example, two records in a two-member cluster assigned to different test folds force two exclusions, one in each direction (Figure~\ref{fig:framework}C). Check the remaining intersections separately. A deletion count can equal the bound even if the wrong records were removed. Equality certifies minimality only after isolation has been verified for this partition and relation (Supplementary Note~S2.4).
 
 \paragraph{Step 4. Choose the scoring unit and audit the selection.}
-Equal-Row MAE weights each record equally and represents the observed assay mix. Equal-Family MAE averages the within-family errors, giving each inferred patent family the same influence. Equal-Cluster MAE does the same for sequence neighbourhoods. Select the primary unit to reflect intended use. Relatively rare families may deserve equal representation, but that choice can amplify a single record. Given $N$ records and $G$ families, the ratio of family weight to row weight for each record in a family of size $n_g$ is $N/(G n_g)$. This ratio can be checked before fitting once membership is fixed.
+Equal-Row MAE weights each record equally and represents the observed assay mix. Equal-Family MAE averages the within-family errors, giving each inferred patent family the same influence. Equal-Cluster MAE does the same for sequence neighbourhoods. Select the primary unit to reflect intended use. For a pair of models, let $d_g$ be the first model's MAE minus the second model's MAE within family $g$, $n_g$ its size and $\bar n=N/G$ the mean size of the $G$ families. Write $\Delta_{\mathrm{macro}}$ for the equal-family mean of these differences and $\Delta_{\mathrm{row}}$ for their size-weighted mean. With predictions fixed,
+\[
+  \Delta_{\mathrm{row}} - \Delta_{\mathrm{macro}} = \frac{\operatorname{Cov}_G(n_g, d_g)}{\bar n},
+  \qquad
+  \Lambda_g = \frac{\bar n}{n_g}.
+\]
+Here the covariance gives each family equal weight and uses divisor $G$. The first identity explains why the contrast moves. A negative covariance means that the first model tends to fare better relative to its rival in larger families. Weighting by records then moves the comparison in its favour. The second quantity is the factor by which a record's weight changes under Equal-Family scoring relative to Equal-Row scoring. It can be calculated before fitting. The direction of the change depends on the pair of models. These identities compare records with families. Sequence clusters define a different grouping.
 
 For any two weighting rules on the same records, denote the MAE of model $m$ by $L_m(0)$ and $L_m(1)$. With fixed predictions, assigning fraction $\lambda$ of the score to the second rule gives
 \[
  L_m(\lambda)=(1-\lambda)L_m(0)+\lambda L_m(1),\qquad 0\leq\lambda\leq 1.
 \]
-A pairwise MAE difference is therefore linear in $\lambda$. Its sign stays strictly the same throughout the closed interval if and only if its endpoint values have the same nonzero sign. A tie marks a boundary for strict ordering.
+A pairwise gap is affine in $\lambda$. Its sign is strictly preserved on the closed interval exactly when its endpoint values have the same nonzero sign. For endpoints with opposite signs, the tie occurs at $\lambda^*=d(0)/[d(0)-d(1)]$, where $d$ is the gap for that pair. A tie between two shortlisted models leaves membership intact. A tie at the cutoff removes the unique choice.
 
-For a shortlist of size $k$, check each selected model against each excluded model. If every selected model has lower error at both endpoints, the same set occupies the top $k$ throughout, even if its internal order changes. The converse holds because both endpoints are included. For a single winner this requires only one comparison per rival. A strict complete ordering requires all pairwise signs to persist. To quantify how safely a candidate set $S$ survives over a convex hull $\mathcal{W}$ of candidate weightings, define its minimal selection margin $\gamma(S)=\min_{w\in\mathcal{W}}\min_{i\in S,\,j\notin S}[L_j(w)-L_i(w)]$; by linearity, the minimum is attained at the endpoints of $\mathcal{W}$, with $\gamma(S)>0$ certifying strict survival, $\gamma(S)=0$ marking a boundary tie and $\gamma(S)<0$ indicating failure under at least one weighting (Supplementary Note~S6.2). The algebraic criterion is exact on unrounded losses, whereas displayed crossing percentages are rounded for presentation. This margin is a deterministic property of fixed predictions and does not establish statistical significance or practical importance. These results apply to changes in weights with the losses held fixed. They do not extend automatically to medians, refitting or interval decisions.
+\medskip
+\noindent\colorbox{Frost}{\parbox{\dimexpr\linewidth-2\fboxsep\relax}{%
+\textbf{Selection rule for fixed predictions.} Let $S$ be a proposed top-$k$ set with at least one excluded model, and let $\mathcal W$ be a finite set of weight vectors on the same records. For model $m$, $L_m(w)$ averages its fixed absolute errors with weights $w$. At each rule, compare the largest MAE among selected models with the smallest among excluded models. The smallest signed gap is
+\[
+  \gamma(S) = \min_{w\in\mathcal W}\left[\min_{j\notin S} L_j(w) - \max_{i\in S} L_i(w)\right].
+\]
+The set $S$ survives strictly throughout $\operatorname{conv}(\mathcal W)$ if and only if $\gamma(S)>0$. Zero marks a boundary tie. A negative value means an excluded model beats a selected one under at least one rule.}}
+\medskip
+
+To see why the check suffices, follow any selected model and any excluded rival. Their gap at a mixture is the same mixture of their gaps. It cannot fall below the smallest of those values. Conversely, each original rule belongs to the hull. The closest rival may change along the way (Supplementary Note~S6.2). A single winner must beat every rival. A strict full ranking requires every pair to retain its order.
+
+\noindent\textbf{Whose observations matter?} Keep the predictions fixed and omit one family at a time from Equal-Family scoring. For $G>1$ families, let $\Delta_{-g}$ denote the contrast after omission. Rearranging the family mean gives
+\[
+  \Delta_{-g} - \Delta_{\mathrm{macro}} = \frac{\Delta_{\mathrm{macro}} - d_g}{G - 1}.
+\]
+Even a family with high weight per record may have little influence if its contrast is close to the overall mean. Track four outcomes separately. Did the shortlist change? Did the winner change? Did the contrast change sign? Did its interval support a different decision? The selection rule is exact on unrounded losses. We round crossing percentages for display. The selection margin is deterministic and measures neither statistical significance nor practical importance. Medians, refitting and interval decisions require separate checks.
 
 \paragraph{Step 5. Repeat the question on another panel.}
 We used the grouped test predictions released with \texttt{siRBench} v4 for unmodified siRNAs. We retained the five predictors eligible for its primary ranking, excluding two with reported training overlap. We compared equal weights for records, source studies and sequence clusters. This analysis tests whether the audit transfers to another prediction table. A separate analysis of historical checkpoints distinguishes zero-shot prediction from supervised recalibration, which requires target labels (Supplementary Note~S5).
 
+For the grouped test panel we also omitted each study in turn, retaining the original predictions and renormalizing the remaining weights under record and study weighting. We asked whether the full-panel winner still led the eligible alternatives. The resulting comparisons measure sensitivity to the composition of the scored panel. They do not estimate performance after training without that study.
+
 \subsection{Models and uncertainty}
 
-We used five compact predictors as measurement instruments. B3 is a multilayer perceptron on summary features and B4 processes positions along each strand. M1 is a graph model with cross-strand edges, M2 masks node chemistry and merges backbone relations, and M3 removes cross-strand messages. M1 and M3 differ in both connectivity and active capacity. The comparison cannot isolate the biological value of a single relation. For the rebuilt analysis we used nine matched seeds per model and fold, with cluster-blocked validation for epoch selection. We scored out-of-fold predictions separately by seed and averaged the scores. Supplementary Note~S6 describes the rebuilt panel and Table~\ref{tab:rebuilt} lists its scores.
+We used five compact predictors as measurement instruments. B3 is a multilayer perceptron on summary features and B4 processes positions along each strand. M1 is a graph model with cross-strand edges, M2 masks node chemistry and merges backbone relations, and M3 removes cross-strand messages. M1 and M3 differ in both connectivity and active capacity. The comparison cannot isolate the biological value of a single relation. For the rebuilt analysis we used nine matched seeds per model and fold, with cluster-blocked validation for epoch selection. We scored out-of-fold predictions separately by seed and averaged the scores. Supplementary Note~S6 describes the rebuilt panel and Table~\ref{tab:rebuilt} lists its scores. Cluster blocking separated the records used for fitting from those used for epoch selection. Standardization of the tabular and dose covariates used the entire outer development set, including validation covariates. The outer test records contributed to neither step.
 
 The historical SAP specified two family-weighted comparisons and a model-selection margin of $0.50$ pp. We retain that operational tolerance for interpretation. It carries no claim of clinical relevance. For the MAE of one model minus another, an interval entirely below $-0.50$ pp supports a material advantage for the first model. An interval entirely above $+0.50$ pp supports a material disadvantage. An interval strictly inside the band supports practical equivalence. Otherwise the decision is inconclusive.
 
 We report two-sided marginal $97.5\%$ paired $t_8$ intervals under an independent Gaussian model for the nine seed differences. Only the two original prespecified comparisons have joint coverage of at least $95\%$ by Bonferroni adjustment. Rebuilt comparisons, including the illustrative pair chosen after inspecting the rankings, are exploratory. Intervals describe training variation conditional on the observed benchmark and splits. They do not incorporate the sampling of new families, post-selection uncertainty or simultaneous coverage across weighting rules.
 
+Two quantities in percentage points serve different purposes. The selection margin $\gamma(S)$ comes from the observed losses and tells the team how close an excluded model comes to entry. The historical operational tolerance specifies how large a pairwise advantage must be to matter for selection. A model can lead under every weighting by a very small amount. Conversely, the point estimate can clear the tolerance while its interval still includes zero. We use the selection margin to identify stable selections and the interval to qualify claims about an advantage.
+
 \section{Results}
 
 \subsection{What the data allowed us to compare}
 
-Seven of the 13 targets in \texttt{CMsiRNAdb} had disconnected source--dose graphs when all reported doses were included. For \texttt{PNPLA3}, restricting the graph to molar concentrations left a single connected component. All four patents in the other component had disappeared. The apparent improvement in connectivity came at the cost of narrower coverage. A cross-source comparison must specify which sources it still represents.
+Seven of the 13 targets in \texttt{CMsiRNAdb} had disconnected source--dose graphs when all reported doses were included. The \texttt{PNPLA3} graph illustrates how connectivity can change. Across eight patents and 16 dose conditions, 30 observed cells formed two components with eight independent cycles. Restricting the graph to molar doses left four patents, nine conditions and 15 cells. The remaining patents were already connected. The restriction removed the entire second component and reduced the cycle rank to three (Figure~\ref{fig:framework}A).
 
-The rebuilt panel contained 31,139 records in 48 inferred patent families and 1,189 duplex sequence clusters. The recorded purge removed 34,685 development row--fold positions, the minimum under the declared partition and component rule. The split checks found no shared 15-mer under that rule between retained development and outer test sets. We next held the predictions from all 225 fits fixed to distinguish changes in scoring from changes in training.
+The equal-budget simulations on the original topology kept all eight patents. Allocating 18 observations to one bridging cell connected both components while leaving the cycle rank at eight. Splitting the same budget across two links raised it to nine. Mean leverage across the added cells fell from $1.0000$ to $0.5540$ (Supplementary Table~\ref{tab:pnpla3}). Under additivity, the single bridge allowed comparisons across the original groups. The additional cycle also supplied a way to check agreement between routes (Figure~\ref{fig:framework}B).
+
+The rebuilt panel contained 31,139 records in 48 inferred patent families and 1,189 duplex sequence clusters. The recorded purge removed 34,685 development row--fold positions, the minimum under the declared partition and component rule. The execution report recorded no remaining 15-mer overlap between retained development and outer test records. From the outer test assignments, family identifiers and cluster identifiers we could independently verify family isolation and recover the same minimum deletion count. Actual inner fitting and validation memberships were not archived row by row (Supplementary Note~S6.3). We next held the predictions from all 225 fits fixed to distinguish changes in scoring from changes in training.
 
 \subsection{The shortlist changed before the winner}
 
 B4 had the lowest mean MAE under both family and row weighting. Under family weighting the second model was M3. Under row weighting it was B3. A team choosing one model would have made the same selection under either rule. A team choosing two would already have replaced one candidate. Under cluster weighting B3 led, followed by M1. Across the three MAE rankings, $7/10$ distinct model pairs changed order at least once.
 
+How secure was B4's lead over mixtures of family and row weighting? Under family weighting, B4 led M3 by $0.1006$ pp. Under row weighting its closest rival was B3, only $0.0188$ pp behind. Over all mixtures of these two rules, $\gamma(\{\mathrm{B4}\})\approx +0.0188$ pp. For the family shortlist $\{\mathrm{B4},\mathrm{M3}\}$ the selection margin was $-0.0508$ pp. At the row endpoint B3 beat M3 by that amount. We used the unrounded scores underlying Supplementary Table~\ref{tab:rebuilt} for these differences.
+
+The shift also has a direct explanation. The B3 minus B4 difference fell from $+0.1672$ to $+0.0188$ pp when records replaced families as the scoring unit. The covariance term in step 4 was therefore about $-0.1484$ pp. Giving larger families more influence narrowed the gap without changing its sign.
+
 To locate the changes we moved continuously from family to cluster weighting (Figure~\ref{fig:path}A). This post hoc calculation uses only the endpoint scores. For B3 minus B4 the family difference was $+0.1672$ pp and the cluster difference was $-0.6223$ pp. Setting their weighted average to zero puts the crossover at approximately $21.2\%$ cluster weight. Checking the other models confirmed that these two were competing for first place at that point.
 
-The first change in the two-model shortlist came earlier, at about $8.2\%$, when B3 overtook M3. At $15\%$, for example, B4 still led but the shortlist already contained B3. At about $79.8\%$, M1 replaced B4 in the top two. The percentages describe the share of the score assigned to the cluster-weighted rule. They do not estimate the prevalence of a biological subgroup.
+The first change in the two-model shortlist came earlier, at about $8.2\%$, when B3 overtook M3. At $15\%$, for example, B4 still led but the shortlist already contained B3. At about $79.8\%$, M1 replaced B4 in the top two. The percentages describe the share of the score assigned to the cluster-weighted rule. They do not estimate the prevalence of a biological subgroup. The six pairwise crossings on this path matter differently to the team. Only three affect either first place or membership of the top two. The middle one of these three crossings changes the winner within the same shortlist. A laboratory with two evaluation slots can therefore ignore that particular crossing even though it determines the recommendation for a laboratory with one slot (Supplementary Note~S6.2).
 
 \begin{figure}[htbp]
 \centering
@@ -211,20 +360,69 @@ The first change in the two-model shortlist came earlier, at about $8.2\%$, when
 \node at (11.79,5.79){$+0.019\ [-0.595,+0.633]$};
 \node at (11.79,6.63){$-0.622\ [-0.959,-0.285]$};
 \midtext{7.16}{7.94}{Ink}{MAE difference (pp)};
+\draw[Ink!25] (0,8.32)--(16.5,8.32);
+\hdr{0}{8.70}{Ink}{C \quad Which families change the decision?}
+\node[anchor=east] at (16.45,8.70){48 single-family omissions (Equal-Family, fixed predictions)};
+% 4x48 family influence matrix (FAM48_01..FAM48_48)
+\node[font=\sffamily\fontsize{7.8}{9.5}\selectfont,text=Ink] at (0,9.24){Top-two membership};
+\node[font=\sffamily\fontsize{7.8}{9.5}\selectfont,text=Ink] at (0,9.68){Winner};
+\node[font=\sffamily\fontsize{7.8}{9.5}\selectfont,text=Ink] at (0,10.12){B3 minus B4 sign};
+\node[font=\sffamily\fontsize{7.8}{9.5}\selectfont,text=Ink] at (0,10.56){Materiality verdict};
+\begin{scope}[xshift=3.45cm]
+\foreach \f in {1,...,48}{
+  \pgfmathsetmacro{\xx}{(\f-1)*0.245}
+  \foreach \yy in {9.08,9.52,9.96,10.40}{
+    \fill[Frost] (\xx,\yy) rectangle (\xx+0.205,\yy+0.32);
+    \draw[Ink!18,line width=.25pt] (\xx,\yy) rectangle (\xx+0.205,\yy+0.32);
+  }
+}
+% Filled cells: Row 1 Top-two (8/48)
+\foreach \f in {6,11,14,16,26,30,35,39}{
+  \pgfmathsetmacro{\xx}{(\f-1)*0.245}
+  \fill[Ink] (\xx,9.08) rectangle (\xx+0.205,9.40);
+}
+% Row 2 Winner (4/48)
+\foreach \f in {11,26,30,38}{
+  \pgfmathsetmacro{\xx}{(\f-1)*0.245}
+  \fill[Brick] (\xx,9.52) rectangle (\xx+0.205,9.84);
+}
+% Row 3 B3-B4 sign (2/48)
+\foreach \f in {11,26}{
+  \pgfmathsetmacro{\xx}{(\f-1)*0.245}
+  \fill[Sea] (\xx,9.96) rectangle (\xx+0.205,10.28);
+}
+% Highlight singleton column 11
+\draw[Brick,line width=.85pt] (10*0.245-0.03,9.03) rectangle (10*0.245+0.235,10.77);
+% Key column labels
+\foreach \f/\lbl in {6/06,11/11,26/26,30/30,38/38}{
+  \pgfmathsetmacro{\xx}{(\f-1)*0.245+0.102}
+  \midtext{\xx}{10.98}{Ink}{\fontsize{6.8}{8}\selectfont\lbl}
+}
+\end{scope}
+\node[font=\sffamily\fontsize{7.2}{9}\selectfont,text=Brick,anchor=west] at (0,11.36){Col.\ 11: singleton ($n=1,\;\Lambda_{11}\approx 649;\; +0.1672\to -0.5023\text{ pp}$)};
+\node[font=\sffamily\fontsize{7.2}{9}\selectfont,text=Ink!80,anchor=east] at (16.45,11.36){Col.\ 38: winner swaps within same shortlist};
+\node[font=\sffamily\bfseries\fontsize{8.0}{9.5}\selectfont,text=Ink,anchor=east] at (16.45,9.24){8/48};
+\node[font=\sffamily\bfseries\fontsize{8.0}{9.5}\selectfont,text=Brick,anchor=east] at (16.45,9.68){4/48};
+\node[font=\sffamily\bfseries\fontsize{8.0}{9.5}\selectfont,text=Sea,anchor=east] at (16.45,10.12){2/48};
+\node[font=\sffamily\bfseries\fontsize{8.0}{9.5}\selectfont,text=Ink!70,anchor=east] at (16.45,10.56){0/48};
 \end{tikzpicture}
-\caption{\textbf{Selection depends on how many models are needed.} (A) At each boundary two models tie. The middle boundary swaps their order without changing the shortlist. (B) The shaded region spans the historical tolerance of $\pm0.50$ pp. Negative values favour B3. Row weighting is a separate evaluation, outside the interpolation in A. Intervals are exploratory and conditional on the rebuilt panel.}
+\caption{\textbf{The shortlist changes before the winner.} (A) Each marked boundary is a tie. The middle crossing exchanges first and second place. (B) Negative differences favour B3. The shaded band marks the operational tolerance of $\pm0.50$ percentage points. Row weighting lies outside the path in A. Intervals are exploratory and conditional on the rebuilt panel. (C) Each column omits one family from scoring with predictions fixed. Filled cells indicate changes from the full panel.}
 \label{fig:path}
-\par{\raggedright\footnotesize\textbf{Alt text:} B3 enters the top two before it takes first place. Of three paired intervals only the cluster interval excludes zero, and it straddles the lower materiality boundary.\par}
+\par{\raggedright\footnotesize\textbf{Alt text:} B3 enters the shortlist before taking first place. Only the cluster interval excludes zero. Omitting family 38 changes the winner within the same shortlist. All 48 B3 versus B4 decisions remain inconclusive.\par}
 \end{figure}
 
 \paragraph{How a small family changes the choice.}
-Two conjugates from one patent shared a normalized record key. Their aggregated record formed a family of size one. Equal-Family weighting gave this record approximately $649$ times its row weight. Omitting this family from scoring alone changed the B3 minus B4 difference from $+0.1672$ to $-0.5023$ pp and moved B3 from third to first. The same omission increased the M1 minus B4 difference from $+0.1743$ to $+0.2846$ pp. Across all 48 single-family deletions from Equal-Family scoring (fixed predictions, without refitting), the top-two shortlist changed in $8/48$ deletions, the winner changed in $4/48$ and the B3 minus B4 sign flipped in $2/48$, while its materiality decision remained inconclusive in all $48/48$ (including the singleton omission, 97.5\% interval $[-1.0999,+0.0953]$ pp; non-singleton range $[-0.0779,+0.4825]$ pp, median $+0.1628$ pp; Supplementary Note~S6.1). Group size identified a potentially influential observation in advance. The direction of its influence depended on the competing models.
+Two conjugates from one patent shared a normalized record key. Their aggregated record formed a family of size one. Equal-Family weighting gave this record approximately $649$ times its row weight. Omitting this family from scoring alone changed the B3 minus B4 difference from $+0.1672$ to $-0.5023$ pp and moved B3 from third to first. The same omission increased the M1 minus B4 difference from $+0.1743$ to $+0.2846$ pp. The two shifts have opposite signs. Family size alone would have flagged this record for inspection before fitting, but it could not have predicted which model would benefit from its removal. For B3 minus B4 the change was $-0.6695$ pp. The new point estimate crossed $-0.50$ pp, yet its $97.5\%$ interval $[-1.0999,+0.0953]$ pp still included zero.
+
+Was the choice sensitive only to this family? Across the 48 omissions from Equal-Family scoring, the shortlist changed in $8/48$ cases and the winner in $4/48$ (Figure~\ref{fig:path}C). Omitting family 38 put M3 first while retaining both shortlisted models. Omitting family 06 changed the shortlist while B4 remained first. The B3 minus B4 difference changed sign in $2/48$ cases. Its materiality decision remained inconclusive in all 48. The 47 non-singleton omissions gave point estimates from $-0.0779$ to $+0.4825$ pp (Supplementary Note~S6.1).
 
 \subsection{A change in rank and a change in evidence}
 
 For B3 versus B4 the materiality decision remained inconclusive under family, row and cluster weighting (Figure~\ref{fig:path}B). With cluster weighting the interval excluded zero but crossed $-0.50$ pp. The data supported a lower mean error for B3 on this panel while leaving the size of its advantage uncertain relative to the specified tolerance.
 
-The original locked analysis illustrated the converse. Under family weighting M1 had higher error than B4 by $1.136$ pp. Under row weighting B4 still had lower error than M1, but the difference shrank to $0.155$ pp and the interval spanned zero. The order survived while support for material inferiority disappeared. Repeating the two original family-weighted comparisons on the rebuilt panel left both inconclusive (Table~\ref{tab:decisions}). The old decisions remain part of the audit record. The results do not support an inherent disadvantage of the graph architecture.
+The original locked analysis illustrated the converse. Under family weighting M1 had higher error than B4 by $1.136$ pp. Under row weighting B4 still had lower error than M1, but the difference shrank to $0.155$ pp and the interval spanned zero. The order survived while support for material inferiority disappeared. Do the original family-weighted decisions survive the full rebuild? Both original contrasts compared M1 with an alternative, B4 or M3. In the locked analysis both intervals lay above $+0.50$ pp. On the rebuilt panel both included zero and extended beyond $+0.50$ pp (Table~\ref{tab:decisions}). Both decisions were therefore inconclusive. Neither interval established practical equivalence.
+
+Within each column, the models share an evaluation panel. Across columns, the representation, outcome aggregation, family definition and splits all changed. The historical decisions stand for the original pipeline. The comparison cannot attribute the change to any one repair or establish an inherent disadvantage of the graph architecture.
 
 \begin{table}[htbp]
 \centering
@@ -248,12 +446,115 @@ Both comparisons & Material inferiority of M1 & Inconclusive \\
 
 In the \texttt{siRBench} grouped test panel, one of seven studies contributed 2,361 of 3,051 records. Equal study weights therefore substantially changed the contribution of the largest source. Among the five eligible predictors, the ridge model combining guide and thermodynamic features still achieved the lowest MAE under record, study and sequence-cluster weighting. The guide-only and thermodynamic-only ridge models exchanged second and third place between record and study weighting (Table~\ref{tab:sirbench_thirdparty}).
 
-This example gives a positive answer for a team seeking one model, though the margin is narrow. The same predictor wins under any mixture of the three scoring rules, leading the runner-up by $0.0599$ pp under record weighting, $0.3799$ pp under study weighting and $0.0982$ pp under cluster weighting, giving a minimal winner margin $\gamma=0.0599$ pp across their convex hull. Under fixed-prediction leave-one-study-out deletion, the leader survived $7/7$ study omissions under study weighting (minimum lead $0.2564$ pp) and $6/7$ under record weighting: omitting the largest study (\texttt{Huesken}, $n=2{,}361$) widened its lead to $0.5454$ pp, whereas omitting \texttt{Simone} ($n=322$) reversed first place to the guide-only ridge model by $0.0968$ pp (Table~\ref{tab:sirbench_thirdparty}). A team choosing two must still decide which studies it wants the shortlist to represent. Changing the loss to within-study concordance poses a different question and places the MAE leader third. The endpoint argument for MAE does not apply to that change of metric.
+How much room did the winner have? The combined ridge model led its nearest eligible rival by $0.0599$ pp under record weighting, $0.3799$ pp under study weighting and $0.0982$ pp under cluster weighting. The smallest of these leads gives $\gamma\approx 0.0599$ pp across their convex hull (Figure~\ref{fig:study}A,B). The guide-only and thermodynamic-only models tie along a line inside the triangle. Crossing it changes the shortlist while preserving the winner.
+
+Every mixture of these three rules assigns positive weight to each study. Omitting a study puts zero weight on all its records and takes the comparison outside that hull. With predictions fixed, the combined model retained first place in $7/7$ omissions under study weighting, with a minimum lead of $0.2564$ pp. Under record weighting it retained first place in $6/7$ (Figure~\ref{fig:study}C).
+
+The reversal came from a smaller study. Omitting the largest study, \texttt{Huesken}, widened the record-weighted lead to $0.5454$ pp. Removing \texttt{Simone} ($n=322$) put the guide-only ridge model first by $0.0968$ pp. Within-study concordance placed the MAE winner third (Table~\ref{tab:sirbench_thirdparty}). This last comparison changes the metric itself and falls outside the MAE guarantee.
+
+\begin{figure}[htbp]
+\centering
+\begin{tikzpicture}[flow]
+% Panel A: 3-weight simplex (Record, Study, Cluster)
+\hdr{0}{.22}{Ink}{A \quad When does the winner survive?}
+% Vertices: S=(3.9,1.05), R=(1.65,4.25), C=(6.15,4.25)
+% Tie line: on R-S edge lam_S = 0.61408 => P1 = (3.032, 2.285)
+%           on C-S edge lam_S = 0.61517 => P2 = (4.766, 2.281)
+\fill[Mint] (3.90,1.05)--(3.032,2.285)--(4.766,2.281)--cycle;
+\fill[Frost] (3.032,2.285)--(4.766,2.281)--(6.15,4.25)--(1.65,4.25)--cycle;
+\draw[Ink,line width=1.2pt] (3.90,1.05)--(1.65,4.25)--(6.15,4.25)--cycle;
+\draw[Brick,densely dashed,line width=1.0pt] (3.032,2.285)--(4.766,2.281);
+\foreach \x/\y in {3.90/1.05,1.65/4.25,6.15/4.25}{\fill[Ink] (\x,\y) circle (2.6pt);}
+\midtext{3.90}{.72}{Ink}{\fontsize{8.0}{9.5}\selectfont\bfseries Study ($+0.3799$ pp)}
+\midtext{1.45}{4.58}{Ink}{\fontsize{8.0}{9.5}\selectfont\bfseries Record ($+0.0599$ pp)}
+\midtext{6.35}{4.58}{Ink}{\fontsize{8.0}{9.5}\selectfont\bfseries Cluster ($+0.0982$ pp)}
+\node[anchor=center,align=center,text=Sea,font=\sffamily\fontsize{7.0}{8.2}\selectfont] at (3.90,1.88){Thermo.\\2nd};
+\midtext{3.90}{3.32}{Ink}{\fontsize{7.8}{9.5}\selectfont Guide ridge 2nd}
+\node[font=\sffamily\fontsize{7.2}{8.8}\selectfont,text=Brick] at (4.92,2.28){Tie for 2nd};
+\midtext{3.90}{4.96}{Ink}{\fontsize{7.6}{9.5}\selectfont Combined ridge wins throughout convex hull}
+
+% Panel B: By how much? (3 horizontal dot tracks)
+\hdr{8.55}{.22}{Ink}{B \quad By how much?}
+\node[anchor=east,font=\sffamily\fontsize{7.6}{9.5}\selectfont,text=Ink!80] at (16.45,.22){Lead over nearest eligible rival (pp)};
+\begin{scope}[xshift=10.35cm]
+% x-scale: 0..0.45 pp -> 0..5.70 cm (scale = 12.667 cm/pp)
+\draw[Ink!40,line width=.6pt] (0,.95)--(0,3.85);
+\draw[Ink!40,line width=.6pt] (0,3.85)--(5.70,3.85);
+\foreach \val/\lbl in {0/0,0.1/0.1,0.2/0.2,0.3/0.3,0.4/0.4}{
+  \pgfmathsetmacro{\xx}{\val*12.667}
+  \draw[Ink!20,line width=.4pt] (\xx,.95)--(\xx,3.85);
+  \midtext{\xx}{4.12}{Ink}{\fontsize{7.5}{9}\selectfont\lbl}
+}
+% Vertical dashed min lead at 0.0599
+\pgfmathsetmacro{\xmin}{0.0599*12.667}
+\draw[Brick,densely dashed,line width=.9pt] (\xmin,.95)--(\xmin,3.85);
+\node[font=\sffamily\bfseries\fontsize{7.5}{9}\selectfont,text=Brick,anchor=west] at (\xmin+.12,4.55){$\gamma(\{\text{winner}\})\approx 0.0599$ pp};
+\foreach \yy/\name/\val/\col in {1.50/Record/0.0599/Brick,2.40/Study/0.3799/Sea,3.30/Cluster/0.0982/Ink}{
+  \pgfmathsetmacro{\xx}{\val*12.667}
+  \node[font=\sffamily\fontsize{8.0}{9.5}\selectfont,text=Ink,anchor=east] at (-.22,\yy){\name};
+  \draw[\col!65,line width=1.1pt] (0,\yy)--(\xx,\yy);
+  \fill[\col] (\xx,\yy) circle (3.0pt);
+  \node[font=\sffamily\fontsize{7.6}{9}\selectfont,text=\col,anchor=west] at (\xx+.16,\yy){\val};
+}
+\end{scope}
+
+% Panel C: Which study can reverse the choice? (7-study LOSO)
+\draw[Ink!25] (0,5.32)--(16.50,5.32);
+\hdr{0}{5.68}{Ink}{C \quad Which study can reverse the choice?}
+\node[anchor=east,font=\sffamily\fontsize{7.6}{9.5}\selectfont,text=Ink!80] at (16.45,5.68){Signed lead of original winner after omitting one study (pp)};
+\begin{scope}[xshift=3.85cm]
+% x in [-0.15, 0.60] -> width 12.15 cm (scale = 16.20 cm/pp, x0 = 0.15*16.20 = 2.43)
+\foreach \val/\lbl in {-0.10/$-$0.10,0/0,0.10/0.10,0.20/0.20,0.30/0.30,0.40/0.40,0.50/0.50,0.60/0.60}{
+  \pgfmathsetmacro{\xx}{(\val+0.15)*16.20}
+  \draw[Ink!18,line width=.4pt] (\xx,6.12)--(\xx,9.52);
+  \midtext{\xx}{9.80}{Ink}{\fontsize{7.5}{9}\selectfont\lbl}
+}
+% Zero reference line
+\draw[Ink!70,line width=.8pt] (2.43,6.12)--(2.43,9.52);
+\draw[Ink!40,line width=.6pt] (0,9.52)--(12.15,9.52);
+% 7 study rows
+\foreach \yy/\study/\er/\es in {
+  6.36/Huesken ($n=2{,}361$)/0.5454/0.4052,
+  6.84/Simone ($n=322$)/-0.0968/0.3400,
+  7.32/reynolds ($n=176$)/0.0307/0.3207,
+  7.80/vickers ($n=76$)/0.0462/0.4404,
+  8.28/hsieh ($n=56$)/0.0678/0.2564,
+  8.76/amarz ($n=46$)/0.0415/0.4084,
+  9.24/khvorova ($n=14$)/0.0581/0.3720}{
+  \node[font=\sffamily\fontsize{7.8}{9.5}\selectfont,text=Ink,anchor=east] at (-.22,\yy){\study};
+  \pgfmathsetmacro{\xer}{(\er+0.15)*16.20}
+  \pgfmathsetmacro{\xes}{(\es+0.15)*16.20}
+  \draw[Ink!25,line width=.5pt] (\xer,\yy)--(\xes,\yy);
+  \fill[Ink] (\xer,\yy) circle (2.7pt);
+  \node[diamond,anchor=center,draw=Sea,fill=white,line width=.9pt,inner sep=1.8pt] at (\xes,\yy){};
+}
+% Highlight Simone reversal in Brick
+\pgfmathsetmacro{\xsim}{(-0.0968+0.15)*16.20}
+\fill[Brick] (\xsim,6.84) circle (3.2pt);
+\node[font=\sffamily\bfseries\fontsize{7.4}{9}\selectfont,text=Brick,anchor=west] at (\xsim+.18,6.84){$-0.0968$};
+% Key labels for Huesken and hsieh
+\pgfmathsetmacro{\xhue}{(0.5454+0.15)*16.20}
+\node[font=\sffamily\fontsize{7.4}{9}\selectfont,text=Ink,anchor=west] at (\xhue+.16,6.36){$+0.5454$};
+\pgfmathsetmacro{\xhsi}{(0.2564+0.15)*16.20}
+\node[font=\sffamily\fontsize{7.4}{9}\selectfont,text=Sea,anchor=west] at (\xhsi+.22,8.28){$+0.2564$ (min.\ study)};
+% Legend at bottom
+\fill[Ink] (2.43,10.22) circle (2.7pt);
+\node[font=\sffamily\fontsize{7.6}{9}\selectfont,text=Ink,anchor=west] at (2.64,10.22){Record weighting (6/7 survive)};
+\node[diamond,anchor=center,draw=Sea,fill=white,line width=.9pt,inner sep=1.8pt] at (7.45,10.22){};
+\node[font=\sffamily\fontsize{7.6}{9}\selectfont,text=Ink,anchor=west] at (7.68,10.22){Study weighting (7/7 survive)};
+\end{scope}
+\end{tikzpicture}
+\caption{\textbf{A narrow win across weightings can depend on one study.} (A) Each point represents a mixture of three scoring rules for the five eligible \texttt{siRBench} predictors. The line marks a tie for second. (B) The smallest lead occurs under record weighting. (C) Each row omits one study from scoring. The signed lead equals the best rival's mean absolute error minus that of the original winner, in percentage points. Negative values indicate a new winner.}
+\label{fig:study}
+\par{\raggedright\footnotesize\textbf{Alt text:} One predictor wins throughout the triangle. The runner-up changes. Only omission of Simone reverses the record-weighted lead.\par}
+\end{figure}
 
 \section{Discussion}
 
 \paragraph{When do benchmark rankings survive scrutiny?}
-Once the design supports the comparison and the split meets its stated isolation rule, the answer depends on the intended decision. A team selecting one predictor needs a stable winner. A team advancing two needs stability across the boundary between selected and excluded models. A claim about the entire order is stronger. Across a specified set of MAE weightings, agreement at the endpoints of every relevant comparison certifies the same strict selection throughout their convex hull. For a claim of material advantage, apply the interval rule separately at each weighting of interest. The positions where mean errors cross do not determine where evidence for a material difference is lost.
+On each panel, a team with one evaluation slot could keep its original choice when moving from equal record weights to equal weights for patent families or studies. A team with two slots would change its second choice on both panels. This common finding concerns the decision being made. The predictors, assays and grouping units differed between benchmarks.
+
+The two examples also show why the scope of a recommendation matters. On the rebuilt panel, B4 retained a small lead across family and row weighting, then lost it when the team gave enough weight to sequence clusters. On \texttt{siRBench}, the winner survived the entire three-rule hull. The narrowest lead occurred under record weighting, the same rule under which one study omission reversed the choice. The size of a lead describes the specified mixtures. Identifying influential groups requires examining their contributions to the score.
 
 \paragraph{What to do when a ranking changes.}
 Use the laboratory's intended workload to select the scoring unit before seeing the results. A screening service processing records in their observed proportions may reasonably weight rows. A programme seeking balanced performance across sequence neighbourhoods may prefer clusters. If several uses matter, name the models whose inclusion depends on that choice. A change under a deliberately different target population can be scientifically appropriate. It limits how broadly one can recommend a winner.
@@ -263,8 +564,10 @@ For a family with extreme weight, trace the records back to the grouping key. Di
 \paragraph{How to repeat the audit.}
 We release \texttt{bench-audit} on PyPI as \texttt{benchlint}. Before fitting, the \texttt{design}, \texttt{contract} and \texttt{leverage} commands check connectivity, value ranges and group influence. Given matched predictions, \texttt{bench-audit rankings} reports rankings under alternative weights. Our analysis counts each pair once across the three MAE orders returned by the Python interface. Supplementary Note~S3 gives the commands and distinguishes this calculation from statistical interval decisions.
 
+For a laboratory with two evaluation slots, a useful report names the model at risk of losing its place. In our family-weighted example, that model is M3. Its closest excluded rival is B3, which already enters the shortlist under record weighting. A laboratory choosing just one predictor could retain B4 under either rule. Reporting the position and the competing model tells the next team exactly which part of the recommendation to reconsider if its workload differs.
+
 \paragraph{Scope.}
-Reproducibility of a fitted score, replicability of a finding on another panel and robustness to a change of scoring unit require different evidence. The historical rerun checked aggregate errors, whereas the second benchmark reused the audit with different predictors. Neither establishes generalization of the rebuilt models to a new assay. Our case study covers compact models in one domain. We did not assess whether a large pretrained model would retain a wide lead. Pretraining overlap and the input requirements of sequence models such as OligoFormer complicate a direct comparison on these panels~\cite{bai2024oligoformer,tzimotoudis2026sirbench}.
+The historical rerun assessed computational reproducibility of aggregate errors for three models. The second panel let us ask whether a decision pattern recurred with other predictors. Reweighting and group omission tested robustness within each panel. These comparisons do not establish how the rebuilt predictors would perform in a new assay. Our case study covers compact models in one domain. We did not assess whether a large pretrained model would retain a wide lead. Pretraining overlap and the input requirements of sequence models such as OligoFormer complicate a direct comparison on these panels~\cite{bai2024oligoformer,tzimotoudis2026sirbench}.
 
 The selection criterion applies wherever the same fixed losses are averaged with different weights. It cannot certify biological comparability, rule out undeclared leakage or establish a clinically meaningful advantage. A useful benchmark report therefore states what receives weight, which candidates remain selected and which practical decisions the intervals support.
 
@@ -872,7 +1175,7 @@ A companion nine-point audit across all 59 \texttt{S5\_mod} patents and Zenodo v
   \setlength{\tabcolsep}{2.2pt}
   \renewcommand{\thetable}{S12}
   \captionsetup{justification=raggedright}
-  \caption{\textbf{Zero-Training Third-Party Estimand Audit on Official \texttt{siRBench} v4 Baseline Predictions} (\texttt{grouped} outer-test panel, $N=3{,}051$, 1,687 15-mer clusters, 7 source studies: \texttt{Huesken} $2{,}361$ [$77.4\%$], \texttt{Simone} $322$, \texttt{reynolds} $176$, \texttt{vickers} $76$, \texttt{hsieh} $56$, \texttt{amarz} $46$, \texttt{khvorova} $14$; source \texttt{plan\_a\_sirbench\_baselines\_v1\_audit.json} derived from \texttt{siRBench-data/evaluation/baselines-v1/predictions.csv}). Entries show value and rank out of 7 on identical frozen predictions (ranks computed prior to two-decimal rounding: \texttt{iscore\_2007\_fixed} $12.296$ vs.\ \texttt{guide\_ridge} $12.302$); The \texttt{training\_mean} baseline is constant within each outer fold but varies across folds. Switching from Equal-Row MAE produces 6 loss-based pairwise rank inversions across the MAE/MedAE columns shown (Equal-Source: 4; Equal-Cluster: 1; MedAE: 1; plus 4 under Equal-Cell-Line MAE, not separately tabulated) and, separately, 8 metric-shift inversions under scale-free within-source concordance $A_h$. The two \texttt{iscore\_2007} predictors are excluded from \texttt{siRBench}'s own primary ranking because of \texttt{Huesken} training-data overlap~\cite{tzimotoudis2026sirbench}; on the five remaining predictors, loss-based weighting preserves Rank~1 (\texttt{guide\_thermodynamic\_ridge}) while still swapping Ranks~2 and~3 under Equal-Source MAE (1 tabulated loss-based inversion, plus 1 under untabulated Equal-Cell-Line MAE), and switching to within-source $A_h$ produces 2 metric-shift inversions that drop Equal-Row Rank~1 (\texttt{guide\_thermodynamic\_ridge}, $A_h=0.7073$) to Rank~3 behind \texttt{guide\_ridge} ($0.7096$) and \texttt{thermodynamic\_ridge} ($0.7078$). Among the five eligible predictors, exact Rank~1--2 / Rank~2--3 margins are $0.0599$/$0.2398$ pp (Equal-Row), $0.3799$/$0.1507$ pp (Equal-Source) and $0.0982$/$0.2409$ pp (Equal-Cluster), yielding minimal winner margin $\gamma=0.0599$ pp; under fixed-prediction 7-study LOSO, Rank~1 survives $7/7$ omissions under Equal-Source (min lead $0.2564$ pp, dropping \texttt{hsieh}) and $6/7$ under Equal-Row (dropping \texttt{Huesken} widens lead to $+0.5454$ pp; dropping \texttt{Simone} flips Rank~1 to \texttt{guide\_ridge} by $-0.0968$ pp).}
+  \caption{\textbf{Zero-Training Third-Party Estimand Audit on Official \texttt{siRBench} v4 Baseline Predictions} (\texttt{grouped} outer-test panel, $N=3{,}051$, 1,687 15-mer clusters, 7 source studies: \texttt{Huesken} $2{,}361$ [$77.4\%$], \texttt{Simone} $322$, \texttt{reynolds} $176$, \texttt{vickers} $76$, \texttt{hsieh} $56$, \texttt{amarz} $46$, \texttt{khvorova} $14$; source \texttt{plan\_a\_sirbench\_baselines\_v1\_audit.json} derived from \texttt{siRBench-data/evaluation/baselines-v1/predictions.csv}). Entries show value and rank out of 7 on identical frozen predictions (ranks computed prior to two-decimal rounding: \texttt{iscore\_2007\_fixed} $12.296$ vs.\ \texttt{guide\_ridge} $12.302$); The \texttt{training\_mean} baseline is constant within each outer fold but varies across folds. Switching from Equal-Row MAE produces 6 loss-based pairwise rank inversions across the MAE/MedAE columns shown (Equal-Source: 4; Equal-Cluster: 1; MedAE: 1; plus 4 under Equal-Cell-Line MAE, not separately tabulated) and, separately, 8 metric-shift inversions under scale-free within-source concordance $A_h$. The two \texttt{iscore\_2007} predictors are excluded from \texttt{siRBench}'s own primary ranking because of \texttt{Huesken} training-data overlap~\cite{tzimotoudis2026sirbench}; on the five remaining predictors, loss-based weighting preserves Rank~1 (\texttt{guide\_thermodynamic\_ridge}) while still swapping Ranks~2 and~3 under Equal-Source MAE (1 tabulated loss-based inversion, plus 1 under untabulated Equal-Cell-Line MAE), and switching to within-source $A_h$ produces 2 metric-shift inversions that drop Equal-Row Rank~1 (\texttt{guide\_thermodynamic\_ridge}, $A_h=0.7073$) to Rank~3 behind \texttt{guide\_ridge} ($0.7096$) and \texttt{thermodynamic\_ridge} ($0.7078$). Among the five eligible predictors, archived four-decimal MAEs give Rank~1--2 and Rank~2--3 gaps of $0.0599$/$0.2398$ pp (Equal-Row), $0.3799$/$0.1507$ pp (Equal-Source) and $0.0982$/$0.2409$ pp (Equal-Cluster), yielding a minimum winner margin of $\gamma\approx 0.0599$ pp; under fixed-prediction 7-study LOSO, Rank~1 survives $7/7$ omissions under Equal-Source (min lead $0.2564$ pp, dropping \texttt{hsieh}) and $6/7$ under Equal-Row (dropping \texttt{Huesken} widens lead to $+0.5454$ pp; without \texttt{Simone}, \texttt{guide\_ridge} leads by $0.0968$ pp).}
   \label{tab:sirbench_thirdparty}
   \begin{tabular}{@{}lrrrrr@{}}
     \toprule
@@ -1208,14 +1511,14 @@ M3 & 23.2413 & 24.7606 & 25.4711 & 23.5096 \\
 \end{tabular*}
 \end{table}
 
-\noindent\emph{Complete 48-family leave-one-family-out (LOFO) survival audit.} Holding the 1,401,255 out-of-fold predictions fixed and omitting each of the 48 families in turn from Equal-Family scoring (without refitting) tests four nested survival criteria: the top-two shortlist (\{B4, M3\}) changes in $8/48$ deletions (\texttt{FAM48\_06}, \texttt{FAM48\_11}, \texttt{FAM48\_14}, \texttt{FAM48\_16}, \texttt{FAM48\_26}, \texttt{FAM48\_30}, \texttt{FAM48\_35}, \texttt{FAM48\_39}); the winner (B4) changes in $4/48$ (\texttt{FAM48\_11} [$n=1\to$B3], \texttt{FAM48\_26} [$n=4\to$B3], \texttt{FAM48\_30} [$n=12\to$M1], \texttt{FAM48\_38} [$n=984\to$M3]); the B3 minus B4 point difference flips sign ($<0$) in $2/48$ (\texttt{FAM48\_11}: $-0.5023$ pp $[-1.0999,+0.0953]$; \texttt{FAM48\_26}: $-0.0779$ pp $[-0.9652,+0.8095]$); and the B3 minus B4 materiality decision remains \texttt{INCONCLUSIVE} in all $48/48$ deletions (\texttt{M1$-$B4} changes decision in $1/48$). Across the 47 non-singleton families, B3 minus B4 spans $[-0.0779,+0.4825]$ pp (median $+0.1628$ pp), whereas omitting the singleton \texttt{FAM48\_11} alone shifts B3 minus B4 by $-0.6695$ pp ($+0.1672\to -0.5023$ pp). As a fixed-prediction deletion check, this LOFO audit quantifies scoring sensitivity rather than new-family generalization or alternative-split stability.
+\noindent\emph{Complete 48-family leave-one-family-out (LOFO) survival audit.} Holding the 1,401,255 out-of-fold predictions fixed and omitting each of the 48 families in turn from Equal-Family scoring (without refitting) assesses four distinct outcomes: the top-two shortlist (\{B4, M3\}) changes in $8/48$ deletions (\texttt{FAM48\_06}, \texttt{FAM48\_11}, \texttt{FAM48\_14}, \texttt{FAM48\_16}, \texttt{FAM48\_26}, \texttt{FAM48\_30}, \texttt{FAM48\_35}, \texttt{FAM48\_39}); the winner (B4) changes in $4/48$ (\texttt{FAM48\_11} [$n=1\to$B3], \texttt{FAM48\_26} [$n=4\to$B3], \texttt{FAM48\_30} [$n=12\to$M1], \texttt{FAM48\_38} [$n=984\to$M3]); the B3 minus B4 point difference flips sign ($<0$) in $2/48$ (\texttt{FAM48\_11}: $-0.5023$ pp $[-1.0999,+0.0953]$; \texttt{FAM48\_26}: $-0.0779$ pp $[-0.9652,+0.8095]$); and the B3 minus B4 materiality decision remains \texttt{INCONCLUSIVE} in all $48/48$ deletions (\texttt{M1$-$B4} changes decision in $1/48$). Across the 47 non-singleton families, B3 minus B4 spans $[-0.0779,+0.4825]$ pp (median $+0.1628$ pp), whereas omitting the singleton \texttt{FAM48\_11} alone shifts B3 minus B4 by $-0.6695$ pp ($+0.1672\to -0.5023$ pp). As a fixed-prediction deletion check, this LOFO audit quantifies scoring sensitivity rather than new-family generalization or alternative-split stability.
 
 \paragraph{S6.2 What the endpoints certify.}
 Let $S$ be a proposed top-$k$ set and $\mathcal W$ a finite set of candidate weight vectors over a common panel, with convex hull $\operatorname{conv}(\mathcal W)$. For model $i$ let $\ell_i$ be its fixed vector of absolute errors averaged across seeds, with $L_i(w)=w^\top\ell_i$ and $d_{ij}(w)=L_i(w)-L_j(w)=w^\top(\ell_i-\ell_j)$. Strict selection of $S$ throughout $\operatorname{conv}(\mathcal W)$ is equivalent to $d_{ij}(w)<0$ for every $i\in S$, $j\notin S$ and $w\in\mathcal W$. Indeed each difference at a convex combination is the corresponding convex combination of the differences. Necessity follows by considering the original weight vectors. Ties within $S$ do not change its membership. A tie across its boundary precludes unique selection. Defining the minimal selection margin
 \[
   \gamma(S) = \min_{w\in\operatorname{conv}(\mathcal W)}\min_{\substack{i\in S\\j\notin S}}\bigl[L_j(w)-L_i(w)\bigr] = \min_{w\in\mathcal W}\min_{\substack{i\in S\\j\notin S}}\bigl[-d_{ij}(w)\bigr],
 \]
-we obtain strict survival throughout $\operatorname{conv}(\mathcal W)$ iff $\gamma(S)>0$, a boundary tie when $\gamma(S)=0$, and failure for at least one weighting when $\gamma(S)<0$. On \texttt{siRBench}, $\gamma(\{\text{winner}\})=0.0599$ pp across the convex hull of record, study and cluster weights. This margin is exact and deterministic on unrounded fixed predictions and does not measure statistical significance or practical utility.
+we obtain strict survival throughout $\operatorname{conv}(\mathcal W)$ iff $\gamma(S)>0$, a boundary tie when $\gamma(S)=0$, and failure for at least one weighting when $\gamma(S)<0$. Among the five eligible \texttt{siRBench} predictors, the archived MAEs give $\gamma(\{\text{winner}\})\approx 0.0599$ pp. The criterion is exact on unrounded losses. The reported gap reflects score precision and measures neither statistical significance nor practical utility.
 
 \noindent For two endpoints with opposite signs the tie occurs at $\lambda=d_{ij}(0)/(d_{ij}(0)-d_{ij}(1))$, using the endpoint index as shorthand. We enumerated all ten model pairs, sorted their interior crossings and compared the selected sets on each successive open interval. Only three of six crossings on this path affected first place or the top-two set. We computed Figure~\ref{fig:path}A from mean losses over exported predictions before rounding the means for Table~\ref{tab:rebuilt}; the algebraic crossing equations are exact on unrounded losses, whereas displayed crossing percentages are rounded. For panel B, we subtracted losses within seeds before rounding.
 

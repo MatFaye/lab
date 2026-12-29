@@ -8,7 +8,7 @@ Only the temporary build directory receives TeX output.
 Checks, in order:
   1. The release PDF matches its pinned SHA-256.
   2. Figures S2-S6 are vector PDFs (no raster images) with every font embedded;
-     Figures 1, 2 and S1 are native TikZ inside main.tex.
+     Figures 1, 2, 3 and S1 are native TikZ inside main.tex.
   3. Selected numerical claims in main.tex are recomputed from archived JSON/CSV
      outputs and must appear verbatim. (Table cells are reconciled separately
      by verify_tables.py.)
@@ -33,7 +33,7 @@ from tempfile import TemporaryDirectory
 ROOT = Path(__file__).resolve().parents[1]
 SOURCE = ROOT / "manuscript"
 RELEASE = SOURCE / "When_Do_Benchmark_Rankings_Survive_Scrutiny_v8_FINAL.pdf"
-DIGEST = "fcd5765aa8742e5e8e23a5c44f4b0932c928a5eb409eea67bf818cd6fc77f591"
+DIGEST = "6f2fb5972effbad30e8b3a13ed66cc1e087547f566145442ba366ddd2d3a24b3"
 V120 = ROOT / "stage5_eval" / "v120_out" / "v120_cpu_diagnostics_and_a2.json"
 GRAPHS = ROOT / "stage5_eval" / "cmsirnadb_13genes_cycle_rank.csv"
 FTEST = ROOT / "stage5_eval" / "v120_out" / "pnpla3_ftest_rejection_rates.json"
@@ -406,12 +406,12 @@ def main():
         raise SystemExit("Expected exactly one vector PDF for each of Figures S2-S6: " + ", ".join(FIGURES))
     verify_figures(figures)
     tex = (SOURCE / "main.tex").read_text(encoding="utf-8")
-    if tex.count(r"\begin{tikzpicture}") != 3 or ".png}" in tex:
-        raise SystemExit("Figures 1, 2 and S1 must use native TikZ and no figure may be a PNG")
+    if tex.count(r"\begin{tikzpicture}") != 4 or ".png}" in tex:
+        raise SystemExit("Figures 1, 2, 3 and S1 must use native TikZ and no figure may be a PNG")
     verify_claims(tex)
     verify_displays(tex, load_summary())
     figures_main = re.findall(r"\\begin\{figure\}(.*?)\\end\{figure\}", tex.split(r"\appendix")[0], re.S)
-    if len(figures_main) != 2 or any(r"\textbf{Alt text:}" not in fig for fig in figures_main):
+    if len(figures_main) != 3 or any(r"\textbf{Alt text:}" not in fig for fig in figures_main):
         raise SystemExit("Each main figure requires a text alternative")
 
     with TemporaryDirectory(prefix="verify-v8-") as directory:
@@ -435,7 +435,7 @@ def main():
             raise SystemExit(f"Clean build is not clean: {problems}")
         # Check final LaTeX labels, including both labels within Table S4.
         aux = (work / "main.aux").read_text(encoding="utf-8")
-        for prefix, main_count, sup_count in (("tab", 1, 21), ("fig", 2, 6)):
+        for prefix, main_count, sup_count in (("tab", 1, 21), ("fig", 3, 6)):
             names = re.findall(r"\\newlabel\{(" + prefix + r":[^}]+)\}\{\{([^}]+)\}", aux)
             labels = re.findall(r"\\label\{(" + prefix + r":[^}]+)\}", tex)
             expected = [str(i+1) for i in range(main_count)] + [f"S{i+1}" for i in range(sup_count)]
@@ -443,7 +443,7 @@ def main():
                 expected.insert(labels.index("tab:pnpla3_ftest"), "S4")
             if dict(names) != dict(zip(labels, expected, strict=True)) or len(names) != len(labels):
                 raise SystemExit(f"Unexpected compiled {prefix} numbering")
-        print("labels  Table 1 and S1-S21, Figures 1-2 and S1-S6, both main text alternatives")
+        print("labels  Table 1 and S1-S21, Figures 1-3 and S1-S6, all three main text alternatives")
         build = work / "main.pdf"
         for pdf in (RELEASE, build):
             if raster_images(work, pdf):
