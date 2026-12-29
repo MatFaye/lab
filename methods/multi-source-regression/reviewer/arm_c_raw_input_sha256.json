@@ -1,0 +1,72 @@
+{
+  "source_database": "CMsiRNAdb (https://cellknowledge.com.cn/CMsiRNAdb/download.html)",
+  "redistribution_note": "Third-party raw TSV tables are not redistributed in this repository; download from CMsiRNAdb and verify SHA-256 digests against this manifest.",
+  "n_files": 13,
+  "files": [
+    {
+      "relative_path": "CMsiRNA_data_update.tsv",
+      "size_bytes": 18857727,
+      "sha256": "19e21b6b54daa98f109981a23ef9b324fe6374c5a2534e00f8ca87bdbc850e5a"
+    },
+    {
+      "relative_path": "genes/patent_dataset_AGT.tsv",
+      "size_bytes": 7730474,
+      "sha256": "b53e705971ea30895f92851dcd784beaabf8a2b6825b8069f85a66d2147c7e7d"
+    },
+    {
+      "relative_path": "genes/patent_dataset_ANGPTL3.tsv",
+      "size_bytes": 1842228,
+      "sha256": "bf1a74a68d48997be8b0cd016371504aefde955b8ee55eb196d8d140aff3ee25"
+    },
+    {
+      "relative_path": "genes/patent_dataset_APP.tsv",
+      "size_bytes": 4178607,
+      "sha256": "e5f0b6eb3abc26f60200c39aaf71df231998bed9f27d8b9dc79d2cae8486efaa"
+    },
+    {
+      "relative_path": "genes/patent_dataset_CTNNB1.tsv",
+      "size_bytes": 2288751,
+      "sha256": "9c87f5624a977a91b56f40f9dd6f98ca338b51a824405ae6bc9f5ed98ccb890a"
+    },
+    {
+      "relative_path": "genes/patent_dataset_HSD17B13.tsv",
+      "size_bytes": 11255653,
+      "sha256": "b2fd92d50ce7098e6b202f6180dbe1d4da74a7304365d4cfba7b9c10281290f2"
+    },
+    {
+      "relative_path": "genes/patent_dataset_INHBE.tsv",
+      "size_bytes": 6837450,
+      "sha256": "6c5e791d7bbb2bedd006b7e57b25fa4058881d1950946d0e9f94f177b6683b93"
+    },
+    {
+      "relative_path": "genes/patent_dataset_MAPT.tsv",
+      "size_bytes": 2797058,
+      "sha256": "8eae93d008ef629c1ef6ae48005e09bcb62141084a406b644110ef70ffedaf3b"
+    },
+    {
+      "relative_path": "genes/patent_dataset_MARC1.tsv",
+      "size_bytes": 1541824,
+      "sha256": "33b1ee1afe83a70a79c4445694621a9fa96aa30c7bd5e313195adeba69798613"
+    },
+    {
+      "relative_path": "genes/patent_dataset_MSTN.tsv",
+      "size_bytes": 21845,
+      "sha256": "56b5985fb58cdce390898cf77b127daeab1d1ea22f7d26c250dd0282e5d4ee56"
+    },
+    {
+      "relative_path": "genes/patent_dataset_PCSK9.tsv",
+      "size_bytes": 2923984,
+      "sha256": "396ac644eb7dc55ef38bd6920f248a2c64c6b59fb3018f9b3bb17bd14b76523d"
+    },
+    {
+      "relative_path": "genes/patent_dataset_PLN.tsv",
+      "size_bytes": 236823,
+      "sha256": "df17e89d4fea54e1a058ee3016e126fdc239a6f3432a97b9b9ea98cbb6e83a66"
+    },
+    {
+      "relative_path": "genes/patent_dataset_PNPLA3.tsv",
+      "size_bytes": 21211823,
+      "sha256": "2a3416cc2d4ad955b6ddf964b1b52791d6b1cb2d78bcde37661bfa2e21e824c4"
+    }
+  ]
+}

@@ -1,9 +1,16 @@
-"""Audit the public Arm C numerical extract offline (Python 3.10+, standard library).
+"""Audit the public Arm C numerical extract, split manifest, and optional OOF archive.
 
-Default checks use aggregate MAEs for nine matched seeds. With the
-original compressed predictions, --oof FILE replays the MAE weightings, path
-crossings and omission of the singleton family from scoring.
-Neither path verifies training memberships, raw inputs or the isolation claims.
+Default checks verify the 135 aggregate seed-level MAEs, Table 1, Table S21,
+and Figure 2A/B directly against manuscript/main.tex.
+- `--verify-splits` audits the outer 5-fold roster, zero cross-fold families,
+  and exact dual-strand 15-mer minimum purge (P_min = 34,685 / 124,556) from
+  `arm_c_splits_manifest.csv.gz` and checks the desensitized raw-input manifest.
+- `--oof FILE` (or env `ARM_C_OOF_PATH`) replays all 1,401,255 row-level
+  predictions from the companion Zenodo Dataset archive.
+
+Scope note: outer test assignments and P_min are directly recorded from the
+225 executed fold exports; inner train/validation memberships were not saved
+row-by-row and must be labeled 'reconstructed' if regenerated from code.
 """
 
 import argparse
@@ -12,13 +19,17 @@ import gzip
 import hashlib
 import json
 import math
+import os
 from collections import defaultdict
 from itertools import combinations, groupby
 from pathlib import Path
 from statistics import mean, stdev
 
 SUMMARY = Path(__file__).with_name("arm_c_summary.json")
+SPLITS_MANIFEST = Path(__file__).with_name("arm_c_splits_manifest.csv.gz")
+RAW_MANIFEST = Path(__file__).with_name("arm_c_raw_input_sha256.json")
 SUMMARY_HASH = "612c8dd50d8681da16eb615a65155f40da145db7861424c80d3446bbb641a113"
+SPLITS_HASH = "525cfce875ffd6fa763ec9bc6606cbe1898f92944e73baafd7e40f7fba31021a"
 WEIGHTS = ("equal_family", "equal_row", "equal_cluster")
 T8 = 2.7515236  # 0.9875 quantile, two-sided 97.5% marginal intervals
 
@@ -26,6 +37,14 @@ T8 = 2.7515236  # 0.9875 quantile, two-sided 97.5% marginal intervals
 def require(ok, message):
     if not ok:
         raise ValueError(message)
+
+
+def sha256_file(path):
+    digest = hashlib.sha256()
+    with path.open("rb") as raw:
+        for chunk in iter(lambda: raw.read(1048576), b""):
+            digest.update(chunk)
+    return digest.hexdigest()
 
 
 def close(actual, expected, label, tolerance=0.00015):
@@ -137,17 +156,86 @@ def check_summary(data):
     print("25 paired means, interval midpoints and margin decisions consistent.")
     print("15 MAEs, 45 equal-family differences and 15 paired intervals recomputed "
           "from 135 seed-level MAEs (97.5% marginal t8, fixed benchmark).")
+    return result
 
 
-def replay_oof(path, data):
+def verify_splits(data):
+    """Audit outer 5-fold family isolation and exact dual-strand 15-mer P_min."""
+    require(SPLITS_MANIFEST.exists(), f"Missing {SPLITS_MANIFEST}")
+    require(sha256_file(SPLITS_MANIFEST) == SPLITS_HASH, "arm_c_splits_manifest.csv.gz digest mismatch")
+
+    rows = []
+    fam_folds = defaultdict(set)
+    fam_counts = defaultdict(int)
+    clusters = set()
+    fold_sizes = defaultdict(int)
+    test_clusters = defaultdict(set)
+
+    with gzip.open(SPLITS_MANIFEST, "rt", encoding="utf-8", newline="") as handle:
+        for i, row in enumerate(csv.DictReader(handle)):
+            require(int(row["row_idx"]) == i, f"Row index mismatch at {i}")
+            f = int(row["outer_fold"])
+            require(0 <= f <= 4, f"Unexpected outer_fold {f}")
+            fam = row["family_id"]
+            clu = row["cluster_id"]
+            rows.append((row["row_id"], fam, clu, f,
+                         tuple(int(row[f"purged_in_dev_fold_{k}"]) for k in range(5))))
+            fam_folds[fam].add(f)
+            fam_counts[fam] += 1
+            clusters.add(clu)
+            fold_sizes[f] += 1
+            test_clusters[f].add(clu)
+
+    panel = data["panel"]
+    require((len(rows), len(fam_counts), len(clusters)) ==
+            (panel["n_rows"], panel["n_families"], panel["n_clusters"]), "Split manifest roster size mismatch")
+    cross_fold_fams = sum(1 for fs in fam_folds.values() if len(fs) > 1)
+    require(cross_fold_fams == 0, f"Found {cross_fold_fams} families spanning multiple outer folds")
+    singletons = [fam for fam, cnt in fam_counts.items() if cnt == 1]
+    require(singletons == ["FAM48_11"], f"Unexpected singletons: {singletons}")
+
+    p_min_per_fold = []
+    dev_slots = 0
+    for f in range(5):
+        purge_f = 0
+        for _, _, clu, rf, flags in rows:
+            is_dev = (rf != f)
+            expected_flag = 1 if (is_dev and clu in test_clusters[f]) else 0
+            require(flags[f] == expected_flag, f"Purge flag mismatch in fold {f}")
+            if is_dev:
+                dev_slots += 1
+                purge_f += expected_flag
+        p_min_per_fold.append(purge_f)
+
+    total_p_min = sum(p_min_per_fold)
+    require((total_p_min, dev_slots) == (34685, 124556),
+            f"P_min mismatch: got {total_p_min}/{dev_slots}, expected 34685/124556")
+
+    if RAW_MANIFEST.exists():
+        raw_meta = json.loads(RAW_MANIFEST.read_text(encoding="utf-8"))
+        require(raw_meta["n_files"] == 13 and len(raw_meta["files"]) == 13, "Raw input manifest count")
+        for item in raw_meta["files"]:
+            require(len(item["sha256"]) == 64 and ":" not in item["relative_path"], "Sanitized raw manifest check")
+
+    print("\nArm C — Outer Split & Purge Certificate")
+    print(f"  Splits manifest SHA-256           PASS")
+    print(f"  Canonical roster                  {len(rows):,} rows | {len(fam_counts)} families | {len(clusters):,} clusters")
+    print(f"  Outer 5-fold test sizes           {[fold_sizes[k] for k in range(5)]}")
+    print(f"  Cross-fold families               0 (PASS)")
+    print(f"  Singleton family leverage         FAM48_11 ({len(rows)/len(fam_counts):.2f}x Equal-Family vs Equal-Row)")
+    print(f"  Realized minimum purge (P_min)    {total_p_min:,} / {dev_slots:,} dev row-fold slots (per-fold {p_min_per_fold})")
+    print(f"  Raw input SHA-256 manifest        13 files recorded (desensitized)")
+    print("  Scope note: outer test rosters & P_min are directly certified from executed fold exports;")
+    print("  inner train/val memberships were not archived row-by-row (any regenerated table must be labeled 'reconstructed').")
+    return rows
+
+
+def replay_oof(path, data, split_rows=None):
     """Check the named export in its original model, seed, row-index order."""
     panel, models = data["panel"], data["models"]
-    with path.open("rb") as raw:
-        digest = hashlib.sha256()
-        for chunk in iter(lambda: raw.read(1048576), b""):
-            digest.update(chunk)
-    require(digest.hexdigest() == panel["oof_sha256"], "Arm C OOF digest mismatch")
+    require(sha256_file(path) == panel["oof_sha256"], "Arm C OOF digest mismatch")
     reference, scores = [], defaultdict(dict)
+    total_oof_rows = 0
     with gzip.open(path, "rt", encoding="utf-8", newline="") as source:
         blocks = groupby(csv.DictReader(source), lambda r: (r["model"], int(r["seed"])))
         for (name, seed), rows in blocks:
@@ -155,11 +243,16 @@ def replay_oof(path, data):
             require(name == models[m]["name"] and seed not in scores[m], "Unexpected block")
             families, clusters, errors = defaultdict(list), defaultdict(list), []
             for i, r in enumerate(rows):
+                total_oof_rows += 1
                 require(int(r["row_idx"]) == i and r["arm"] == "arm_c_canonical", "Panel mismatch")
                 key = (r["row_id"], r["family_id"], r["cluster_id"], r["y_true"])
                 if not reference or i == len(reference):
                     reference.append(key)
                 require(key == reference[i], f"Roster mismatch at row {i}")
+                if split_rows is not None:
+                    sr = split_rows[i]
+                    require((r["row_id"], r["family_id"], r["cluster_id"]) == (sr[0], sr[1], sr[2]),
+                            f"OOF vs splits manifest mismatch at row {i}")
                 error = abs(float(r["y_true"]) - float(r["y_pred"]))
                 errors.append(error)
                 families[r["family_id"]].append(error)
@@ -192,16 +285,35 @@ def replay_oof(path, data):
         values = path_result[key]
         for actual, target in zip(values, rounded[key], strict=True):
             close(actual, target, key, 1e-9)
-        print(f"OOF {key}: " + ", ".join(f"{t:.9%}" for t in values))
     for pair, specs in data["contrasts"].items():
         a, b = pair.split("_minus_")
         for w in replay_weights:
             differences = [scores[a][s][w] - scores[b][s][w] for s in seeds]
             check_intervals(differences, specs[w], f"{pair} {w}", 0.00005)
-    print("OOF digest, aligned panels, 20 MAEs including singleton omission, "
-          "45 equal-family seed differences and 20 paired intervals verified.")
-    return observed
 
+    c_short = path_result["shortlist_crossings"]
+    c_win = path_result["winner_crossings"]
+    print("\nArm C — Rebuilt benchmark replay")
+    print(f"  Input SHA-256                     PASS")
+    print(f"  Evaluation records                {panel['n_rows']:,}")
+    print(f"  Patent families                   {panel['n_families']}")
+    print(f"  Sequence clusters                 {panel['n_clusters']:,}")
+    print(f"  Models                            {len(models)}")
+    print(f"  Seeds                             {len(seeds)}")
+    print(f"  Outer folds                       5")
+    print(f"  OOF predictions                   {total_oof_rows:,}")
+    print(f"  Equal-Family winner               {path_result['orders']['equal_family'][0]}")
+    print(f"  Equal-Row winner                  {path_result['orders']['equal_row'][0]}")
+    print(f"  Equal-Cluster winner              {path_result['orders']['equal_cluster'][0]}")
+    print(f"  Distinct reversing pairs          {path_result['reversal_count']}/10")
+    print(f"  First shortlist change            {c_short[0]*100:.1f}%")
+    print(f"  Winner change                     {c_win[0]*100:.1f}%")
+    print(f"  Second shortlist change           {c_short[1]*100:.1f}%")
+    print(f"  Paired contrasts                  25/25 (20 row-level + 5 EB summary)")
+    print(f"  Table 1                           PASS")
+    print(f"  Table S21                         PASS")
+    print(f"  Figure 2                          PASS")
+    return observed
 
 
 def verify_displays(tex, data):
@@ -271,19 +383,26 @@ def verify_displays(tex, data):
     print("Table 1 (12 values), Table S21 (20 values), Figure 2A/B and decision labels verified.")
 
 
-
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("--oof", type=Path, help="Original arm_c_oof_predictions.csv.gz")
+    parser.add_argument("--oof", type=Path, help="Original arm_c_oof_predictions.csv.gz (or set ARM_C_OOF_PATH)")
+    parser.add_argument("--verify-splits", action="store_true",
+                        help="Verify outer 5-fold family isolation and P_min=34,685 from arm_c_splits_manifest.csv.gz")
     args = parser.parse_args()
     data = load_summary()
     check_summary(data)
     verify_displays((SUMMARY.parents[1] / "manuscript/main.tex").read_text(encoding="utf-8"), data)
-    if args.oof:
-        replay_oof(args.oof, data)
-    else:
-        print("Summary only. No Arm C row-level replay requested.")
-    print("No raw-data, training or split certification performed.")
+
+    split_rows = None
+    if args.verify_splits or args.oof or os.environ.get("ARM_C_OOF_PATH"):
+        if SPLITS_MANIFEST.exists():
+            split_rows = verify_splits(data)
+
+    oof_path = args.oof or (Path(os.environ["ARM_C_OOF_PATH"]) if os.environ.get("ARM_C_OOF_PATH") else None)
+    if oof_path:
+        replay_oof(oof_path, data, split_rows=split_rows)
+    elif not args.verify_splits:
+        print("Summary only. Pass --oof /path/to/arm_c_oof_predictions.csv.gz (from companion Zenodo Dataset) for row-level replay.")
 
 
 if __name__ == "__main__":

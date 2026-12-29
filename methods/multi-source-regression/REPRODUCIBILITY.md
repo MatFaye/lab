@@ -4,28 +4,26 @@ Start with the [v8 PDF](manuscript/When_Do_Benchmark_Rankings_Survive_Scrutiny_v
 
 | Manuscript result | Public verification inputs |
 |---|---|
-| Figure 2, Table 1 (retrospective estimates) and Table S21 | [Arm C scores and seed-level MAEs](reviewer/arm_c_summary.json) and the [summary checks](reviewer/verify_arm_c.py) below |
+| Figure 2, Table 1 (retrospective estimates) and Table S21 | [Notebook 06](reviewer/06_Arm_C_Winner_and_Shortlist_Stability.ipynb), [Arm C scores and seed-level MAEs](reviewer/arm_c_summary.json), [outer 5-fold split & purge manifest](reviewer/arm_c_splits_manifest.csv.gz), [desensitized raw-input SHA-256 manifest](reviewer/arm_c_raw_input_sha256.json), [environment record](reviewer/arm_c_environment.json), and [`verify_arm_c.py`](reviewer/verify_arm_c.py) |
 | Table 1 (historical estimates) and Table S18 | [Original prediction and outer-split archives](stage5_eval/unblinded_out/) and [CPU replay](reviewer/replay_public_oof.py) |
 | Tables S1–S7, S9–S13 and S15–S20 | [Ledger of 879 selected numerical entries](reviewer/table-ledger-v127.csv) matched to earlier outputs |
 | Table S8 and Table S14 | Notebook 02 checks training counts. The [manifest](reviewer/v127/manifest.csv) lists 39 historical input paths and SHA-256 hashes. |
 
-## Reproduce the shortlist and winner in Figure 2
+## Reproduce the shortlist, winner, and outer splits in Figure 2 (Arm C)
 
-Run this from the repository root with Python 3.10 or later.
-
-```sh
-python3 methods/multi-source-regression/reviewer/verify_arm_c.py
-```
-
-The retrospective analysis rebuilt the family assignments and dual-strand sequence clusters, then refit five models on 31,139 records. The summary gives each model's mean absolute error (MAE) under three rules that weight 48 families, 1,189 clusters or individual rows equally. For fixed predictions, a model's score along the illustrated path is a weighted average of its family and cluster MAEs. Increasing the cluster weight from zero first changes the two-model shortlist at approximately 8.2% and the winner at 21.2%. These approximate crossings describe point estimates. For the three discrete MAE weightings, seven of ten model pairs change order at least once. The B3 versus B4 comparison remains inconclusive under the 0.50 percentage-point margin at all three.
-
-The public extract includes nine aggregate MAEs per model and weighting, calculated from exported predictions. Use these values before rounding to four decimals. They reconstruct the 15 marginal 97.5% paired intervals for the five contrasts under the three main scoring rules, conditional on the refitted panel and splits. Rounding the inputs can affect the last digit. Only the original locked primary comparisons had prespecified simultaneous coverage. The public checkout includes the reported Arm C prediction digest but lacks the corresponding row-level predictions and split rosters. The summary check cannot verify training membership, independently certify isolation or reproduce the refit from raw data.
-
-If you already have the original Arm C gzip export, the optional command below checks its SHA-256 digest, panel alignment, the three main MAEs and singleton-omission MAE for all five models, and the corresponding 20 paired intervals. Run it on the original compressed file because recompression can change the digest.
+Run these commands from the repository root with Python 3.10 or later (CPU only):
 
 ```sh
-python3 methods/multi-source-regression/reviewer/verify_arm_c.py --oof /path/to/arm_c_oof_predictions.csv.gz
+# 1) Offline check: summary, displays (Table 1 / S21 / Figure 2), outer 5-fold family isolation & P_min = 34,685
+make verify-arm-c-splits
+
+# 2) Full 1,401,255-row replay using arm_c_oof_predictions.csv.gz from the companion Zenodo Dataset DOI
+make replay-arm-c OOF=/path/to/arm_c_oof_predictions.csv.gz
 ```
+
+The retrospective analysis rebuilt the family assignments (`48` label-independent families) and dual-strand 15-mer clusters (`1,189`), then refit five models on `31,139` canonical records (`stage5_top_tier/run_arm_c_canonical_4080.py`). Increasing the cluster weight from zero first changes the two-model shortlist at `8.2%` (`0.082437`), the winner at `21.2%` (`0.211753`), and the second shortlist at `79.8%` (`0.797836`). Across the three discrete MAE weightings, `7/10` model pairs change order at least once, while `B3 − B4` remains inconclusive under the `±0.50 pp` margin at all three.
+
+**Two-DOI archiving & verification scope**: This repository carries the lightweight code, summary, desensitized raw-input SHA-256 manifest (`13` CMsiRNAdb TSVs), and outer 5-fold split/purge manifest (`arm_c_splits_manifest.csv.gz`, `253.5 KB`). The `21 MB` row-level `arm_c_oof_predictions.csv.gz` export (`1,401,255` predictions, SHA-256 `aae47feb4978b78874b2f8016bcffa06cac93b480193eff8b930c191ab67ada8`) is archived under a separate companion Zenodo Dataset DOI so the Git repository stays fast to clone. Outer 5-fold test rosters (`0` cross-fold families) and `P_min = 34,685 / 124,556` are directly recorded from the 225 executed fold exports; inner train/validation memberships were not archived row-by-row and must be labeled **reconstructed** if regenerated deterministically from code.
 
 ---
 
@@ -142,6 +140,7 @@ This optional target executes the notebooks without overwriting their saved outp
 
 | Order | Notebook | Manuscript Coverage |
 |---|---|---|
+| **0 (Start here)** | [`06_Arm_C_Winner_and_Shortlist_Stability.ipynb`](reviewer/06_Arm_C_Winner_and_Shortlist_Stability.ipynb) | **v8 Main Example**: Figure 2, Table 1, Table S21, outer 5-fold family isolation & `P_min = 34,685`, plus optional 1,401,255-row OOF replay |
 | 1 | [`01_Gate1_Identifiability_and_PNPLA3_Bridging.ipynb`](reviewer/01_Gate1_Identifiability_and_PNPLA3_Bridging.ipynb) | Tables S3–S4 and Figure S3 (connectivity, bridging and simulation) |
 | 2 | [`02_Gate2_Leakage_and_3Arm_Audit.ipynb`](reviewer/02_Gate2_Leakage_and_3Arm_Audit.ipynb) | Tables S6–S8 and S16, Figure S4 (contamination, normalized matches, deletion policies) |
 | 3 | [`03_Gate3_Locked_SAP_Estimands_and_FAM10.ipynb`](reviewer/03_Gate3_Locked_SAP_Estimands_and_FAM10.ipynb) | Tables S1–S2, S9–S10, S13, S17–S18 and S20, Figures S2 and S5, and the 879-entry ledger |
