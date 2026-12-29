@@ -1,0 +1,6 @@
+* text=auto eol=lf
+*.pdf binary
+*.gz binary
+*.npz binary
+*.png binary
+*.zip binary

@@ -725,18 +725,35 @@ def reconcile(tex=TEX):
     return pd.DataFrame(rows)
 
 
+def _canonical_bytes(path: Path) -> bytes:
+    """Return raw bytes, normalizing CRLF to LF for text files on Windows checkouts."""
+    raw = path.read_bytes()
+    if path.suffix.lower() in {".json", ".csv", ".tsv", ".txt", ".md", ".py", ".tex"} and b"\r\n" in raw:
+        return raw.replace(b"\r\n", b"\n")
+    return raw
+
+
 def verify_manifest():
     with (ROOT / "reviewer/v127/manifest.csv").open(encoding="utf-8") as fh:
         entries = list(csv.DictReader(fh))
     keys = [e["key"] for e in entries]
     if len(set(keys)) != len(keys) or len(entries) != 39:
         raise SystemExit("Unexpected Table S14 manifest size or duplicate keys")
+    crlf_normalized = 0
     for entry in entries:
         path = ROOT / entry["path_from_multi_source_regression"]
-        if (path.stat().st_size != int(entry["bytes"])
-                or hashlib.sha256(path.read_bytes()).hexdigest() != entry["sha256"]):
-            raise SystemExit(f"Manifest mismatch for {entry['key']} ({path.name})")
-    print(f"Table S14 manifest: {len(entries)} files verified")
+        raw = path.read_bytes()
+        expected_bytes = int(entry["bytes"])
+        expected_sha = entry["sha256"]
+        if len(raw) == expected_bytes and hashlib.sha256(raw).hexdigest() == expected_sha:
+            continue
+        norm = _canonical_bytes(path)
+        if len(norm) == expected_bytes and hashlib.sha256(norm).hexdigest() == expected_sha:
+            crlf_normalized += 1
+            continue
+        raise SystemExit(f"Manifest mismatch for {entry['key']} ({path.name})")
+    note = f" ({crlf_normalized} Windows CRLF normalized)" if crlf_normalized else ""
+    print(f"Table S14 manifest: {len(entries)} files verified{note}")
 
     # S15 uses 270 individual prediction files outside the 39-file release list.
     # Hash ordered relative paths and file digests so a swap or omission is detected.
@@ -745,7 +762,7 @@ def verify_manifest():
         ("ext_a_matched", "80c21ef2051647e2e3e240fd315950316783d63baf7cef20e9a9bf55df979adf"),
     ):
         files = sorted((X / arm).glob("*/fold_*/seed_*/preds.json"))
-        lines = (f"{p.relative_to(X).as_posix()} {hashlib.sha256(p.read_bytes()).hexdigest()}\n"
+        lines = (f"{p.relative_to(X).as_posix()} {hashlib.sha256(_canonical_bytes(p)).hexdigest()}\n"
                  for p in files)
         if len(files) != 135 or hashlib.sha256("".join(lines).encode()).hexdigest() != expected:
             raise SystemExit(f"Table S15: file count or digest mismatch for {arm}")
