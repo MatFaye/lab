@@ -211,11 +211,11 @@ def verify_splits(data):
     require((total_p_min, dev_slots) == (34685, 124556),
             f"P_min mismatch: got {total_p_min}/{dev_slots}, expected 34685/124556")
 
-    if RAW_MANIFEST.exists():
-        raw_meta = json.loads(RAW_MANIFEST.read_text(encoding="utf-8"))
-        require(raw_meta["n_files"] == 13 and len(raw_meta["files"]) == 13, "Raw input manifest count")
-        for item in raw_meta["files"]:
-            require(len(item["sha256"]) == 64 and ":" not in item["relative_path"], "Sanitized raw manifest check")
+    require(RAW_MANIFEST.exists(), f"Missing {RAW_MANIFEST}")
+    raw_meta = json.loads(RAW_MANIFEST.read_text(encoding="utf-8"))
+    require(raw_meta["n_files"] == 13 and len(raw_meta["files"]) == 13, "Raw input manifest count")
+    for item in raw_meta["files"]:
+        require(len(item["sha256"]) == 64 and ":" not in item["relative_path"], "Sanitized raw manifest check")
 
     print("\nArm C — Outer Split & Purge Certificate")
     print(f"  Splits manifest SHA-256           PASS")
@@ -223,10 +223,11 @@ def verify_splits(data):
     print(f"  Outer 5-fold test sizes           {[fold_sizes[k] for k in range(5)]}")
     print(f"  Cross-fold families               0 (PASS)")
     print(f"  Singleton family leverage         FAM48_11 ({len(rows)/len(fam_counts):.2f}x Equal-Family vs Equal-Row)")
-    print(f"  Realized minimum purge (P_min)    {total_p_min:,} / {dev_slots:,} dev row-fold slots (per-fold {p_min_per_fold})")
+    print(f"  Outer-test-derived P_min          {total_p_min:,} / {dev_slots:,} dev row-fold slots (per-fold {p_min_per_fold})")
     print(f"  Raw input SHA-256 manifest        13 files recorded (desensitized)")
-    print("  Scope note: outer test rosters & P_min are directly certified from executed fold exports;")
-    print("  inner train/val memberships were not archived row-by-row (any regenerated table must be labeled 'reconstructed').")
+    print("  Scope note: outer test assignments are directly certified from executed fold exports; P_min is derived")
+    print("  from those outer test rosters and matches the execution report, whereas actual inner train/val")
+    print("  memberships were not archived row-by-row (any regenerated table must be labeled 'reconstructed').")
     return rows
 
 
@@ -395,8 +396,7 @@ def main():
 
     split_rows = None
     if args.verify_splits or args.oof or os.environ.get("ARM_C_OOF_PATH"):
-        if SPLITS_MANIFEST.exists():
-            split_rows = verify_splits(data)
+        split_rows = verify_splits(data)
 
     oof_path = args.oof or (Path(os.environ["ARM_C_OOF_PATH"]) if os.environ.get("ARM_C_OOF_PATH") else None)
     if oof_path:

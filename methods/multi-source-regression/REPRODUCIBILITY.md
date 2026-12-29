@@ -17,13 +17,13 @@ Run these commands from the repository root with Python 3.10 or later (CPU only)
 # 1) Offline check: summary, displays (Table 1 / S21 / Figure 2), outer 5-fold family isolation & P_min = 34,685
 make verify-arm-c-splits
 
-# 2) Full 1,401,255-row replay using arm_c_oof_predictions.csv.gz from the companion Zenodo Dataset DOI
+# 2) Full 1,401,255-row replay using arm_c_oof_predictions.csv.gz from companion Zenodo Dataset DOI 10.5281/zenodo.25760333
 make replay-arm-c OOF=/path/to/arm_c_oof_predictions.csv.gz
 ```
 
 The retrospective analysis rebuilt the family assignments (`48` label-independent families) and dual-strand 15-mer clusters (`1,189`), then refit five models on `31,139` canonical records (`stage5_top_tier/run_arm_c_canonical_4080.py`). Increasing the cluster weight from zero first changes the two-model shortlist at `8.2%` (`0.082437`), the winner at `21.2%` (`0.211753`), and the second shortlist at `79.8%` (`0.797836`). Across the three discrete MAE weightings, `7/10` model pairs change order at least once, while `B3 − B4` remains inconclusive under the `±0.50 pp` margin at all three.
 
-**Two-DOI archiving & verification scope**: This repository carries the lightweight code, summary, desensitized raw-input SHA-256 manifest (`13` CMsiRNAdb TSVs), and outer 5-fold split/purge manifest (`arm_c_splits_manifest.csv.gz`, `253.5 KB`). The `21 MB` row-level `arm_c_oof_predictions.csv.gz` export (`1,401,255` predictions, SHA-256 `aae47feb4978b78874b2f8016bcffa06cac93b480193eff8b930c191ab67ada8`) is archived under a separate companion Zenodo Dataset DOI so the Git repository stays fast to clone. Outer 5-fold test rosters (`0` cross-fold families) and `P_min = 34,685 / 124,556` are directly recorded from the 225 executed fold exports; inner train/validation memberships were not archived row-by-row and must be labeled **reconstructed** if regenerated deterministically from code.
+**Two-DOI archiving & verification scope**: This repository carries the lightweight code, summary, desensitized raw-input SHA-256 manifest (`13` CMsiRNAdb TSVs), and outer 5-fold split/purge manifest (`arm_c_splits_manifest.csv.gz`, `253.5 KB`). The `21 MB` row-level `arm_c_oof_predictions.csv.gz` export (`1,401,255` predictions, SHA-256 `aae47feb4978b78874b2f8016bcffa06cac93b480193eff8b930c191ab67ada8`) is archived under companion Zenodo Dataset DOI `10.5281/zenodo.25760333` so the Git repository stays fast to clone. Outer 5-fold test rosters (`0` cross-fold families) and `P_min = 34,685 / 124,556` are directly recorded from the 225 executed fold exports; inner train/validation memberships were not archived row-by-row and must be labeled **reconstructed** if regenerated deterministically from code.
 
 ---
 
