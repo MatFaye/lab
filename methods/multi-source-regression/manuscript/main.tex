@@ -57,114 +57,294 @@ Identifiability, Leakage, and Estimand Sensitivity in Multi-Source siRNA Potency
 \maketitle
 
 \begin{abstract}
-\noindent Retraining reproduced held-out MAEs within $0.0246\text{ pp}$ across 135 matched Track~1 fits. Reweighting preserved a pairwise ordering but changed the statistical decision. Three audits on \texttt{CMsiRNAdb} operationalize reproducibility, replicability, and robustness---covering observation-design identifiability (Gate~1), contamination and fixed-partition leakage purging (Gate~2), and estimand and single-family leverage sensitivity under a locked pre-unblinding plan (Gate~3)---paired with zero-shot transfer to Zenodo v4 \texttt{siRBench}.
-
-In Gate~1, 7/13 targets are disconnected. Connecting $K$ components requires $K-1$ feasible anchors. With cycles and replication, the exact homoscedastic Gaussian single-batch $F$-test has power $\alpha$ against departures confined to minimal bridges. In Gate~2, Ridge fits including negative labels push 49.82\% of in-range rows above 300.39\,pp error, and overlap-removal effects vary with deletion granularity and estimand. In Gate~3, the locked Equal-Family analysis classified \texttt{M1} as materially inferior to \texttt{B4} ($+1.14\text{ pp}$) and \texttt{M3} ($+1.08\text{ pp}$). A preprocessing-created singleton (\texttt{FAM\_10}, weighted $692\times$ its row share) drove much of the deficit. Equal-Row MAE preserved the \texttt{M1}--\texttt{B4} order ($+0.155\text{ pp}$), but the decision became inconclusive. Under the original parser, switching from Equal-Family to Equal-Cluster MAE moved \texttt{M1} from fifth to first. Post hoc duplex-parsing repair moved Equal-Family contrasts to $-0.27$ and $-0.33\text{ pp}$ (both inconclusive) and left \texttt{B3} first by mean MAE under all three weightings. On \texttt{siRBench}, \texttt{M2} led zero-shot concordance ($A_h=0.6256$) and gained $4.03\text{ pp}$ in MAE after affine recalibration. We release \texttt{bench-audit} (PyPI: \texttt{benchlint}) and five notebooks for the protocol.
+\noindent A benchmark can retain its winner while changing which two models a team would shortlist. We translate reproducibility, replicability and robustness into a protocol for evaluating small interfering RNA (siRNA) predictors. We check whether the design separates source and dose effects, whether training and test sets satisfy a declared overlap rule, and how much influence each group receives. After finding representation errors in a locked analysis, we rebuilt the splits and refitted five models on 31,139 patent-derived records from \texttt{CMsiRNAdb}. In this retrospective analysis, the same predictions favoured a positional model when records or families received equal weight and a multilayer perceptron when sequence clusters received equal weight. As the score shifted from family to cluster weighting, the shortlist changed before the winner did. Neither model established a material advantage over the other under any of the three weighting rules. Among five eligible third-party predictors on 3,051 grouped test records from \texttt{siRBench}, one led under record, study and cluster weighting even as second and third place changed hands. For fixed predictions, a strict winner survives every mixture of two mean absolute error weightings exactly when it beats every competitor at both endpoints. The open-source \texttt{bench-audit} tool lets readers check rankings on their own prediction tables.
 \end{abstract}
 
-\noindent\textbf{Keywords:} siRNA potency prediction; benchmark auditing; bipartite identifiability; data leakage; estimand sensitivity; informative cluster size; pre-unblinding statistical analysis plan.
+\noindent\textbf{Keywords:} siRNA efficacy, benchmark evaluation, data leakage, identifiability, estimands, model selection.
 
 \medskip
-\noindent\textbf{Key Points:}
-\begin{itemize}\itemsep1pt
-  \item A pair can retain its MAE ordering while losing support for a material difference. Check both the sign of the contrast and its interval relative to the prespecified margin.
-  \item Bipartite graph diagnostics separate identifiability budgets ($K-1$ anchors) from additivity-testing budgets ($\Delta q \ge 1$ redundant cycles); minimal spanning bridges ($h_e \equiv 1$) are blind to bridge non-additivity.
-  \item Under heavy-tailed patent-family sizes, naive Equal-Family weighting amplifies a single row by $692\times$, magnifying both estimand reversals and upstream representation defects; design-side pre-lock leverage auditing ($\Lambda_g(\tau)$) uses only group sizes once membership is fixed.
-  \item Apply \texttt{bench-audit} to a prediction table to locate model pairs that change order. Five notebooks demonstrate the protocol and its limits.
+\noindent\textbf{Key Points}
+\begin{itemize}\setlength{\itemsep}{1pt}
+  \item Decide whether the benchmark must identify one winner, a shortlist or a complete order. Each requires a different set of comparisons.
+  \item Check which sources can be compared and which sequences cross a split before interpreting a difference in prediction error.
+  \item For fixed predictions, the two endpoint rankings can certify a shortlist across all mixtures of two mean absolute error (MAE) weighting rules.
+  \item Report changes in rank separately from evidence that a difference matters in practice.
 \end{itemize}
 
-% =========================================================================
-\section{Introduction and Related Work}
-% =========================================================================
+\section{Introduction}
 
-Benchmarks for therapeutic small interfering RNA (siRNA) design pool measurements across patents, cell lines, chemical modifications and doses~\cite{he2026cmsirnadb}. Evaluating sequence Transformers such as \texttt{OligoFormer}~\cite{bai2024oligoformer} or relational graph neural networks (GNNs)~\cite{schlichtkrull2018modeling} on these data requires choosing how much each patent family or sequence cluster counts.
+Suppose a team can take two predictors of small interfering RNA (siRNA) activity forward for independent evaluation. A patent with thousands of closely related duplexes dominates a pooled error estimate. Giving each patent family the same influence makes a small programme count as much as a large one. Giving each sequence neighbourhood the same influence changes the question again. Which two models should the team carry forward? Would it make the same choice if it could afford to evaluate only one?
 
-\texttt{CMsiRNAdb} collects patent-derived silencing measurements for chemically modified siRNAs~\cite{he2026cmsirnadb}. \texttt{siRBench} harmonizes 4,098 unmodified \emph{in vitro} efficacy records with grouped splits~\cite{tzimotoudis2026sirbench}. An exploratory audit (\texttt{chemist-ian/cmsiRNAdb-audit}~\cite{chemistian2025audit}) flagged anomalous values in \texttt{CMsiRNAdb}. Beyond siRNA, the \texttt{MassSpecGym} audit~\cite{liu2026massspecgym} showed how leakage, shortcuts, and metric divergence undermine shared benchmarks.
+The choice matters for therapeutic siRNA benchmarks. The public \texttt{CMsiRNAdb} database pools measurements across chemical modifications, assay systems, doses and patent filings~\cite{he2026cmsirnadb}. A missing dose comparison can make it impossible to separate the effect of a source from the effect of the assay conditions. Closely related sequences can link training and test sets. A third difficulty remains even if both problems are addressed. Two perfectly reproducible analyses of the same predictions may put different models first because they give different observations the most influence.
 
-\texttt{DataSAIL}~\cite{joeres2025datasail}, \texttt{SpanSeq}~\cite{florensa2024spanseq}, \texttt{Refnd}~\cite{lavertu2026refnd}, and \texttt{ReLaG}~\cite{lavertu2026relag} construct splits from similarities or latent relations. We certify the minimum purge $P_{\min}$ for a fixed partition and declared overlap relation. Recent siRNA studies also examine encoding-imposed representational floors~\cite{khodagholi2026encoding} and compact thermodynamic predictors~\cite{sacco2026silscore}. In trial methodology, informative cluster size separates cluster-average from individual-average estimands~\cite{kahan2023informative}, and crossed random effects govern resampling variance~\cite{owen2007pigeonhole}. Recent ML work adapted estimands conceptually to benchmark reversals~\cite{binette2024estimands} and LLM-agent leaderboards~\cite{huang2026llmagent}.
+Methods including DataSAIL and SpanSeq construct splits to reduce similarity across partitions~\cite{joeres2025datasail,florensa2024spanseq}. Other audits have traced benchmark distortions to representation, shortcuts and evaluation code~\cite{liu2026massspecgym,khodagholi2026encoding}. The distinction between averaging over individuals and over groups is familiar in studies with informative cluster size~\cite{kahan2023informative}. It also matters for the population a benchmark represents~\cite{binette2024estimands}. These observations suggest that an audit should begin by asking which comparison the intended use requires.
 
-Retraining reproduced held-out MAEs within $0.0246\text{ pp}$ across 135 matched fits, yet under the original parser reweighting moved a graph model from fifth to first and could erase a material-inferiority decision. To diagnose why computational reproducibility does not guarantee ranking stability, we present a five-step, domain-agnostic audit workflow and demonstrate it end to end on \texttt{CMsiRNAdb} and \texttt{siRBench} as a worked example. Figure~\ref{fig:framework} shows when to run each check. Tables~\ref{tab:failure_taxonomy} and~\ref{tab:can_cannot} give the actions and limits.
-\begin{enumerate}\itemsep2pt
-  \item \textbf{Gate~1 (Identifiability; Sections~\ref{sec:gate1}, \ref{sec:res_gate1}):} Frames source$\times$dose confounding as bipartite experimental design~\cite{bailey2011combinatorics,jochmans2019fixed}, derives the minimum anchor budget ($K-1$ feasible cells) and an exact weighted cycle-space $F$-test for additivity, and proves why minimal spanning bridges are blind to bridge non-additivity.
-  \item \textbf{Gate~2 (Leakage and Data Contract; Sections~\ref{sec:gate2}, \ref{sec:res_gate2}):} Separates outlier cleaning from validity gating, derives the exact minimal purge bound $P_{\min}$, and runs a fixed-test-set three-arm controlled intervention across linear and neural contrasts.
-  \item \textbf{Gate~3 (Estimand and Single-Family Leverage; Sections~\ref{sec:gate3}, \ref{sec:res_gate3}--\ref{sec:res_eb}):} Evaluates a 450-run capacity-controlled five-model instrument ladder under a locked pre-unblinding Statistical Analysis Plan (SAP), linking weighting estimands, leave-one-family-out (LOFO) leverage, and leverage-bounded empirical-Bayes (EB) weights (Proposition~\ref{prop:eb}).
-\end{enumerate}
-We then assess replicability by transferring frozen checkpoints to Zenodo v4 \texttt{siRBench} (Section~\ref{sec:res_extb}). Throughout, we separate computational reproducibility from pairwise rank stability, decision stability under a stated margin, and claim scope (Tables~\ref{tab:failure_taxonomy}--\ref{tab:can_cannot}).
+We present a five-step protocol and apply it to a ranking that we had previously evaluated under a locked statistical analysis plan (SAP). A subsequent audit uncovered two errors in how our software represented duplexes. We retained the original analysis as a historical record and rebuilt the evaluation. The rebuilt analysis is retrospective throughout. Its purpose is to determine which conclusions remain defensible after the input representation and evaluation design have changed. We then apply the same selection question to independently supplied predictions from \texttt{siRBench}~\cite{tzimotoudis2026sirbench}. This second example shows how a winner can survive even when the complete ranking fails.
 
-\begin{figure}[t]
-  \centering
+\begin{figure}[htbp]
+\centering
 \begin{tikzpicture}[flow]
-\panelbox{0}{0}{16.5}{.88}{Ink}{Ink}
-\hdr{.23}{.44}{white}{Before fitting}
-\node[text=white] at (3.0,.44){Define the comparison, eligible models, groups and source $\times$ condition cells.};
-\twinlinks{.88}{1.29}
-\panelbox{0}{1.29}{8.1}{3.76}{Frost}{Ink!60}
-\hdr{.23}{1.66}{Ink}{1a \quad Which source contrasts are estimable?}
-\node at (.23,2.67){In the additive model, compare within components.\\
-To connect all $K$ components, add $K-1$ feasible cells.\\[3pt]
-\textcolor{Sea}{\textbf{PNPLA3:} $K=2$, one bridge if feasible.}};
-\panelbox{8.4}{1.29}{16.5}{3.76}{Frost}{Ink!60}
-\hdr{8.63}{1.66}{Ink}{1b \quad Can we test departures from additivity?}
-\node at (8.63,2.67){Exact $F_W$: $q\ge1$, $N>E$, i.i.d.\ Gaussian errors in\\one batch. A cut edge alone escapes the test.\\[3pt]
-\textcolor{Brick}{\textbf{PNPLA3:} $q=8$ before and after one bridge.}};
-\draw[Ink!80,line width=.7pt] (4.05,3.76)--(4.05,3.96)--(12.45,3.96)--(12.45,3.76);
-
-\draw[arr] (5.2,3.96)--(5.2,4.16);
-\draw[arr] (11.3,3.96)--(11.3,4.16);
-\panelbox{0}{4.16}{8.1}{6.13}{Frost}{Ink!60}
-\hdr{.23}{4.53}{Ink}{2 \quad Audit labels and representations}
-\node at (.23,5.42){Declare valid outcomes. Trace outliers and inspect\\
-the source records for high-leverage groups.};
-\panelbox{8.4}{4.16}{16.5}{6.13}{Frost}{Ink!60}
-\hdr{8.63}{4.53}{Ink}{3 \quad Audit split isolation}
-\node at (8.63,5.42){Fix folds and the overlap rule. Check isolation, then\\
-compare actual deletions with $P_{\min}(\pi)$.};
-\twinlinks{6.13}{6.53}
-\panelbox{0}{6.53}{16.5}{7.95}{Mint}{Sea}
-\hdr{.23}{6.94}{Sea}{4a \quad Before unblinding}
-\node at (.23,7.53){Fix group membership. Inspect leverage from group sizes. Prespecify weighting rules, contrasts and margins.};
-\arrowdown{8.25}{7.95}{8.36}
-\panelbox{0}{8.36}{16.5}{11.8}{Ink}{Ink}
-\hdr{.23}{8.79}{white}{4b \quad With frozen predictions, report three answers for the same eligible models}
-\draw[white!36!Ink] (.24,9.13)--(16.26,9.13);
-\hdr{.23}{9.53}{white}{Pairwise order}
-\hdr{5.71}{9.53}{white}{Margin decision}
-\hdr{11.14}{9.53}{white}{Supported scope}
-\node[text=white] at (.23,10.34){Does the same model have\\lower loss across estimands?};
-\node[text=white] at (5.71,10.34){Do the intervals support the\\same prespecified decision?};
-\node[text=white] at (11.14,10.34){Which data, splits and parser\\versions support the claim?};
-\draw[white!35!Ink] (5.44,9.34)--(5.44,10.7) (10.86,9.34)--(10.86,10.7);
-\draw[white!36!Ink] (.24,10.96)--(16.26,10.96);
-\midtext{8.25}{11.38}{white}{\textbf{Locked parser:} B4 has lower family and row MAE. Only family MAE supports material inferiority of M1.}
-\draw[arr,dashed] (8.25,11.8)--(8.25,12.24);
-\begin{scope}[yshift=-.84cm]
-\panelbox{0}{11.4}{16.5}{12.84}{white}{Sea}
-\hdr{.23}{11.81}{Sea}{5 \quad Optional external validation}
-\node at (.23,12.42){Report zero-shot concordance separately from the MAE gain after cross-fitted recalibration.};
-\midtext{8.25}{13.29}{Brick}{\textbf{If a check fails:} repair the design or narrow the claim (Table~\ref*{tab:failure_taxonomy}). Table~\ref*{tab:can_cannot} limits apply throughout.}
-\end{scope}
+\fill[Ink] (0,0) rectangle (16.55,.94);
+\hdr{.26}{.47}{white}{CHECK}
+\hdr{4.08}{.47}{white}{QUESTION FOR THE ANALYST}
+\hdr{10.9}{.47}{white}{ACTION IF THE CHECK FAILS}
+\foreach \yy/\step/\topic/\qone/\qtwo/\aone/\atwo in {
+1.04/1/Design/Can the sources be compared/at common dose conditions?/Limit attribution or plan/comparable anchor cells.,
+2.50/2/Records/Do units and input representations/preserve the intended distinctions?/Trace suspect rows before/merging or excluding them.,
+3.96/3/Splits/Are held-out groups isolated under/the declared overlap rule?/Rebuild the split and refit/if prohibited overlap remains.,
+5.42/4/Selection/Do the selected models stay ahead/under the relevant scoring rules?/Report the unstable pairs and/check the decision margin.,
+6.88/5/Transfer/Do conclusions hold for the new/assay or prediction panel?/Limit the claim and report/any label fitting separately.}{
+\begin{scope}[yshift=-\yy cm]
+\fill[Frost] (0,0) rectangle (10.18,1.34);
+\fill[Mint] (10.64,0) rectangle (16.55,1.34);
+\fill[Ink] (.53,.67) circle (.30cm);
+\midtext{.53}{.67}{white}{\textbf{\step}}
+\hdr{1.08}{.67}{Ink}{\topic}
+\node at (4.08,.67){\qone\\\qtwo};
+\draw[arr] (10.22,.67)--(10.59,.67);
+\node[text=Sea] at (10.9,.67){\aone\\\atwo};
+\end{scope}}
 \end{tikzpicture}
-  \caption{\textbf{Five steps for auditing a ranking.} Gate~1 separates estimable contrasts from testable departures (Theorems~1--4). In the all-dosed \texttt{PNPLA3} design a single bridge connects two components without adding a cycle. Gate~2 checks labels and splits (Steps 2--3). Gate~3 separates pre-lock leverage from post-unblinding comparisons (Step 4). External validation is optional (Step 5). Commands appear in Note~S3.}
-  \label{fig:framework}
-  \par{\raggedright\footnotesize\textbf{Alt text:} Parallel design checks precede label and split audits. Frozen predictions yield separate answers about order, margin and scope before any external evaluation.\par}
+\caption{\textbf{Five checks before acting on a ranking.} Run steps 1--3 before fitting. Specify the target population and margin in step 4 before viewing scores, then audit the resulting order. Repeat the relevant checks for each new panel.}
+\label{fig:framework}
+\par{\raggedright\footnotesize\textbf{Alt text:} Five rows link design, records, splits, selection and transfer to the action required when a check fails.\par}
 \end{figure}
 
-% =========================================================================
-\section{Materials and Methods}
-% =========================================================================
+\section{Materials and methods}
 
-\subsection{Terminology and Public Benchmark Reconciliation}
-\label{sec:data}
+\subsection{What the comparison must support}
 
-We use \emph{potency} as shorthand for percentage target inhibition at a given dose (pharmacologically closer to \emph{efficacy}, matching \texttt{siRBench} and \texttt{CMsiRNAdb}), reporting prediction error in percentage points (pp) via MAE or MedAE.
+We use potency prediction in the benchmark sense of predicting percentage inhibition at a specified dose. The endpoint is dose-specific efficacy. These observations do not identify a concentration--response curve or an $\mathrm{IC}_{50}$. We measure mean absolute error (MAE) in percentage points (pp). The protocol in Figure~\ref{fig:framework} separates three questions. Can the study design identify the proposed comparison? Does the split test the advertised form of generalization? How sensitive is the selection to the population being scored?
+
+\paragraph{Step 1. Check the observation design.}
+For each target, draw a bipartite graph with a vertex for each source and each dose, and one edge per observed source--dose cell. Under an additive model, differences between sources in separate connected components cannot be estimated without further assumptions~\cite{bailey2011combinatorics,jochmans2019fixed}. With $K$ components, $K-1$ new cells suffice exactly when jointly feasible links span the existing components. Each link in a minimum connecting set is a bridge. Its fitted cell residual is identically zero, so an interaction confined to it escapes a residual check. If testing additivity matters, design for redundancy as well as connectivity.
+
+We used the patent data to diagnose topology. We reserve the exact lack-of-fit test for designs with independent Gaussian replicate errors, a common within-cell mean for replicates, common variance, a cycle and residual degrees of freedom for pure error. Supplementary Note~S2 gives the derivations and Note~S4 reports simulations.
+
+\paragraph{Step 2. Audit records before grouping.}
+Check the label range and dose units, then inspect records that become identical after parsing. The historical audit identified fallback base extraction around an abasic site and truncation that displaced cross-strand edges. We revised base extraction and antiparallel alignment. We also averaged inhibition within each declared record key to remove dependence on file order. This convention still pools conjugates if the key cannot distinguish them. Negative inhibition measurements fall outside the chosen $[0,100]$ evaluation range, even when assay variability could plausibly explain them.
+
+\paragraph{Step 3. Define and verify isolation.}
+Starting from the public export, we linked patents by shared titles or multiple common guide sequences, without using inhibition agreement to infer family links. We held out entire families in five folds. Two records were linked if they shared any exact 15-mer across the guide or passenger strands of the cleaned sequences or their revised representations. Connected components of these links defined the sequence clusters. For each fold we removed from development every record in a test cluster.
+
+With fixed test assignments, each such removal is compulsory under this component rule. Summing the counts over folds gives the minimum $P_{\min}$ in development row--fold positions. Compare the observed count with this bound and separately check the intersections. Minimality applies only to this partition and relation. It gives no guarantee against other sources of dependence.
+
+\paragraph{Step 4. Choose the scoring unit and audit the selection.}
+Equal-Row MAE weights each record equally and represents the observed assay mix. Equal-Family MAE averages the within-family errors, giving each inferred patent family the same influence. Equal-Cluster MAE does the same for sequence neighbourhoods. Select the primary unit to reflect intended use. Relatively rare families may deserve equal representation, but that choice can amplify a single record. Given $N$ records and $G$ families, the ratio of family weight to row weight for each record in a family of size $n_g$ is $N/(G n_g)$. This ratio can be checked before fitting once membership is fixed.
+
+For any two weighting rules on the same records, denote the MAE of model $m$ by $L_m(0)$ and $L_m(1)$. With fixed predictions, assigning fraction $\lambda$ of the score to the second rule gives
+\[
+ L_m(\lambda)=(1-\lambda)L_m(0)+\lambda L_m(1),\qquad 0\leq\lambda\leq 1.
+\]
+A pairwise MAE difference is therefore linear in $\lambda$. Its sign stays strictly the same throughout the closed interval if and only if its endpoint values have the same nonzero sign. A tie marks a boundary for strict ordering.
+
+For a shortlist of size $k$, check each selected model against each excluded model. If every selected model has lower error at both endpoints, the same set occupies the top $k$ throughout, even if its internal order changes. The converse holds because both endpoints are included. For a single winner this requires only one comparison per rival. A strict complete ordering requires all pairwise signs to persist. These results apply to changes in weights with the losses held fixed. They do not extend automatically to medians, refitting or interval decisions.
+
+\paragraph{Step 5. Repeat the question on another panel.}
+We used the grouped test predictions released with \texttt{siRBench} v4 for unmodified siRNAs. We retained the five predictors eligible for its primary ranking, excluding two with reported training overlap. We compared equal weights for records, source studies and sequence clusters. This analysis tests whether the audit transfers to another prediction table. A separate analysis of historical checkpoints distinguishes zero-shot prediction from supervised recalibration, which requires target labels (Supplementary Note~S5).
+
+\subsection{Models and uncertainty}
+
+We used five compact predictors as measurement instruments. B3 is a multilayer perceptron on summary features and B4 processes positions along each strand. M1 is a graph model with cross-strand edges, M2 masks node chemistry and merges backbone relations, and M3 removes cross-strand messages. M1 and M3 differ in both connectivity and active capacity. The comparison cannot isolate the biological value of a single relation. For the rebuilt analysis we used nine matched seeds per model and fold, with cluster-blocked validation for epoch selection. We scored out-of-fold predictions separately by seed and averaged the scores. Supplementary Note~S6 describes the rebuilt panel and Table~\ref{tab:rebuilt} lists its scores.
+
+The historical SAP specified two family-weighted comparisons and a model-selection margin of $0.50$ pp. We retain that operational tolerance for interpretation. It carries no claim of clinical relevance. For the MAE of one model minus another, an interval entirely below $-0.50$ pp supports a material advantage for the first model. An interval entirely above $+0.50$ pp supports a material disadvantage. An interval strictly inside the band supports practical equivalence. Otherwise the decision is inconclusive.
+
+We report two-sided marginal $97.5\%$ paired $t_8$ intervals under an independent Gaussian model for the nine seed differences. Only the two original prespecified comparisons have joint coverage of at least $95\%$ by Bonferroni adjustment. Rebuilt comparisons, including the illustrative pair chosen after inspecting the rankings, are exploratory. Intervals describe training variation conditional on the observed benchmark and splits. They do not incorporate the sampling of new families, post-selection uncertainty or simultaneous coverage across weighting rules.
+
+\section{Results}
+
+\subsection{What the data allowed us to compare}
+
+Seven of the 13 targets in \texttt{CMsiRNAdb} had disconnected source--dose graphs when all reported doses were included. For \texttt{PNPLA3}, restricting the graph to molar concentrations left a single connected component. All four patents in the other component had disappeared. The apparent improvement in connectivity came at the cost of narrower coverage. A cross-source comparison must specify which sources it still represents.
+
+The rebuilt panel contained 31,139 records in 48 inferred patent families and 1,189 duplex sequence clusters. The recorded purge removed 34,685 development row--fold positions, the minimum under the declared partition and component rule. The split checks found no shared 15-mer under that rule between retained development and outer test sets. We next held the predictions from all 225 fits fixed to distinguish changes in scoring from changes in training.
+
+\subsection{The shortlist changed before the winner}
+
+B4 had the lowest mean MAE under both family and row weighting. Under family weighting the second model was M3. Under row weighting it was B3. A team choosing one model would have made the same selection under either rule. A team choosing two would already have replaced one candidate. Under cluster weighting B3 led, followed by M1. Across the three MAE rankings, $7/10$ distinct model pairs changed order at least once.
+
+To locate the changes we moved continuously from family to cluster weighting (Figure~\ref{fig:path}A). This post hoc calculation uses only the endpoint scores. For B3 minus B4 the family difference was $+0.1672$ pp and the cluster difference was $-0.6223$ pp. Setting their weighted average to zero puts the crossover at approximately $21.2\%$ cluster weight. Checking the other models confirmed that these two were competing for first place at that point.
+
+The first change in the two-model shortlist came earlier, at about $8.2\%$, when B3 overtook M3. At $15\%$, for example, B4 still led but the shortlist already contained B3. At about $79.8\%$, M1 replaced B4 in the top two. The percentages describe the share of the score assigned to the cluster-weighted rule. They do not estimate the prevalence of a biological subgroup.
+
+\begin{figure}[htbp]
+\centering
+\begin{tikzpicture}[flow]
+\hdr{0}{.22}{Ink}{A \quad Which models advance?}
+\node[anchor=east] at (16.45,.22){Family weight decreases as cluster weight increases};
+% Rank bands derived from the complete five-model orders in Table S21.
+\begin{scope}[xshift=2.65cm,x=13.55cm]
+\foreach \pos/\txt in {0/0,0.082437/8.2,0.211753/21.2,0.797836/79.8,1/100}{
+ \draw[Ink!55,densely dashed] (\pos,.92)--(\pos,2.84);
+ \midtext{\pos}{.66}{Ink}{\txt\%}}
+\foreach \start/\finish/\vpos/\model/\col in {
+ 0/0.211753/1.44/B4/Brick,0.211753/1/1.44/B3/Sea,
+ 0/0.082437/2.34/M3/Ink,0.082437/0.211753/2.34/B3/Sea,
+ 0.211753/0.797836/2.34/B4/Brick,0.797836/1/2.34/M1/Ink}{
+ \fill[\col!11] (\start,\vpos-.395) rectangle (\finish,\vpos+.395);
+ \draw[\col,line width=1.1pt] (\start,\vpos+.395)--(\finish,\vpos+.395);
+ \node[anchor=center,text=\col] at ({(\start+\finish)/2},\vpos){\bfseries\model};}
+\end{scope}
+\hdr{0}{1.44}{Ink}{First}
+\hdr{0}{2.34}{Ink}{Second}
+\midtext{9.42}{3.17}{Ink}{Share of the MAE score assigned to cluster weighting}
+\draw[Ink!25] (0,3.64)--(16.5,3.64);
+\hdr{0}{4.08}{Ink}{B \quad Does the difference justify a switch?}
+\node[anchor=east] at (16.45,4.08){B3 minus B4, mean [97.5\% interval]};
+\hdr{0}{4.95}{Ink}{Family}
+\hdr{0}{5.79}{Ink}{Row}
+\hdr{0}{6.63}{Ink}{Cluster}
+\begin{scope}[xshift=7.16cm,x=3.82cm]
+\fill[Frost] (-.5,4.54) rectangle (.5,7.12);
+\foreach \x in {-.5,.5}{\draw[Ink!75,dashed] (\x,4.54)--(\x,7.12);}
+\draw[Ink!55] (0,4.54)--(0,7.12);
+\foreach \y/\lo/\avg/\hi in {
+ 4.95/-0.6978/0.1672/1.0321,
+ 5.79/-0.5950/0.0188/0.6327,
+ 6.63/-0.9594/-0.6223/-0.2853}{
+ \draw[Ink,line width=.9pt] (\lo,\y)--(\hi,\y);
+ \foreach \x in {\lo,\hi}{\draw[Ink] (\x,\y-.10)--(\x,\y+.10);}
+ \fill[Sea] (\avg,\y) circle (2.5pt);}
+\foreach \x in {-1,-0.5,0,0.5,1}{\midtext{\x}{7.42}{Ink}{$\x$}}
+\end{scope}
+\node at (11.79,4.95){$+0.167\ [-0.698,+1.032]$};
+\node at (11.79,5.79){$+0.019\ [-0.595,+0.633]$};
+\node at (11.79,6.63){$-0.622\ [-0.959,-0.285]$};
+\midtext{7.16}{7.94}{Ink}{MAE difference (pp)};
+\end{tikzpicture}
+\caption{\textbf{Selection depends on how many models are needed.} (A) At each boundary two models tie. The middle boundary swaps their order without changing the shortlist. (B) The shaded region spans the historical tolerance of $\pm0.50$ pp. Negative values favour B3. Row weighting is a separate evaluation, outside the interpolation in A. Intervals are exploratory and conditional on the rebuilt panel.}
+\label{fig:path}
+\par{\raggedright\footnotesize\textbf{Alt text:} B3 enters the top two before it takes first place. Of three paired intervals only the cluster interval excludes zero, and it straddles the lower materiality boundary.\par}
+\end{figure}
+
+\paragraph{How a small family changes the choice.}
+Two conjugates from one patent shared a normalized record key. Their aggregated record formed a family of size one. Equal-Family weighting gave this record approximately $649$ times its row weight. Omitting this family from scoring alone changed the B3 minus B4 difference from $+0.1672$ to $-0.5023$ pp and moved B3 from third to first. The same omission increased the M1 minus B4 difference from $+0.1743$ to $+0.2846$ pp. Group size identified a potentially influential observation in advance. The direction of its influence depended on the competing models.
+
+\subsection{A change in rank and a change in evidence}
+
+For B3 versus B4 the materiality decision remained inconclusive under family, row and cluster weighting (Figure~\ref{fig:path}B). With cluster weighting the interval excluded zero but crossed $-0.50$ pp. The data supported a lower mean error for B3 on this panel while leaving the size of its advantage uncertain relative to the specified tolerance.
+
+The original locked analysis illustrated the converse. Under family weighting M1 had higher error than B4 by $1.136$ pp. Under row weighting B4 still had lower error than M1, but the difference shrank to $0.155$ pp and the interval spanned zero. The order survived while support for material inferiority disappeared. Repeating the two original family-weighted comparisons on the rebuilt panel left both inconclusive (Table~\ref{tab:decisions}). The old decisions remain part of the audit record. The results do not support an inherent disadvantage of the graph architecture.
+
+\begin{table}[htbp]
+\centering
+\caption{\textbf{Do the original decisions survive rebuilding?} Equal-Family MAE differences in pp, with marginal 97.5\% paired intervals across nine seeds. Positive values favour the comparator. Family membership, representation, outcome aggregation and splits changed together. Each column compares models within its own panel.}
+\label{tab:decisions}
+\small
+\setlength{\tabcolsep}{6pt}
+\begin{tabular*}{\linewidth}{@{\extracolsep{\fill}}lcc@{}}
+\toprule
+Contrast & Original locked analysis & Retrospective reanalysis \\
+\midrule
+M1 $-$ B4 & $+1.1357\ [ +0.5888, +1.6826 ]$ & $+0.1743\ [ -0.3831, +0.7317 ]$ \\
+M1 $-$ M3 & $+1.0820\ [ +0.5828, +1.5811 ]$ & $+0.0737\ [ -0.4310, +0.5784 ]$ \\
+\midrule
+Both comparisons & Material inferiority of M1 & Inconclusive \\
+\bottomrule
+\end{tabular*}
+\end{table}
+
+\subsection{A winner that survived on a second benchmark}
+
+In the \texttt{siRBench} grouped test panel, one of seven studies contributed 2,361 of 3,051 records. Equal study weights therefore substantially changed the contribution of the largest source. Among the five eligible predictors, the ridge model combining guide and thermodynamic features still achieved the lowest MAE under record, study and sequence-cluster weighting. The guide-only and thermodynamic-only ridge models exchanged second and third place between record and study weighting (Table~\ref{tab:sirbench_thirdparty}).
+
+This example gives a positive answer for a team seeking one model. The same predictor wins under any mixture of the three scoring rules. A team choosing two must still decide which studies it wants the shortlist to represent. Changing the loss to within-study concordance poses a different question and places the MAE leader third. The endpoint argument for MAE does not apply to that change of metric.
+
+\section{Discussion}
+
+\paragraph{When do benchmark rankings survive scrutiny?}
+Once the design supports the comparison and the split meets its stated isolation rule, the answer depends on the intended decision. A team selecting one predictor needs a stable winner. A team advancing two needs stability across the boundary between selected and excluded models. A claim about the entire order is stronger. Across a specified set of MAE weightings, agreement at the endpoints of every relevant comparison certifies the same strict selection throughout their convex hull. For a claim of material advantage, apply the interval rule separately at each weighting of interest. The positions where mean errors cross do not determine where evidence for a material difference is lost.
+
+\paragraph{What to do when a ranking changes.}
+Use the laboratory's intended workload to select the scoring unit before seeing the results. A screening service processing records in their observed proportions may reasonably weight rows. A programme seeking balanced performance across sequence neighbourhoods may prefer clusters. If several uses matter, name the models whose inclusion depends on that choice. A change under a deliberately different target population can be scientifically appropriate. It limits how broadly one can recommend a winner.
+
+For a family with extreme weight, trace the records back to the grouping key. Distinct conjugates can share a sequence representation, and neither an average outcome nor a higher weight restores discarded chemical information. Report sensitivity to omitting that family from scoring alongside the full result. Exclusion requires a reason grounded in the data contract. A rank change alone does not supply one.
+
+\paragraph{How to repeat the audit.}
+We release \texttt{bench-audit} on PyPI as \texttt{benchlint}. Before fitting, the \texttt{design}, \texttt{contract} and \texttt{leverage} commands check connectivity, value ranges and group influence. Given matched predictions, \texttt{bench-audit rankings} reports rankings under alternative weights. Our analysis counts each pair once across the three MAE orders returned by the Python interface. Supplementary Note~S3 gives the commands and distinguishes this calculation from statistical interval decisions.
+
+\paragraph{Scope.}
+Reproducibility of a fitted score, replicability of a finding on another panel and robustness to a change of scoring unit require different evidence. The historical rerun checked aggregate errors, whereas the second benchmark reused the audit with different predictors. Neither establishes generalization of the rebuilt models to a new assay. Our case study covers compact models in one domain. We did not assess whether a large pretrained model would retain a wide lead. Pretraining overlap and the input requirements of sequence models such as OligoFormer complicate a direct comparison on these panels~\cite{bai2024oligoformer,tzimotoudis2026sirbench}.
+
+The selection criterion applies wherever the same fixed losses are averaged with different weights. It cannot certify biological comparability, rule out undeclared leakage or establish a clinically meaningful advantage. A useful benchmark report therefore states what receives weight, which candidates remain selected and which practical decisions the intervals support.
+
+\paragraph{Data and code availability.}
+The SAP, historical predictions, software, and numerical summary of the retrospective reanalysis are at \url{https://github.com/MatFaye/lab}. The public seed-level scores reproduce the weighting path and intervals for the three MAE rules. The rebuilt row-level predictions and training rosters are not part of this release. The historical v1.2.2 archive is \texttt{10.5281/\allowbreak zenodo.25652557} and the concept DOI is \texttt{10.5281/\allowbreak zenodo.25621488}. The companion software is at \url{https://github.com/MatFaye/bench-audit}. Inputs are public \texttt{CMsiRNAdb}~\cite{he2026cmsirnadb} and \texttt{siRBench} v4~\cite{tzimotoudis2026zenodo}.
+
+\paragraph{Acknowledgements and Use of Generative AI Tools.}
+LLM assistants (Google Gemini, Anthropic Claude, OpenAI GPT) assisted under author supervision with script/package implementation, unit tests, dual-implementation cross-checking, drafting and revising the manuscript, and figure preparation (Supplementary Note~S3). The authors conceived the study and take responsibility for the analyses and manuscript.
+
+\paragraph{Competing Interests.}
+The authors declare no competing interests.
+
+\paragraph{Biographical Notes.}
+\textbf{Bowen Liu} is an undergraduate student in the School of Mathematics, South China University of Technology, focusing on statistical learning, benchmark evaluation methodology, and mathematical modeling for therapeutic nucleic acids. \textbf{Deyou Tang} is a faculty member in the School of Software Engineering, South China University of Technology, working on bioinformatics, machine learning, and computational software engineering.
+
+\clearpage
+\appendix
+\section*{Supplementary material}
+\textbf{Guide to the evidence.} For the rebuilt panel and the shortlist calculation, go directly to \hyperref[sec:rebuilt]{Note~S6} and Table~\ref{tab:rebuilt}. For the second benchmark, see Table~\ref{tab:sirbench_thirdparty}. Notes~S1--S5 preserve the historical designs, mathematical results, software instructions and sensitivity analyses. The original family and cluster labels refer to that earlier panel unless explicitly stated otherwise.
+
+\section*{Supplementary Note S1: Roster Reconciliation and Secondary Track 2 Audit}
+% =========================================================================
 
 \paragraph{Benchmark A (\texttt{CMsiRNAdb}).}
-The full 69.55\,MB public TSV~\cite{he2026cmsirnadb} contains 43,153 raw records deduplicating by unique ID to 43,078 distinct rows across 90 patents and 13 clinical targets (68 duplicate IDs, zero \texttt{Inhibition} conflicts; Supplementary Note~S1.1). Cleaning (\texttt{S0}\,$\to$\,\texttt{S2}) removes 5,076 negative-inhibition rows (worst outlier: $-7{,}103{,}597\%$ in \texttt{CN115176007A}), retaining 38,002 clean $[0,100]$ rows. Validity gates then define \texttt{S1} (59 molar-unit patents), \texttt{S5} (25,221 standard rows), and \texttt{S5\_mod} (31,138 audited rows on Windows; 31,139 on Linux). The Windows merge retained a truncated bulk record over its complete per-gene copy. The truncated record failed validity filtering (Supplementary Note~S1.1). Patents are grouped into $G=45$ operationally inferred patent families via Union-Find (shared title $\ge 8$ chars, $\ge 5$ antisense sequences, or exact antisense with matching rounded inhibition; dropping the inhibition rule yields 48 families and leaves \texttt{FAM\_10} unchanged; Supplementary Note~S1.1), and sequences into $C=1{,}253$ 15-mer Union-Find clusters.
+The full 69.55\,MB public TSV~\cite{he2026cmsirnadb} contains 43,153 raw records deduplicating by unique ID to 43,078 distinct rows across 90 patents and 13 clinical targets (68 duplicate IDs, zero \texttt{Inhibition} conflicts; Supplementary Note~S1.1). Cleaning (\texttt{S0}\,$\to$\,\texttt{S2}) removes 5,076 negative-inhibition rows (worst outlier: $-7{,}103{,}597\%$ in \texttt{CN115176007A}), retaining 38,002 in-range $[0,100]$ rows. Validity gates then define \texttt{S1} (59 molar-unit patents), \texttt{S5} (25,221 standard rows), and \texttt{S5\_mod} (31,138 audited rows on Windows; 31,139 on Linux). The Windows merge retained a truncated bulk record over its complete per-gene copy. The truncated record failed validity filtering (Supplementary Note~S1.1). Patents are grouped into $G=45$ operationally inferred patent families via Union-Find (shared title $\ge 8$ chars, $\ge 5$ antisense sequences, or exact antisense with matching rounded inhibition; dropping the inhibition rule yields 48 families and leaves \texttt{FAM\_10} unchanged; Supplementary Note~S1.1), and sequences into $C=1{,}253$ 15-mer Union-Find clusters.
 
 \paragraph{Benchmark B (Authoritative Zenodo v4 \texttt{siRBench}, $N=4{,}098$).}
-We retrieved the authoritative Zenodo v4 archive (\texttt{doi:10.5281/\allowbreak zenodo.23457018}~\cite{tzimotoudis2026zenodo}, \texttt{corrected-v1/\allowbreak records\_features.csv}; $N=4{,}098$ unmodified \emph{in vitro} records), which adds 762 records and replaces 611 relative to the legacy Hugging Face mirror ($3{,}947$ rows; Supplementary Note~S1.2). Cross-panel 15-mer screening against \texttt{CMsiRNAdb} flagged 4 overlapping rows ($0.10\%$), leaving a strictly 15-mer-disjoint zero-shot subset of $N_B = 4{,}094$ records.
+We retrieved the authoritative Zenodo v4 archive (\texttt{doi:10.5281/\allowbreak zenodo.23457018}~\cite{tzimotoudis2026zenodo}, \texttt{corrected-v1/\allowbreak records\_features.csv}; $N=4{,}098$ unmodified \emph{in vitro} records), which adds 762 records and replaces 611 relative to the legacy Hugging Face mirror ($3{,}947$ rows; Supplementary Note~S1.2). Cross-panel 15-mer screening against \texttt{CMsiRNAdb} flagged 4 overlapping rows ($0.10\%$), leaving a guide-15-mer-disjoint zero-shot subset of $N_B = 4{,}094$ records.
+\paragraph{S1.1 \texttt{CMsiRNAdb} One-Row Roster Provenance Reconciliation (31,138 vs.\ 31,139).}
+The locked SAP specifies 31,139 rows from the full 69.55\,MB Linux TSV (used in Ridge Experiment~1), whereas the Windows RTX~4080 runs (neural Extension~A, Gate~3, and Arm~A/B) evaluated 31,138 rows (roster ID SHA-256 \texttt{546af921...}). The 18,857,727-byte Windows bulk file matches the SHA-256 of the corresponding prefix of the 69,550,545-byte full export. The partial file ends inside field 17 of 26 of record 10,908 (\texttt{PNPLA3}, \texttt{CN115176007A}, \texttt{FAM\_12}, \texttt{011-04-02-03888-1n-24h-32.32}). The merge read the bulk file first and then 12 gene files (43,078 unique IDs). First-ID retention skipped the complete copy at record 1,722 of the \texttt{PNPLA3} file. The truncated entry lacked concentration and inhibition and failed the \texttt{S5\_mod} filter. Neither copy contained an embedded newline. The cause of truncation is unknown. File digests are in \texttt{ae2\_a5\_provenance\_audit.json} and the CPU replay script. Because the Linux (31,139 rows; 34,371 purged positions) and Windows (31,138 rows; 34,406 purged positions) rosters differ slightly in fold composition and purge counts, the confirmatory numerical verdict is conditional on the executed 31,138-row Windows roster rather than assumed invariant to this 1/31,139 (0.0032\%) roster difference. Crucially, the affected record belongs to the large family \texttt{FAM\_12} ($n_{12} = 5{,}792$ rows on Windows vs.\ $5{,}793$ on Linux, rather than the singleton \texttt{FAM\_10}), so it represents $0.017\%$ of \texttt{FAM\_12} and carries an Equal-Family weight share of only $(1/45)/5{,}793 = 3.8\times 10^{-6}$. Empirically, our zero-tuning \texttt{B3\_MLP\_SeqMod} run on the 31,139-row macOS/Linux roster matches the 31,138-row locked Windows archive within $0.085\text{ pp}$ Equal-Family ($22.495\pm0.474$ vs.\ $22.580\pm0.438\text{ pp}$) and $0.094\text{ pp}$ Equal-Row ($24.231\pm0.261$ vs.\ $24.137\text{ pp}$), well inside the seed SD. Because the $3.8\times 10^{-6}$ bound governs direct evaluation weight only and does not bound retraining, fold-reassignment, or hardware differences, we retain the conditional 31,138-row interpretation rather than claiming invariance across rosters. \emph{Patent-family grouping sensitivity (no inhibition-matching rule).} Dropping the third Union-Find merge criterion (exact antisense sequence with matching rounded inhibition) splits only three of the 45 families (\texttt{FAM\_01}: \texttt{CN101484588B}/\texttt{CN109957567B}; \texttt{FAM\_17}: the \texttt{K4} matching pair \texttt{CN116940681A}/\texttt{WO2023109935A1}; \texttt{FAM\_38}: \texttt{WO2023175091A2} separated from \texttt{WO2023049871A2}/\texttt{WO2023154900A2}), yielding 48 families while leaving the singleton \texttt{FAM\_10} (\texttt{CN114685585A}, $n=1$) unchanged (weight $1/48 = 2.083\%$, $\Lambda_{10} = 648.71\times$). Reweighting the frozen Track~1 out-of-fold predictions under this 48-family partition (without refitting) shifts \texttt{M1$-$B4} from $+1.1357$ $[+0.5888, +1.6826]$ to $+1.0271$ $[+0.4851, +1.5691]\text{ pp}$ and \texttt{M1$-$M3} from $+1.0820$ $[+0.5828, +1.5811]$ to $+0.9884$ $[+0.4322, +1.5446]\text{ pp}$, preserving the positive direction while illustrating sensitivity near the $+0.50\text{ pp}$ confirmatory margin. \emph{Raw ID deduplication and analytical-unit replicate audit.} The full TSV has 43,468 lines including the header and quoted line breaks, 43,153 records and 43,078 unique non-empty IDs (68 duplicate IDs dropping 75 excess rows; column conflicts occur only in \texttt{Time\_of\_administration} [63], \texttt{SD} [25], and \texttt{The\_name\_of\_double\_helix} [1], with zero \texttt{Inhibition} conflicts). For \texttt{PNPLA3}, one ID at 8 and 22 days counts once. Excluding 1,696 missing doses from 11,896 IDs leaves 10,200 observations, including 1,740 negative values before outcome filtering. Prior to first-row-wins analytical-unit deduplication across all targets (\texttt{ukey} over patent, cleaned strands, modification strings, normalized dose, cell type, and administration time), 32,542 valid molar $[0,100]$ rows reduce to 31,139 unique keys (dropping 1,403 rows); all 1,316 multi-row \texttt{ukey} groups (2,719 rows) exhibit differing \texttt{Inhibition} values (within-group range: median $11.46$, mean $17.13$, P90 $39.59$, max $87.28\text{ pp}$; 627 groups differ in \texttt{The\_name\_of\_double\_helix} and 689 share the same name).
 
-\subsection{Gate 1: Bipartite Identifiability and Redundant-Cycle Design}
+\paragraph{S1.2 \texttt{siRBench} Archive Reconciliation (Zenodo v4 4,098 vs.\ Hugging Face 3,947).}
+A line-by-line comparison between Zenodo v4 (\texttt{corrected-v1/\allowbreak records\_features.csv}, $N=4{,}098$) and Hugging Face \texttt{dimostzim/siRBench-data} ($2{,}776+275+896=3{,}947$) identified 762 Zenodo-only records (\texttt{Takayuki}: 702 with \texttt{sequence\_correction}, plus 60 additional \texttt{hela\_aligned} records: \texttt{Shabalina} 45, \texttt{ui-tei} 10, \texttt{harborth} 5) replacing 611 legacy Hugging Face rows (net $+151$). All historical transfer metrics (Table~\ref{tab:extb}) use the authoritative 4,098-row Zenodo v4 release.
+
+\paragraph{S1.3 Secondary Track 2 Three-Population Transparency, Provenance Timeline, and Ridge $\lambda$.}
+In Track~2 the archived outer-split roster records only the combined development set, that is the fitting rows together with the inner validation rows. We therefore reconstructed each seed's 15\% 15-mer-isolated inner validation holdout deterministically from the released prediction and split exports, and verified every fold size and the per-fold maximum number of missing families (0, 2, 2, 1, 4) against the split certificates. Three families (\texttt{FAM\_08}, \texttt{FAM\_19}, \texttt{FAM\_10}) lacked development support, and five more lost fitting support in at least one fold--seed combination, so 37 of 45 families had support throughout. The sensitivity analysis excludes only the 41 affected family--fold--seed combinations, retaining 278,073 of 280,242 row--seed pairs per model and 41--42 families per seed, with hierarchical weights recomputed within each seed (Table~\ref{tab:track2_s1}). The chronological decision timeline was: (1)~viewing the single \texttt{M2} console progress line during initial GPU training (\texttt{fold=0 seed=127 ep=16 ho\_mae=21.66}; in the released trainer \texttt{ho\_mae} logs outer-test MAE at the validation-selected epoch, though historical launch provenance is unlogged, so the SAP conservatively discloses it as potential held-out exposure and forbids using it for any selection); (2)~locking the pre-unblinding SAP (finalized \texttt{2026-12-24T08:49:26Z} in the SAP record and deposited at \texttt{2026-12-24 08:49:30 UTC}) fixing all primary contrasts, margins, and models before inspecting completed 450-run outputs; (3)~re-running Track~1 (\texttt{M1}, \texttt{M2}, \texttt{B4}) to archive frozen checkpoints; and (4)~first accessing \texttt{siRBench} labels for zero-shot evaluation and cross-fitted L1 recalibration. Execution provenance is established by the archived \texttt{stage5\_oof\_predictions.csv.gz}, \texttt{stage5\_split\_rosters.csv.gz}, and \texttt{stage5\_split\_certificates.json}, whereas raw per-run GPU console logs are not archived. Experiment~1 fixed Ridge penalties a priori across arms ($\lambda=25$ for \texttt{B1}, $50$ for \texttt{B2}) without arm-specific tuning. In an additional Track~1 pooling diagnostic, the constant training-median baseline \texttt{B0\_ConstMedian} ($27.618\text{ pp}$) shows a negative pooled out-of-fold Spearman correlation of $-0.2165$ even though its within-fold rank correlation is undefined (\texttt{NA}), a leave-family-out Simpson artifact; similarly, within-fold Spearman advantage over \texttt{B3} attenuates from Track~2 to Track~1 (\texttt{M3$-$B3}: $+0.0292 \to +0.0055$; \texttt{M1$-$B3}: $+0.0235 \to +0.0010$).
+
+\begin{table}[ht]
+  \centering
+  \scriptsize
+  \setlength{\tabcolsep}{5pt}
+  \renewcommand{\thetable}{S1}
+  \caption{\textbf{Secondary Track 2 comparisons (pp).} The singleton deletion and the support restriction answer different questions. With seed-specific fitting support, descriptive hierarchical differences were $-1.1018$ for \texttt{M1$-$B4} and $-1.9525$ for \texttt{M1$-$M2}. Track~1 uses family-macro weighting.}
+  \label{tab:track2_s1}
+  \begin{tabular}{@{}lrrr@{}}
+    \toprule
+    \textbf{Contrast} & \textbf{Track 2 Full (45 fam)} & \textbf{Track 2 excl.\ \texttt{FAM\_10} (44 fam)} & \textbf{Track 1 Reference (45 fam)} \\
+    \midrule
+    \texttt{M1 $-$ B4} & $-0.088$ (Inconclusive) & $-0.940$ $[-1.331, -0.550]$ (desc.) & $+1.136$ $[+0.589, +1.683]$ (Conf.\ Inf.) \\
+    \texttt{M1 $-$ M2} & $-0.930$ $[-1.778, -0.082]$ (desc.) & $-1.699$ $[-2.194, -1.203]$ (desc.) & $+0.036$ $[-0.515, +0.587]$ (Inconclusive) \\
+    \bottomrule
+  \end{tabular}
+\end{table}
+
+\begin{table}[ht]
+  \centering
+  \scriptsize
+  \setlength{\tabcolsep}{4.5pt}
+  \renewcommand{\thetable}{S2}
+  \caption{\textbf{Five-model architecture comparison in the original panel.} All neural rungs consume the identical $[50,22]$ per-position tensor (or its 72-d summary for \texttt{B3}). \texttt{B4} and \texttt{M3} match exactly in active parameters and receptive field.}
+  \label{tab:capacity}
+  \begin{tabularx}{\textwidth}{@{}lXrrrl@{}}
+    \toprule
+    \textbf{Model} & \textbf{Backbone Architecture} & \textbf{Nom.} & \textbf{Active} & \textbf{Dead} & \textbf{Receptive Field} \\
+    \midrule
+    \texttt{B3\_MLP\_SeqMod} & 2-layer MLP ($128\to64$), 72-d summary & 18,049 & \textbf{18,049} & 0 & Global summary \\
+    \texttt{B4\_Pos1D\_SeqMod} & 3-layer Res-Conv1d ($k=3, h=64$), 0 edges & 56,194 & \textbf{56,194} & 0 & Single-strand 7\,nt \\
+    \texttt{M2\_ModGNN\_NoMod} & 3-layer R-GCN ($h=64$), node mods masked (PS merged into PO) & 80,770 & \textbf{67,778} & 12,992 & 3-hop duplex \\
+    \texttt{M3\_ModGNN\_NoCrossEdge} & 3-layer R-GCN ($h=64$), cross-edges masked & 80,770 & \textbf{56,194} & 24,576 & 7\,nt (= \texttt{B4}) \\
+    \texttt{M1\_ModGNN\_Full} & 3-layer R-GCN ($h=64$), all 4 relations & 80,770 & \textbf{80,770} & 0 & 3-hop ($+24{,}576$) \\
+    \bottomrule
+  \end{tabularx}
+\end{table}
+
+% =========================================================================
+\section*{Supplementary Note S2: Complete Proofs and Design Intuition}
+% =========================================================================
+The theorem statements and proofs use the notation of the unified mathematical compendium (\texttt{MATHEMATICAL\_\allowbreak FRAMEWORK\_\allowbreak UNIFIED\_\allowbreak 20261224.md} in \texttt{MatFaye/lab}, which also collects extended derivations and worked boundary examples).
+
+\subsection*{Gate 1: Bipartite Identifiability and Redundant-Cycle Design}
 \label{sec:gate1}
 
 Building on classical network fixed-effects and optimal-design theory~\cite{bailey2011combinatorics,jochmans2019fixed}, we restate standard identifiability, spanning-forest, and lack-of-fit results in bipartite graph language as practical experimental-design diagnostics (proofs and extended design intuition in Supplementary Note~S2). Consider the source$\times$dose bipartite graph $G_{\mathrm{sc}} = (I \sqcup J, E)$ with $|I|$ sources, $|J|$ dose conditions, $E$ observed cells, $K$ connected components, and cycle rank $q = E - |I| - |J| + K$.
@@ -178,12 +358,12 @@ Under the additive source$\times$dose model $y_{ijk} = \alpha_i + \beta_j + \var
 
 \begin{theorem}[Effective-Resistance Variance and Cut-Edge Blindness]
 \label{thm:resist}
-Let $B$ be the signed cell-incidence matrix of $G_{\mathrm{sc}}$ ($b_e^\top = e_i^\top - e_j^\top$ for $e=(i,j)$, $\phi = (\alpha^\top, -\beta^\top)^\top$) and $L = B^\top W B$ the cell-count weighted Laplacian ($W = \operatorname{diag}(n_e)$ under independent homoscedastic replicate errors with $\operatorname{Cov}(\bar\varepsilon) = \sigma^2 W^{-1}$) with pseudoinverse $L^+$. On a connected component ($K=1$): (i) for $b = e_u - e_v$, $\operatorname{Var}(b^\top\hat\phi) = \sigma^2 b^\top L^+ b$ and cell leverage $h_e = w_e b_e^\top L^+ b_e \in (0,1]$; (ii) any minimal spanning bridge (cut edge $e^*$, $\Delta q = 0$) satisfies $h_{e^*} \equiv 1$ with identically zero exact WLS residual---completely blind to source$\times$dose interaction $\eta_{ij} \sim \mathcal{N}(0,\sigma_{\mathrm{int}}^2)$; (iii) reallocating the same budget into a redundant cycle ($\Delta q \ge 1$) forces $h_e < 1$ and yields a non-zero cycle-space residual projection whenever $\eta$ projects onto that cycle space. (Proof: Supplementary Note~S2.3.)
+Let $B$ be the signed cell-incidence matrix of $G_{\mathrm{sc}}$ ($b_e^\top = e_i^\top - e_j^\top$ for $e=(i,j)$, $\phi = (\alpha^\top, -\beta^\top)^\top$) and $L = B^\top W B$ the cell-count weighted Laplacian ($W = \operatorname{diag}(n_e)$ under independent homoscedastic replicate errors with $\operatorname{Cov}(\bar\varepsilon) = \sigma^2 W^{-1}$) with pseudoinverse $L^+$. On a connected component ($K=1$): (i) for $b = e_u - e_v$, $\operatorname{Var}(b^\top\hat\phi) = \sigma^2 b^\top L^+ b$ and cell leverage $h_e = w_e b_e^\top L^+ b_e \in (0,1]$; (ii) any minimal spanning bridge (cut edge $e^*$, $\Delta q = 0$) satisfies $h_{e^*} \equiv 1$ with identically zero exact WLS residual---completely blind to source$\times$dose interaction $\eta_{ij} \sim \mathcal{N}(0,\sigma_{\mathrm{int}}^2)$; (iii) an edge satisfies $h_e < 1$ if and only if it belongs to a cycle. Adding a cycle need not change the leverage of bridges elsewhere. A nonzero residual signal requires $Q_W W^{1/2}\eta\ne0$, with $Q_W$ defined in Theorem~\ref{thm:ftest}. (Proof: Supplementary Note~S2.3.)
 \end{theorem}
 
 \begin{theorem}[Minimum Anchor Budget for Full Identifiability]
 \label{thm:bridge}
-Adding $m \ge 0$ new anchor cells between existing vertices of a $K$-component graph $G_{\mathrm{sc}}$ leaves $K' \ge \max(1, K-m)$ components, so gauge-invariant functionals keep codimension $K'-1 \ge \max(0, K-1-m)$. All pairwise contrasts become estimable with $m = K-1$ anchors (never fewer), achieved by any spanning tree across components. Every minimum anchor is a cut edge, leaving $q' = q$ unchanged. (Proof: Supplementary Note~S2.8.)
+Adding $m \ge 0$ new anchor cells between existing vertices of a $K$-component graph $G_{\mathrm{sc}}$ leaves $K' \ge \max(1, K-m)$ components, so gauge-invariant functionals keep codimension $K'-1 \ge \max(0, K-1-m)$. Form a graph on the original components, joining two whenever at least one scientifically admissible anchor cell connects them. Assuming these cells are jointly available, full connectivity is attainable exactly when this graph is connected. In that case a spanning tree achieves $m=K-1$, the minimum. Every anchor in a minimum connecting set is a cut edge, leaving $q' = q$ unchanged. (Proof: Supplementary Note~S2.8.)
 \end{theorem}
 
 \begin{theorem}[Exact Weighted Cycle-Space $F$-Test for Non-Additivity]
@@ -196,7 +376,7 @@ Let $y_{ek} = (B\phi)_e + \eta_e + \varepsilon_{ek}$ ($k=1,\dots,n_e \ge 1$, fix
 If $q\ge 1$, $N>E$ and $\eta$ is supported on cut edges of $G_{\mathrm{sc}}$, then $Q_W W^{1/2}\eta = 0$ and $\lambda_W = 0$, so the test $F_W > F_{q,\,N-E;\,1-\alpha}$ has power exactly $\alpha$ for any such $\eta$. (Proof: Supplementary Note~S2.9.)
 \end{corollary}
 
-\subsection{Gate 2: Exact Purge Bound and Controlled Three-Arm Audit Intervention}
+\subsection*{Gate 2. Purge bound and historical deletion policies}
 \label{sec:gate2}
 
 Let $G_{\mathrm{FC}}$ denote the bipartite incidence graph between the $G=45$ patent families and $C=1{,}253$ 15-mer clusters. For a fixed $F$-fold family partition $\pi:\mathcal{F}\to\{1,\dots,F\}$ in Track~1 (leave-patent-family-out CV), enforcing zero family overlap and zero declared antisense 15-mer cluster overlap requires purging at least
@@ -204,7 +384,7 @@ Let $G_{\mathrm{FC}}$ denote the bipartite incidence graph between the $G=45$ pa
   P_{\min}(\pi) = \sum_{f=1}^{F} \sum_{c \in \mathcal{C}(\mathcal{F}_f)} \bigl|\{ i \notin \mathcal{F}_f : \mathrm{cluster}(i) = c \}\bigr|
   \label{eq:pmin}
 \end{equation}
-development row--fold positions ($i \notin \mathcal{F}_f$ abbreviates $\mathrm{family}(i) \notin \mathcal{F}_f$; proof and tightness in Supplementary Note~S2.4). After direct isolation checks, $\mathrm{RealizedPurge} - P_{\min}(\pi) = 0$ certifies minimality solely for fixed $\pi$ and the declared overlap relation (residual sense-strand overlap is audited in Section~\ref{sec:res_forensics}).
+development row--fold positions ($i \notin \mathcal{F}_f$ abbreviates $\mathrm{family}(i) \notin \mathcal{F}_f$; proof and tightness in Supplementary Note~S2.4). After direct isolation checks, $\mathrm{RealizedPurge} - P_{\min}(\pi) = 0$ certifies minimality solely for fixed $\pi$ and the declared overlap relation (residual sense-strand overlap is audited in Note~S5.6).
 
 On a fixed outer test set $I$, we compare three training arms: \texttt{Original} ($\Delta_{\mathrm{orig}}$, retaining overlap), \texttt{Purged} ($\Delta_{\mathrm{purged}}$, removing the $m$ overlapping rows), and \texttt{Matched} ($\bar\Delta_{\mathrm{matched}}$, removing $m$ randomly chosen non-overlapping rows so outer development counts match exactly, $|\mathcal{T}_{\mathrm{matched}}| = |\mathcal{T}_{\mathrm{purged}}|$, though arm- and seed-varying 15\% cluster-blocked inner validation produces unequal fitting counts in all 45 fold--seed pairs, by up to 1,665 rows; Supplementary Table~\ref{tab:gate2_assumptions}):
 \begin{equation}
@@ -215,13 +395,13 @@ On a fixed outer test set $I$, we compare three training arms: \texttt{Original}
 \end{equation}
 Ridge (\texttt{B2$-$B1}, 20 seeds) ran on the 31,139-row Linux roster, whereas neural contrasts (9 prime seeds/arm) and Gate~3 ran on the 31,138-row Windows roster (Supplementary Note~S1.1). We interpret $\mathcal{B}_{\mathrm{matched}}$ strictly as a contrast between two equal-size deletion policies rather than ceteris paribus sample-size control~\cite{joeres2025datasail}.
 
-\subsection{Gate 3: Locked SAP, Capacity-Controlled Ablation, and Estimand Algebra}
+\subsection*{Gate 3. Historical SAP, model comparison and estimand algebra}
 \label{sec:gate3}
 
 \paragraph{Pre-Unblinding Lock and Measurement Instruments.}
-All primary hypotheses, margins, and resampling streams were locked in a pre-unblinding SAP (\texttt{MatFaye/lab}, 24~December~2026) before completed 450-run outputs were unblinded, conservatively disclosing one prior console progress line for secondary model \texttt{M2\_ModGNN\_NoMod} (Supplementary Note~S1.3). Every deterministic primary statistic was dual-verified to machine precision in \texttt{sap\_evaluator} (Supplementary Note~S3).
+All primary hypotheses, margins, and resampling streams were locked in a pre-unblinding SAP (\texttt{MatFaye/lab}, 24~December~2026) before completed 450-run outputs were unblinded, conservatively disclosing one prior console progress line for secondary model \texttt{M2\_ModGNN\_NoMod} (Supplementary Note~S1.3). The original deterministic primary statistics were cross-checked in \texttt{sap\_evaluator} (Supplementary Note~S3).
 
-Our five-model ladder acts as a capacity-controlled measurement instrument rather than a leaderboard contest, crossing 2 tracks (Track~1: leave-family-out; Track~2: within-family cluster-blocked) $\times$ 5 folds $\times$ 9 prime seeds (\texttt{101..139}) under identical optimization (\texttt{SmoothL1Loss}($\beta=0.08$), \texttt{AdamW} $\mathrm{lr}=1.5\times10^{-3}$, weight decay $10^{-3}$, 40 epochs, cosine schedule, batch size 256, 15\% 15-mer-isolated inner validation; architecture table in Supplementary Table~\ref{tab:capacity}). Positional models consume identical $[50, 22]$ duplex tensors while \texttt{B3\_MLP\_SeqMod} (18,049 params) consumes a 72-d summary. \texttt{M3\_ModGNN\_NoCrossEdge} matches \texttt{B4\_Pos1D\_SeqMod} exactly in active parameters (56,194) and pre-pooling reach (7\,nt), whereas \texttt{M1\_ModGNN\_Full} adds cross-strand R-GCN edges~\cite{schlichtkrull2018modeling} jointly with $+24{,}576$ active parameters (3-hop duplex reach), making \texttt{M1$-$M3} a joint architecture ablation. \texttt{M2\_ModGNN\_NoMod} zeroes the 11 node-level chemical channels (\texttt{[5:16]}) and merges \texttt{BACKBONE\_PS} into \texttt{BACKBONE\_PO} after per-relation degree normalization, so we treat \texttt{M2} as \emph{node-modification-masked} rather than strictly modification-blind.
+The original design crossed five models with 2 tracks (Track~1: leave-family-out; Track~2: within-family cluster-blocked) $\times$ 5 folds $\times$ 9 prime seeds (\texttt{101..139}) under identical optimization (\texttt{SmoothL1Loss}($\beta=0.08$), \texttt{AdamW} $\mathrm{lr}=1.5\times10^{-3}$, weight decay $10^{-3}$, 40 epochs, cosine schedule, batch size 256, 15\% 15-mer-isolated inner validation; architecture table in Supplementary Table~\ref{tab:capacity}). Positional models consume identical $[50, 22]$ duplex tensors while \texttt{B3\_MLP\_SeqMod} (18,049 params) consumes a 72-d summary. \texttt{M3\_ModGNN\_NoCrossEdge} matches \texttt{B4\_Pos1D\_SeqMod} exactly in active parameters (56,194) and pre-pooling reach (7\,nt), whereas \texttt{M1\_ModGNN\_Full} adds cross-strand R-GCN edges~\cite{schlichtkrull2018modeling} jointly with $+24{,}576$ active parameters (3-hop duplex reach), making \texttt{M1$-$M3} a joint architecture ablation. \texttt{M2\_ModGNN\_NoMod} zeroes the 11 node-level chemical channels (\texttt{[5:16]}) and merges \texttt{BACKBONE\_PS} into \texttt{BACKBONE\_PO} after per-relation degree normalization, so we treat \texttt{M2} as \emph{node-modification-masked} rather than strictly modification-blind.
 
 \paragraph{Conditional Confirmatory Rule.}
 For the two primary Track~1 contrasts $j\in\{1,2\}$ (\texttt{M1$-$B4}, \texttt{M1$-$M3}), the confirmatory estimand is the conditional expected seed-level contrast $d_j(H) = \mathbb{E}_U[D_j \mid H]$ given frozen benchmark $H$ under Equal-Family weighting. Under i.i.d.\ Gaussian paired seed differences ($R=9$), two-sided 97.5\% marginal intervals ($t_{8,0.9875} = 2.7515236$) give Bonferroni simultaneous 95\% coverage against practical margin $\delta_0 = 0.50\text{ pp}$ (a prespecified operational tolerance for model selection, about 2\% of a historical 25-pp MAE, not a biological threshold). $L_j > +0.50$ establishes \texttt{MATERIAL\_INFERIORITY}, $U_j < -0.50$ \texttt{MATERIAL\_SUPERIORITY}, $[L_j,U_j]\subset(-0.50,+0.50)$ \texttt{PRACTICAL\_EQUIVALENCE}, and otherwise \texttt{INCONCLUSIVE}.
@@ -258,343 +438,8 @@ Suppose the $n_g$ are not all equal. (i) Each $s_g(\tau)$ is continuous on $\tau
 \end{proposition}
 Proposition~\ref{prop:eb} bounds shares and leverage only, not bootstrap interval widths.
 
-% =========================================================================
-\section{Results}
-% =========================================================================
-
-\subsection{Gate 1: Disconnected Targets and Equal-Budget Redundant-Cycle Bridging}
-\label{sec:res_gate1}
-
-Across all 13 clinical targets in \texttt{CMsiRNAdb}, 7/13 are disconnected ($K \ge 2$) under all-dosed observations (Supplementary Table~\ref{tab:anchors}). Harmonized molar filtering connects the pooled 13-target graph ($E=261, |I|=59, |J|=69, K=1, q=134$), yet 6/13 individual targets remain disconnected (e.g., \texttt{HSD17B13}, \texttt{AGT}). \texttt{PNPLA3} ($8\times16, E=30, K=2, q=8$ all-dosed) becomes connected after molar filtering ($4\times9, K=1, q=3$) solely because all four patents in its second component use non-molar doses and are dropped wholesale. By Theorem~\ref{thm:bridge}, five disconnected graphs have $K=2$ and two (\texttt{AGT}, \texttt{ANGPTL3}) have $K=3$, so nine targeted anchor cells are the algebraic minimum for connectivity, conditional on feasible and scientifically comparable cross-component cells (which may be infeasible across non-molar strata). Because minimum anchors are cut edges ($q'=q$), the cycle-space test, when defined, has power $\alpha$ against departures confined to them (Corollary~\ref{cor:blind}).
-
-We fixed an 18-observation bridging budget on \texttt{PNPLA3}'s real all-dosed topology across 200 Monte Carlo replicates (Figure~\ref{fig:gate1}; full metrics in Supplementary Table~\ref{tab:pnpla3}). A minimal spanning bridge (\texttt{Span\_Hub}, $\Delta q=0$) restores connectivity ($K:2\to1$) but pins leverage at $h_e = 1.0000$ with near-zero residuals ($0.0025\text{ pp}$ from $10^{-4}$ ridge regularization even at $\sigma_{\mathrm{int}}=6\text{ pp}$). Reallocating the same 18 observations into one redundant cycle (\texttt{CyclePlus1}, $\Delta q=+1$) lowers worst-case effective resistance by 9.0\% ($7.187 \to 6.538$) and bridge leverage to $h_e = 0.5540$, cuts misspecified source-offset MAE by 13.1\% ($\sigma_{\mathrm{int}}=3$) and 15.2\% ($\sigma_{\mathrm{int}}=6$), and raises residuals well above the additive-null baseline ($1.32 \to 2.47 / 4.25\text{ pp}$). Under the Theorem~\ref{thm:ftest} cycle-space $F_W$ test (Supplementary Table~\ref{tab:pnpla3}, lower block), minimal bridges remain blind to bridge-only non-additivity (rejection rate $0.030$), whereas redundant cycles reject at $0.175/0.430$ (\texttt{CyclePlus1}) and $0.275/0.545$ (\texttt{CyclePlus2}) at $\sigma_{\mathrm{int}}=3/6\text{ pp}$. Because bridging cells carry unmodeled batch random effects (inflating \texttt{CyclePlus2} null size to $0.105$), a post hoc known-variance diagonal GLS sensitivity ($V_e = 36/n_e$ original, $64/n_e$ independently batched bridging cells, zero cross-cell covariance; Supplementary Table~\ref{tab:pnpla3_gls} and Note~S4.1) restores calibrated null size ($0.040$--$0.050$), keeps minimal bridges blind ($0.030$), and confirms higher bridge-only power for \texttt{CyclePlus2} over \texttt{CyclePlus1} at $\sigma_{\mathrm{int}}=6\text{ pp}$ ($0.400$ vs.\ $0.290$).
-
-\begin{figure}[t]
-  \centering
-  \includegraphics[width=\textwidth]{fig2_gate1_pnpla3_bridging.pdf}
-  \caption{\textbf{Gate 1: Equal-Budget Bridging of the Disconnected All-Dosed \texttt{PNPLA3} Graph.} \textbf{A.} Source-offset MAE under equal-budget (18-observation) bridging at three interaction scales; $q$ is cycle rank and $h_e$ bridge leverage. \textbf{B.} Mean absolute bridge residual at $\sigma_{\mathrm{int}} = 6\text{ pp}$: minimal spanning bridges reflect only $10^{-4}$ ridge regularization (blind; Theorem~\ref{thm:resist}), whereas redundant cycles trigger residual alarms.}
-  \label{fig:gate1}
-  \par{\raggedright\footnotesize\textbf{Alt text:} At equal budget, redundant cycles expose discrepancies that single bridges absorb.\par}
-\end{figure}
-
-\subsection{Gate 2: Contamination Propagation, Stratified Duplicates, and Controlled Audit Intervention}
-\label{sec:res_gate2}
-
-\paragraph{Contamination Propagation (\texttt{S0}\,$\to$\,\texttt{S2}) and Purge Certificates.}
-Fitting 5-fold leave-patent-out Ridge ($\lambda=25$) on raw \texttt{S0} data (including the $-7{,}103{,}597\%$ outlier in \texttt{CN115176007A}) yields a full-support \texttt{S0} MedAE of $300.39\text{ pp}$. On the same 38,002 in-range rows, MedAE was $298.42\text{ pp}$ under \texttt{S0} and $22.32\text{ pp}$ under \texttt{S2}. Under \texttt{S0}, errors for 18,934/38,002 ($49.82\%$) exceeded $300.39\text{ pp}$ and those for 28,842 ($75.90\%$) exceeded $50\text{ pp}$ (0 rows $>200\text{ pp}$ under \texttt{S2}; fold tracing and a separate single-record deletion control in Supplementary Note~S4.2). Stratified duplicate forensics across all 43,078 raw rows separates broad antisense reuse (\texttt{K1}: 4,721 rows, $10.96\%$) from normalized six-field matches across filings (\texttt{K4}: 276 rows, $0.64\%$; Supplementary Table~\ref{tab:dups}). Under the original guide-overlap rule, all five Track~1 folds pass $G_{\mathrm{FC}}$ isolation certificates with zero excess purge: $P_{\min} = 34{,}406 \equiv \mathrm{RealizedPurge} = 34{,}406$ ($27.62\%$ of nominal development support).
-
-\paragraph{Controlled Three-Arm Audit Intervention.}
-Table~\ref{tab:audit_3arm} and Figure~\ref{fig:gate2} report the fixed-test-set decomposition (\ref{eq:audit_decomp}):
-\begin{enumerate}\itemsep2pt
-  \item \textbf{Neural Family-Macro contrasts are inconclusive.} Across all three neural pairs (\texttt{M1$-$B4}, \texttt{B4$-$B3}, \texttt{M1$-$B3}; 9 seeds/arm), the interval for $\mathcal{B}_{\mathrm{matched}}$ spans zero (\texttt{M1$-$B4}: $+0.0381$, 97.5\% $t_8$ CI $[-0.9523, +1.0285]$). Seed SD was $0.91\text{ pp}$ for \texttt{Matched} and $0.36\text{ pp}$ for \texttt{Original}. From \texttt{Matched} to \texttt{Purged}, family-macro MAE rose by $0.7631\text{ pp}$ for \texttt{M1} and $0.7250\text{ pp}$ for \texttt{B4} (Supplementary Table~\ref{tab:gate2_abs}). The two increases largely cancel in the contrast. The interval leaves the direction of the shift uncertain and does not establish that overlap is irrelevant (Table~\ref{tab:audit_3arm}).
-  \item \textbf{Secondary neural estimands shift significantly negative.} Under Row-Weighted MAE and MedAE, overlap-targeted removal shifts \texttt{M1$-$B4} by $-0.5972$ $[-1.0693,-0.1252]$ and $-0.6935$ $[-1.0561,-0.3310]$ (reversing MedAE from $+0.2629$ to $-0.2068\text{ pp}$), and shifts \texttt{M1$-$B3} MedAE by $-0.9641$ $[-1.7260,-0.2023]$.
-  \item \textbf{Direction depends on contrast type, deletion granularity, and estimand.} For deterministic Ridge \texttt{B2$-$B1} (20 matched seeds), overlap-targeted removal shifts all three metrics significantly \emph{positive} (Family-Macro 20-seed $t_{19}$ 95\% CI $+0.4777$ $[+0.4010, +0.5543]$; Supplementary Table~\ref{tab:ridge_t19}), reversing Row-Weighted MAE from $-0.1362$ to $+0.3994\text{ pp}$ (77.8\% from non-overlapping test rows via global refitting; whole-cluster deletion reduces the Family-Macro shift to $+0.0307\text{ pp}$, Supplementary Note~S4.2). Because model class and contrast type are confounded between Ridge and neural comparisons, purge-induced bias in the neural regime remains under-identified; our strongest Gate~2 evidence is the exact $P_{\min}$ certificate, the 49.82\% contamination propagation, and the deterministic Ridge sign reversal.
-\end{enumerate}
-
-\begin{table}[t]
-  \centering
-  \scriptsize
-  \setlength{\tabcolsep}{1.5pt}
-  \caption{\textbf{Gate 2: Fixed-Test-Set Three-Arm Controlled Audit Intervention.} Ridge (\texttt{B2$-$B1}, 20 matched seeds) ran on the 31,139-row Linux roster; neural contrasts (9 prime seeds/arm; 97.5\% marginal $t_8$ CIs using $t_{8,0.9875}=2.7515236$, not multiplicity-adjusted across the nine contrasts) ran on the 31,138-row Windows roster (differing by 1 \texttt{PNPLA3}/\texttt{FAM\_12} row; Supplementary Note~S1.1). Notation maps to Eq.~(\ref{eq:audit_decomp}) as $\Delta_0 \equiv \Delta_{\mathrm{orig}}$, $\Delta_m \equiv \bar\Delta_{\mathrm{matched}}$, $\Delta_1 \equiv \Delta_{\mathrm{purged}}$, $\mathcal{B}_{\mathrm{p}} \equiv \mathcal{B}_{\mathrm{purge}}$, $\mathcal{B}_{\mathrm{matched}} = \Delta_{\mathrm{purged}} - \bar\Delta_{\mathrm{matched}}$, and $\mathcal{B}_{\mathrm{s}} \equiv \mathcal{B}_{\mathrm{size}}$. For $\mathcal{B}_{\mathrm{matched}}$, brackets give neural intervals and $\pm$ gives the Ridge seed SD (Ridge intervals in Supplementary Table~\ref{tab:ridge_t19}).}
-  \label{tab:audit_3arm}
-  \begin{tabular}{@{}llrrrrlr@{}}
-    \toprule
-    \textbf{Contrast} & \textbf{Metric} & \texttt{Orig} $\Delta_0$ & \texttt{Match} $\Delta_m$ & \texttt{Purg} $\Delta_1$ & $\mathcal{B}_{\mathrm{p}}$ & $\mathcal{B}_{\mathrm{matched}}$ \textbf{(CI or SD)} & $\mathcal{B}_{\mathrm{s}}$ \\
-    \midrule
-    Ridge \texttt{B2$-$B1} & Fam-Macro & $-1.8254$ & $-1.5540\pm0.1638$ & $-1.0763$ & $+0.7491$ & $\mathbf{+0.4777\pm0.1638}$ & $+0.2714$ \\
-    Ridge \texttt{B2$-$B1} & Row-Wtd & $-0.1362$ & $-0.1065\pm0.0657$ & $\mathbf{+0.3994}$ & $+0.5356$ & $\mathbf{+0.5060\pm0.0657}$ & $+0.0296$ \\
-    Ridge \texttt{B2$-$B1} & MedAE & $-1.8977$ & $-1.8392\pm0.0858$ & $-0.8983$ & $+0.9994$ & $\mathbf{+0.9409\pm0.0858}$ & $+0.0586$ \\
-    \midrule
-    \texttt{M1$-$B4} & Fam-Macro & $+1.3142\pm0.3641$ & $+1.0976\pm0.9131$ & $+1.1357\pm0.5963$ & $-0.1784$ & $+0.0381$ $[-0.9523, +1.0285]$ & $-0.2165$ \\
-    \texttt{M1$-$B4} & Row-Wtd & $+0.5130\pm0.5147$ & $+0.7521\pm0.3465$ & $+0.1549\pm0.7504$ & $-0.3582$ & $\mathbf{-0.5972}$ $[-1.0693, -0.1252]$ & $+0.2390$ \\
-    \texttt{M1$-$B4} & MedAE & $+0.2629\pm0.8527$ & $+0.4867\pm0.5093$ & $\mathbf{-0.2068\pm0.7617}$ & $-0.4697$ & $\mathbf{-0.6935}$ $[-1.0561, -0.3310]$ & $+0.2238$ \\
-    \texttt{B4$-$B3} & Fam-Macro & $+1.4839\pm0.9084$ & $+1.1300\pm0.5836$ & $+0.9108\pm0.6572$ & $-0.5731$ & $-0.2193$ $[-1.0797, +0.6411]$ & $-0.3538$ \\
-    \texttt{B4$-$B3} & Row-Wtd & $+0.7342\pm0.7655$ & $+0.6447\pm0.8284$ & $+0.4347\pm0.4587$ & $-0.2995$ & $-0.2100$ $[-0.9165, +0.4965]$ & $-0.0895$ \\
-    \texttt{B4$-$B3} & MedAE & $+0.6403\pm0.7713$ & $+0.5132\pm0.7906$ & $+0.2426\pm0.4341$ & $-0.3977$ & $-0.2706$ $[-0.7490, +0.2078]$ & $-0.1271$ \\
-    \texttt{M1$-$B3} & Fam-Macro & $+2.7980\pm0.8260$ & $+2.2277\pm0.4941$ & $+2.0465\pm0.4972$ & $-0.7515$ & $-0.1812$ $[-0.8810, +0.5186]$ & $-0.5704$ \\
-    \texttt{M1$-$B3} & Row-Wtd & $+1.2473\pm0.4605$ & $+1.3968\pm0.6012$ & $+0.5895\pm0.6419$ & $-0.6577$ & $-0.8072$ $[-1.6552, +0.0408]$ & $+0.1495$ \\
-    \texttt{M1$-$B3} & MedAE & $+0.9032\pm0.5114$ & $+0.9999\pm0.4862$ & $+0.0358\pm0.5752$ & $-0.8674$ & $\mathbf{-0.9641}$ $[-1.7260, -0.2023]$ & $+0.0967$ \\
-    \bottomrule
-  \end{tabular}
-\end{table}
-
-\begin{figure}[t]
-  \centering
-  \includegraphics[width=0.85\textwidth]{fig3_gate2_overlap_shift.pdf}
-  \caption{\textbf{Gate 2: Incremental Overlap-Removal Shift on a Fixed Test Set.} $\mathcal{B}_{\mathrm{matched}} = \Delta_{\mathrm{purged}} - \bar\Delta_{\mathrm{matched}}$ (Eq.~\ref{eq:audit_decomp}) for Ridge (20-seed $t_{19}$ 95\% CIs; Supplementary Table~\ref{tab:ridge_t19}) and selected neural contrasts (primary \texttt{M1$-$B4} plus \texttt{M1$-$B3} MedAE; exploratory 97.5\% marginal $t_8$ CIs across 9 seeds; all nine neural contrasts in Table~\ref{tab:audit_3arm}).}
-  \label{fig:gate2}
-  \par{\raggedright\footnotesize\textbf{Alt text:} Overlap removal shifts Ridge contrasts upward. Neural shifts vary by metric and model pair.\par}
-\end{figure}
-
-\subsection{Gate 3: Locked Confirmatory Verdict, Estimand Reversal, and Uncertainty Anatomy}
-\label{sec:res_gate3}
-
-All 450 scheduled fits yielded finite predictions, and all five Track~1 folds passed the original isolation checks. Under Equal-Family weighting across 45 families (Table~\ref{tab:gate3}), \texttt{M1\_ModGNN\_Full} ($24.626\pm0.373\text{ pp}$) exceeds \texttt{B4\_Pos1D\_SeqMod} ($23.491\pm0.497$) by $+1.1357\text{ pp}$ (simultaneous 95\% CI $[+0.5888, +1.6826]$) and \texttt{M3\_ModGNN\_NoCrossEdge} (matched to \texttt{B4} in active parameters) ($23.544\pm0.448$) by $+1.0820\text{ pp}$ ($[+0.5828, +1.5811]$). Both lower limits clear the $+0.50\text{ pp}$ margin, establishing \texttt{MATERIAL\_INFERIORITY} conditionally on the executed 31,138-row benchmark $d_j(H)$ and split certificates (48-family reweighting lowers the bounds to $+0.4851$ and $+0.4322\text{ pp}$; Supplementary Note~S1.1). \texttt{B3\_MLP\_SeqMod} achieved the lowest Family-Macro MAE ($22.580\pm0.438$), while \texttt{M1$-$M2} ($+0.0357$, $[-0.515, +0.587]$) was inconclusive. By design, the five models operate in a tightly bunched, low-signal regime ($22.58$--$24.63\text{ pp}$ vs.\ $27.62\text{ pp}$ for \texttt{B0\_ConstMedian}; Track~2 and per-seed tables in Supplementary Tables~\ref{tab:track2_s1} and~\ref{tab:seeds}).
-
-\paragraph{When does the order survive reweighting?}
-Equation~(\ref{eq:cov_identity}) holds to $0.0000\text{ pp}$ across all contrasts. For deterministic Ridge (\texttt{B2$-$B1}), the shift $c=+2.1092\text{ pp}$ exceeds the magnitude of the original gap and reverses the order ($-1.6803\to +0.4289\text{ pp}$). For \texttt{M1$-$B4}, the shift $c=-0.981\text{ pp}$ offsets 86.4\% of the gap without reversing it (Figure~\ref{fig:gate3}B, same 90 frozen Track~1 fits).
-\par Equal-Family MAE gives $+1.136\text{ pp}$ $[+0.589,+1.683]$. The lower limit exceeds the $+0.50\text{ pp}$ margin. Under Equal-Row MAE, \texttt{B4} still has lower error, but the contrast is $+0.155\text{ pp}$ $[-0.533,+0.843]$. Under Equal-Cluster MAE, \texttt{M1} has lower error ($-0.508\text{ pp}$ $[-0.901,-0.115]$). This interval excludes zero but straddles $-0.50\text{ pp}$. Both sensitivity intervals are inconclusive under the prespecified margin. Row MedAE gives $-0.207\text{ pp}$. With the original parser, \texttt{M1} ranks fifth, fourth and first under the three MAE weightings, respectively (Table~\ref{tab:all5_ranks}).
-
-\paragraph{Four-Interval Uncertainty Comparison (Owen Guardrail).}
-All four intervals use the same frozen Track~1 predictions and do not estimate performance after refitting on new families. For \texttt{M1$-$B4} (20,000 draws per bootstrap, Figure~\ref{fig:gate3}A), conditional training uncertainty ($t_8$ width $1.094\text{ pp}$; seed-only bootstrap $0.731\text{ pp}$) is dwarfed by evaluation-population uncertainty: family-only bootstrap width ($3.469\text{ pp}$, $[-0.322, +3.147]$) is $4.74\times$ the seed-only width and $93.5\%$ of the crossed pigeonhole bootstrap width ($3.709\text{ pp}$, $[-0.433, +3.277]$). These are width ratios, not an additive variance decomposition.
-
-\begin{table}[t]
-  \centering
-  \scriptsize
-  \setlength{\tabcolsep}{6pt}
-  \caption{\textbf{Gate 3: Track 1 Rankings Under the Original Parser} (mean MAE in pp and rank out of 5 across 9 seeds; identical 225 frozen Track~1 fits across five models and five folds from \texttt{sap\_unblinded\_analysis.json}). See Table~\ref{tab:locked_vs_repaired} for the post hoc repair.}
-  \label{tab:all5_ranks}
-  \begin{tabular}{@{}lrrr@{}}
-    \toprule
-    \textbf{Neural Model} & \textbf{Equal-Family MAE (Rank)} & \textbf{Equal-Row MAE (Rank)} & \textbf{Equal-Cluster MAE (Rank)} \\
-    \midrule
-    \texttt{B3\_MLP\_SeqMod} & $\mathbf{22.580}$ (1) & $\mathbf{24.137}$ (1) & $24.344$ (2) \\
-    \texttt{B4\_Pos1D\_SeqMod} & $23.491$ (2) & $24.572$ (2) & $24.610$ (4) \\
-    \texttt{M3\_ModGNN\_NoCrossEdge} & $23.544$ (3) & $24.692$ (3) & $24.484$ (3) \\
-    \texttt{M2\_ModGNN\_NoMod} & $24.591$ (4) & $24.797$ (5) & $25.166$ (5) \\
-    \texttt{M1\_ModGNN\_Full} & $24.626$ (\textbf{5}) & $24.727$ (4) & $\mathbf{24.102}$ (\textbf{1}) \\
-    \bottomrule
-  \end{tabular}
-\end{table}
-
-\begin{table}[t]
-  \centering
-  \scriptsize
-  \setlength{\tabcolsep}{2.4pt}
-  \caption{\textbf{Gate 3: Locked Track 1 Confirmatory Contrasts, Alternative Weighting Targets, and 4-Interval Widths} (\texttt{sap\_unblinded\_analysis.json} and \texttt{sap\_report.json}, MedAE is the paired per-seed MedAE contrast; widths computed before rounding; 450/450 finite runs; 97.5\% marginal $t_8$ intervals give Bonferroni simultaneous 95\% coverage for the two primary Equal-Family contrasts only). The deterministic Ridge row (\texttt{B2$-$B1}) comes from the 31,138-row Windows Track~1 roster (\texttt{diagnostics\_summary.json}, 34,406 purged positions) and therefore differs from the 31,139-row Linux fixed-$\lambda$ Exp.~1 purged arm in Table~\ref{tab:audit_3arm} ($-1.0763$ / $+0.3994\text{ pp}$).}
-  \label{tab:gate3}
-  \begin{tabular}{@{}lrrrrl@{}}
-    \toprule
-    \textbf{Contrast} & \textbf{Fam-Macro (97.5\% $t_8$)} & \textbf{Row} & \textbf{Cluster-Macro} & \textbf{MedAE} & \textbf{Seed / Fam / Cross Widths} \\
-    \midrule
-    \texttt{M1$-$B4} (Primary) & $\mathbf{+1.1357}$ $[+0.5888, +1.6826]$ & $+0.1549$ & $-0.508$ $[-0.901,-0.115]$ & $-0.2068$ & $0.731$ / $3.469$ ($4.74\times$) / $3.709$ \\
-    \texttt{M1$-$M3} (Primary) & $\mathbf{+1.0820}$ $[+0.5828, +1.5811]$ & $+0.0346$ & --- & $-0.3666$ & $0.668$ / $2.710$ ($4.06\times$) / $2.952$ \\
-    \texttt{M1$-$B3} (Secondary) & $+2.0465$ $[+1.5905, +2.5025]$ & $+0.5895$ & --- & $+0.0358$ & Crossed $[+0.1992, +4.4978]$ \\
-    \texttt{M1$-$M2} (Secondary) & $+0.0357$ $[-0.5152, +0.5867]$ & --- & --- & --- & Inconclusive (T2: $-0.930$) \\
-    \texttt{B2$-$B1} (Det.\ Ridge) & $-1.6803$ (0 seed noise) & $\mathbf{+0.4289}$ & --- & --- & $\operatorname{Cov}_G(n_g, d_g)/\bar n = +2.1092\text{ pp}$ \\
-    \bottomrule
-  \end{tabular}
-\end{table}
-
-\begin{figure}[t]
-  \centering
-  \includegraphics[width=\textwidth]{fig4_estimand_and_4intervals.pdf}
-  \caption{\textbf{Gate 3 Uncertainty Anatomy and Estimand Reversal.} \textbf{A.} Four-interval forest plot comparing conditional seed uncertainty (simultaneous $t_8$ and seed-only bootstrap) against family-level and crossed resampling; $w$ is interval width (pp), shaded band is $\pm0.50\text{ pp}$, dashed line marks $+0.50\text{ pp}$. \textbf{B.} Same 90 frozen Track~1 fits with the original parser for \texttt{M1$-$B4} under different weighting targets and single-family deletion.}
-  \label{fig:gate3}
-  \par{\raggedright\footnotesize\textbf{Alt text:} Family resampling gives wider intervals than seed resampling. Row weighting preserves the M1 versus B4 order but loses the inferiority decision. Cluster weighting reverses the order.\par}
-\end{figure}
-
-\subsection{Single-Row Family Leverage (\texttt{FAM\_10}) and Empirical-Bayes Curve}
-\label{sec:res_fam10}
-\label{sec:res_eb}
-
-Complete 45-family LOFO diagnostics on the frozen predictions isolate one extreme-leverage singleton: \texttt{FAM\_10} ($n_{10}=1$, $0.0032\%$ of rows) receives $1/45 = 2.22\%$ Equal-Family weight, an amplification of $\Lambda_{10} = 31{,}138/45 \approx 692\times$ (Eq.~\ref{eq:lofo}). Deleting \texttt{FAM\_10} cuts \texttt{M1$-$B4} by 68.6\% ($+1.1357 \to +0.357\text{ pp}$, $[-0.105, +0.819]$, \texttt{INCONCLUSIVE}; implied $d_{10} = +35.41\text{ pp}$) and \texttt{M1$-$M3} by 53.7\% ($+1.0820 \to +0.501\text{ pp}$, $[+0.103, +0.900]$, \texttt{INCONCLUSIVE}; $d_{10} = +26.64\text{ pp}$). By the Binomial multiplicity law (Eq.~\ref{eq:binom}), \texttt{FAM\_10} alone accounts for 74.25\% (\texttt{M1$-$B4}) and 67.40\% (\texttt{M1$-$M3}) of family-only bootstrap variance; both margins survive 37/45 family deletions but only 2/9 seed deletions (detailed draw breakdown in Supplementary Note~S4.3).
-
-Applying Proposition~\ref{prop:eb} post hoc across the same 135 frozen Track~1 fits without refitting (selected points in Supplementary Table~\ref{tab:eb}, full curve in Figure~\ref{fig:eb} and details in Note~S4.3) confirms three effects. First, at the DerSimonian--Laird~\cite{dersimonian1986meta} estimate $\hat\tau^2_{\mathrm{DL}} = 0.051497$, \texttt{FAM\_10}'s leverage drops from $691.96\times$ to $42.48\times$ (share $2.2222\% \to 0.1364\%$; computed at full internal precision, the exact leverage-cap inverse for $\Lambda_{10} \le 42.48$ is $\tau^2 = 0.05149586804068377$, whereas evaluating at the six-decimal rounded DL estimate $0.051497$ yields unrounded leverage $42.4808\times$; Supplementary Note~S4.3). Second, observed 20,000-draw family-bootstrap widths narrow by $52.2\%$ for \texttt{M1$-$B4} ($3.403 \to 1.627\text{ pp}$) and $43.8\%$ for \texttt{M1$-$M3} ($2.719 \to 1.529\text{ pp}$). Third, estimand sensitivity persists: at $\hat\tau^2_{\mathrm{DL}}$ both contrasts shrink to span zero ($+0.2578\text{ pp}$ $[-0.1559, +0.6715]$ for \texttt{M1$-$B4}; $+0.2419\text{ pp}$ $[-0.1513, +0.6352]$ for \texttt{M1$-$M3}; simultaneous $t_8$ coverage is pointwise at fixed $\tau^2$ and omits weight-estimation uncertainty).
-
-\subsection{External Validity on Authoritative \texttt{siRBench} (\texorpdfstring{$N=4{,}098$}{N=4,098})}
-\label{sec:res_extb}
-
-Outside the three core gates, SAP~\S12 designated three models (\texttt{M1}, \texttt{M2}, \texttt{B4}) for frozen zero-shot transfer before accessing \texttt{siRBench} labels. Re-running Track~1 training (135 fits) reproduced archived OOF MAEs within $\max|\Delta\mathrm{MAE}| = 0.0246\text{ pp}$ ($\mathrm{mean}|\Delta\mathrm{MAE}| = 0.0006\text{ pp}$). All 45 checkpoints per model were evaluated zero-shot on strictly 15-mer-disjoint Zenodo v4 \texttt{siRBench} ($N_B = 4{,}094$; fixing $\log_{10}(\mathrm{dose})=0$ and canonical unmodified 19-nt complements; Table~\ref{tab:extb}, Figure~\ref{fig:extb}). Zero-shot prediction requires no target-label fitting, whereas concordance scoring ($A_h$, $\tau_b$) necessarily uses the held-out target outcomes: within each eligible stratum $h$, among unequal-outcome pairs ($y_i \neq y_j$), $A_h = (C_h + \tfrac{1}{2}T_{p,h}) / (C_h + D_h + T_{p,h})$ counts concordant ($C_h$), discordant ($D_h$), and prediction-tied ($T_{p,h}$) pairs (excluding outcome ties and averaging equally over eligible strata, so a constant predictor scores $0.5$); only the separate supervised recalibration step fits $y \approx a + b\hat y$ ($b \ge 0$, L1 loss) within 15-mer cluster-blocked 5-fold cross-fitting.
-
-\begin{table}[t]
-  \centering
-  \scriptsize
-  \setlength{\tabcolsep}{1.6pt}
-  \caption{\textbf{External Validity on Authoritative Zenodo v4 \texttt{siRBench}} ($N=4{,}098$; strictly 15-mer-disjoint $N_B=4{,}094$; 4 overlapping rows $=0.10\%$). All 5/5 models were replayed under the unified 31,138-row Windows RTX~4080 CUDA roster and exact \texttt{sap\_evaluator.transfer.fit\_l1\_affine} solver (zero fallback; \texttt{ext\_b\_all5\_unified\_replay.json}). Zero-shot prediction uses no target-label fitting. Concordance ($A_h$, $\tau_b$) is scored against target labels for each of 45 frozen fits. The target median, L1 shift and affine maps share identical folds under \textbf{15-mer Union-Find cluster-blocked 5-fold cross-fitting} (target median MAE $= 16.51\text{ pp}$, with $G_{\mathrm{pred}}$ reported as a point estimate only; ensemble affine reference: \texttt{M2} $14.37$, \texttt{M1} $14.85$, \texttt{B4} $15.43$, post hoc \texttt{B3} $14.72$, post hoc \texttt{M3} $15.38\text{ pp}$). The bottom two rows complete all 5/5 neural models as zero-tuning \textbf{post hoc exploratory (outside SAP~\S12)} transfers. All-rows metrics agree to $< 0.0005$ in $A_h/\tau_b$ and $\le 0.02\text{ pp}$ in MAE.}
-  \label{tab:extb}
-  \begin{tabular}{@{}lrrrrrr@{}}
-    \toprule
-    \textbf{Model ($N_B = 4{,}094$)} & \textbf{Zero-Shot $A_h$} & \textbf{$\tau_b$} & \textbf{Per-Fit Raw} & \textbf{Per-Fit Shift} & \textbf{Per-Fit Affine} & \textbf{$G_{\mathrm{cal}}$ / $G_{\mathrm{pred}}$} \\
-    \midrule
-    \texttt{M2\_ModGNN\_NoMod} & $\mathbf{0.6256\pm0.0200}$ & $\mathbf{+0.2389}$ & $19.15\pm2.83$ & $16.57\pm0.93$ & $\mathbf{15.11\pm0.37}$ & $\mathbf{+4.03}$ / $\mathbf{+1.39}$ \\
-    \texttt{M1\_ModGNN\_Full} & $0.6036\pm0.0223$ & $+0.1963$ & $16.82\pm1.10$ & $16.35\pm0.87$ & $15.54\pm0.38$ & $+1.27$ / $+0.97$ \\
-    \texttt{B4\_Pos1D\_SeqMod} & $0.5699\pm0.0387$ & $+0.1330$ & $17.47\pm1.06$ & $16.58\pm0.91$ & $15.95\pm0.47$ & $+1.52$ / $+0.56$ \\
-    \midrule
-    \texttt{B3\_MLP\_SeqMod} (post hoc) & $0.6158\pm0.0274$ & $+0.2201$ & $\mathbf{16.56\pm1.37}$ & $\mathbf{15.80\pm0.88}$ & $15.38\pm0.41$ & $+1.18$ / $+1.13$ \\
-    \texttt{M3\_ModGNN\_NoCrossEdge} (post hoc) & $0.5735\pm0.0334$ & $+0.1390$ & $17.16\pm0.77$ & $16.41\pm0.70$ & $15.90\pm0.46$ & $+1.26$ / $+0.61$ \\
-    \bottomrule
-  \end{tabular}
-\end{table}
-
-\begin{figure}[t]
-  \centering
-  \includegraphics[width=\textwidth]{fig5_sirbench_external_validity.pdf}
-  \caption{\textbf{External Validity on Zenodo v4 \texttt{siRBench} ($N=4{,}094$ Disjoint Rows, All 5/5 Models).} \textbf{A.} Scale-free zero-shot concordance $A_h$ (locked SAP~\S12 ordering \texttt{M2} $>$ \texttt{M1} $>$ \texttt{B4}; post hoc \texttt{B3}, \texttt{M3} right of dotted line). \textbf{B.} Per-fit MAE before (raw) and after separate cluster-blocked 5-fold L1 shift-only and affine recalibration (mean $\pm$ SD across 45 frozen fits); $G_{\mathrm{cal}} = \mathrm{MAE}_{\mathrm{raw}} - \mathrm{MAE}_{\mathrm{affine}}$ exposes calibration masking of \texttt{M2}.}
-  \label{fig:extb}
-  \par{\raggedright\footnotesize\textbf{Alt text:} M2 has the highest mean concordance and the largest raw error. Its mean error is lowest after affine recalibration.\par}
-\end{figure}
-
-Two findings emerge (with full 15-mer-component bootstrap, 11/11 leave-one-stratum-out sign checks, and a post hoc \texttt{LightGBM\_L1} non-neural control reproducing the same reversals in Supplementary Table~\ref{tab:extb_boot} and Note~S4.4):
-\begin{enumerate}\itemsep2pt
-  \item \textbf{Cross-dataset, cross-metric rank reversal and calibration masking.} On unmodified \texttt{siRBench}, descriptive scale-free ranking reverses to \texttt{M2} ($A_h=0.6256\pm0.0200$) $>$ \texttt{M1} ($0.6036\pm0.0223$) $>$ \texttt{B4} ($0.5699\pm0.0387$; \texttt{M2}--\texttt{M1} $+0.0221$, 95\% CI $[+0.0063, +0.0378]$). Yet under uncalibrated raw MAE, \texttt{M2} appears \emph{worst} ($19.15\pm2.83\text{ pp}$) and gains $4.03\text{ pp}$ in MAE with affine calibration ($2.58\text{ pp}$ shift-only). Cross-fitted L1 affine recalibration gives \texttt{M2} the lowest MAE ($15.11\pm0.37\text{ pp}$, $G_{\mathrm{pred}}=+1.39\text{ pp}$ vs.\ the $16.51\text{ pp}$ target-median baseline). Post hoc unified 5/5 replay confirms \texttt{M2} still leads \texttt{B3} on $A_h$ ($0.6256$ vs.\ $0.6158$, CI spanning zero) and affine MAE ($15.11$ vs.\ $15.38\text{ pp}$, CI excluding zero), while \texttt{M3} tracks \texttt{B4}.
-  \item \textbf{Zero-training third-party audit on official \texttt{siRBench} v4 predictions.} Auditing official \texttt{siRBench} v4 baseline predictions (\texttt{grouped} test panel, $N=3{,}051$, 7 studies, \texttt{Huesken} $77.4\%$; Supplementary Table~\ref{tab:sirbench_thirdparty}) shows Equal-Row MAE is lower than Equal-Source MAE by $7.8$--$9.0\text{ pp}$. Leading with the five primary-eligible predictors (excluding both \texttt{iscore\_2007} variants due to \texttt{Huesken} training overlap~\cite{tzimotoudis2026sirbench}), loss-based weighting preserves Rank~1 (\texttt{guide\_thermodynamic\_ridge}) while swapping Ranks~2 and~3 under Equal-Source MAE (1 tabulated loss-based inversion), and switching to within-source $A_h$ produces 2 metric-shift inversions dropping Rank~1 ($0.7073$) to Rank~3 behind \texttt{guide\_ridge} ($0.7096$) and \texttt{thermodynamic\_ridge} ($0.7078$). Full 7-predictor archive sensitivity adds Rank~1/2 flips (6 tabulated loss-based and 8 $A_h$ inversions; Supplementary Note~S4.4).
-\end{enumerate}
-
-\subsection{Post-hoc Input-Representation Forensics}
-\label{sec:res_forensics}
-
-Following unblinding, a post hoc audit (leaving the locked \texttt{v1.2.2} record unmodified) uncovered two duplex-parsing defects in the locked preprocessing code. First (\emph{Bug~\#1}), base extraction fell back to the cleaned sequence before \texttt{ModMapper} tokens, shifting positions 7--20 by 1~nt around the \texttt{7*Abasic} site in singleton \texttt{FAM\_10} (Watson--Crick pairs $10/19 \to 18/19$). Second (\emph{Bug~\#2}), zero-offset 25-nt truncation misaligned cross-strand edges on $1{,}882/31{,}138$ ($6.04\%$) Windows rows (rows with $<15$ Watson--Crick pairs drop from $1{,}917$ to $56$), led by 1,605 26/26-nt rows of \texttt{FAM\_06}.
-
-Jointly repairing both bugs (\texttt{ModMapper}-first parsing, 27-nt slots, 2D antiparallel alignment) across all five models in Arm~A (locked $y$, 225 fits) and four models in Arm~B (order-invariant \texttt{ukey} group-mean $y$, 180 fits; Table~\ref{tab:locked_vs_repaired}, Supplementary Table~\ref{tab:ae2_posthoc}, row-level OOF SHA-256 \texttt{80a5356c...}) moves descriptive Arm~A Equal-Family contrasts from $+1.14$ to $-0.27\text{ pp}$ (marginal 97.5\% CI $[-0.55,+0.01]$, inconclusive) for \texttt{M1$-$B4} and from $+1.08$ to $-0.33\text{ pp}$ ($[-0.77,+0.11]$) for \texttt{M1$-$M3}, while \texttt{M1$-$M2} shifts to $-1.12\text{ pp}$ ($[-1.67,-0.57]$). Under nine-seed mean MAE, \texttt{B3} now ranks 1st/5 across all three weightings in Arm~A (and 1st/4 in Arm~B), though \texttt{B3$-$M1} Equal-Family ($-0.469\text{ pp}$, 97.5\% CI $[-1.204,+0.267]$) does not establish uniform superiority, and \texttt{M1}'s locked 5th-to-1st reversal collapses to 2nd/5 (Equal-Family) vs.\ 3rd/5 (Equal-Row and Equal-Cluster). The \texttt{M1$-$B4} Equal-Cluster advantage shrinks from $-0.51$ to $+0.02\text{ pp}$ ($[-0.43,+0.47]$), while \texttt{M1$-$M3} Equal-Cluster and Equal-Row remain inconclusive.
-
-Arithmetic 45-family decomposition assigns $70.4\%$ of the \texttt{M1$-$B4} Equal-Family shift and $64.7\%$ of \texttt{M1$-$M3} to \texttt{FAM\_10} (\texttt{M1} MAE $63.46 \to 13.89\text{ pp}$; without a factorial repair design, separate causal shares of Bugs~\#1 and~\#2 are unidentified). Notably, \texttt{FAM\_10} is a preprocessing-created singleton merging two distinct \texttt{CN114685585A} conjugates (\texttt{GLY-Ac} vs.\ \texttt{GLY-iBu}, $92.43\%$ vs.\ $93.14\%$) whose normalized tokens coincide. Comparing active nodes and typed cross-edges, 18/45 families were unchanged on both dimensions yet still shifted under refitting (including \texttt{FAM\_44} ($n=43$; \texttt{M1$-$B4} $+10.51 \to -1.93\text{ pp}$)). Under the revised parser on the fixed folds, 178 Track~1 test rows shared a guide 15-mer and 600 shared a passenger 15-mer with outer development sets (624 rows in the union); excluding these 624 rows from scoring alone, without re-splitting or refitting, retained all 45 families, kept \texttt{B3} first everywhere, and shifted Arm~A \texttt{M1} ranks to 2/4/2 (full nine-point and Arm~B audit in Supplementary Note~S4.5).
-
-\begin{table}[t]
-  \centering
-  \scriptsize
-  \setlength{\tabcolsep}{3.4pt}
-  \caption{\textbf{Post hoc Track~1 rankings under joint repair.} MAE (pp) averaged over nine seeds, followed by the rank of the mean within each column. A retains the locked outcomes. B uses group means and omits \texttt{M2}. See Table~\ref{tab:all5_ranks} for the locked ranking. Scores are rounded once from the archived predictions. The lowest mean need not establish superiority.}
-  \label{tab:locked_vs_repaired}
-  \begin{tabular}{@{}lrrrrrr@{}}
-    \toprule
-    \textbf{Model} & \textbf{A Fam} & \textbf{A Row} & \textbf{A Clust} & \textbf{B Fam} & \textbf{B Row} & \textbf{B Clust} \\
-    \midrule
-    \texttt{B3} & $\mathbf{22.544}$ (\textbf{1}) & $\mathbf{24.184}$ (\textbf{1}) & $\mathbf{24.355}$ (\textbf{1}) & $\mathbf{22.411}$ (\textbf{1}) & $\mathbf{24.156}$ (\textbf{1}) & $\mathbf{24.280}$ (\textbf{1}) \\
-    \texttt{B4} & $23.279$ (3) & $24.699$ (2) & $24.598$ (2) & $23.286$ (3) & $24.598$ (2) & $24.550$ (3) \\
-    \texttt{M3} & $23.339$ (4) & $24.776$ (5) & $24.637$ (4) & $23.350$ (4) & $24.734$ (4) & $24.630$ (4) \\
-    \texttt{M2} & $24.131$ (5) & $24.759$ (4) & $25.335$ (5) & --- & --- & --- \\
-    \texttt{M1} & $23.012$ (2) & $24.736$ (3) & $24.619$ (3) & $23.096$ (2) & $24.697$ (3) & $24.505$ (2) \\
-    \bottomrule
-  \end{tabular}
-\end{table}
-
-% =========================================================================
-\section{Discussion}
-% =========================================================================
-
-\paragraph{When do benchmark rankings survive scrutiny?}
-\emph{Pairwise order.} Within a fixed candidate set, a strict ranking survives reweighting exactly when every pair retains its order. In a post hoc count under the original parser (Table~\ref{tab:all5_ranks}), $5/10$ distinct pairs changed order across the three MAE weightings. All $4$ comparisons involving \texttt{M1} changed, compared with only $1/6$ among the remaining models (\texttt{B4} versus \texttt{M3}). Report which pairs change alongside any change of leader.
-\par \emph{Candidate set.} Adding single-run references \texttt{B0}--\texttt{B2} moves \texttt{M1} from 5/4/1 of five to 6/5/1 of eight (family/row/cluster) without changing any original pairwise contrast. Among five eligible third-party \texttt{siRBench} predictors, the MAE leader survives reweighting even though second and third place swap (Supplementary Table~\ref{tab:sirbench_thirdparty}).
-\par \emph{Statistical decision.} A decision survives if reapplying the prespecified interval rule and margin gives the same classification under every stated check. For \texttt{M1$-$B4}, switching to Equal-Row MAE preserves the order but loses the material-inferiority decision. Switching to Equal-Cluster MAE reverses the order without establishing material superiority (Table~\ref{tab:gate3}). Only the two locked primary comparisons under Equal-Family weighting were confirmatory.
-\par \emph{Scope.} Two distinct conjugates shared a normalized key. Equal-Family weighting amplified the resulting singleton's contribution roughly $692\times$. Its leverage was calculable from fixed group sizes, but the parser defects were discovered after unblinding. Under the 48-family grouping the lower limits for both primary contrasts fall below $+0.50\text{ pp}$. After joint parser repair both Equal-Family point estimates change sign and both intervals include zero (Table~\ref{tab:locked_vs_repaired}). Preserve the historical verdict and state which representations, splits and estimands support it (Table~\ref{tab:can_cannot}).
-
-\begin{table}[t]
-  \centering
-  \scriptsize
-  \setlength{\tabcolsep}{4pt}
-  \caption{\textbf{Diagnostic Failure Taxonomy for Multi-Source Benchmark Audits.} Distinguishes failures that invalidate a claimed conclusion from those that narrow scope or require multi-estimand reporting.}
-  \label{tab:failure_taxonomy}
-  \begin{tabularx}{\textwidth}{@{}lX@{}}
-    \toprule
-    \textbf{Diagnostic Failure} & \textbf{Protocol Consequence} \\
-    \midrule
-    Unidentifiable source$\times$dose contrast ($K \ge 2$) & Withhold cross-component source/dose attribution; budget $\ge K-1$ feasible anchors. \\
-    Representation or label-processing defect & Preserve locked historical record; withdraw unsupported scientific claim and publish repaired sensitivity. \\
-    Verified prohibited train--test overlap & Withhold the isolation claim until direct intersection checks pass. Test minimality separately. \\
-    Residual overlap outside declared relation & Narrow generalization claim (e.g., antisense-only splits leave sense-strand 15-mer overlap). \\
-    Weighting-dependent rank reversal & Report order and decision separately. Use Eq.~(\ref{eq:cov_identity}) for family versus row MAE. \\
-    Excessive singleton leverage ($\Lambda_g \gg 1$) & Report LOFO influence and pre-lock leverage-capped $\tau_0^2$ or EB sensitivity (Proposition~\ref{prop:eb}). \\
-    External calibration masking & Separate zero-shot discrimination ($A_h, \tau_b$) from cross-fitted supervised recalibration. \\
-    Incomplete execution provenance & Scope reproducibility strictly to independently hash-verified artifacts. \\
-    \bottomrule
-  \end{tabularx}
-\end{table}
-
-\begin{table}[t]
-  \centering
-  \scriptsize
-  \setlength{\tabcolsep}{4pt}
-  \caption{\textbf{Certification Boundaries Across Audit Gates (Can vs.\ Cannot Certify).} Summarizes what each gate establishes and the scope limits it cannot close.}
-  \label{tab:can_cannot}
-  \begin{tabularx}{\textwidth}{@{}lXX@{}}
-    \toprule
-    \textbf{Stage} & \textbf{Can Certify} & \textbf{Cannot Certify} \\
-    \midrule
-    Gate~1 (Design) & Component count $K$, minimum anchor budget $K-1$, cycle rank $q$, cut-edge blindness ($h_e = 1$), and exact $F_W$ test under Theorem~\ref{thm:ftest}. & Biological comparability across platforms, cell lines, or non-molar doses; estimability $\neq$ biological comparability. \\
-    Gate~2 (Splits) & Conformance to the $[0,100]$ outcome rule, isolation under the declared relation, and minimality at fixed folds ($\mathrm{RealizedPurge}=P_{\min}(\pi)$). & Pure leakage isolation in three-arm neural contrasts; inner-validation fitting counts are unmatched across arms (differing by up to 1,665 rows), yielding a deletion-policy contrast only. \\
-    Gate~3 (Estimands) & Pre-lock group-size leverage $\Lambda_g(\tau)$, exact row-vs-macro covariance shifts (Eq.~\ref{eq:cov_identity}), LOFO influence, and leverage-bounded EB weights. & Automatic detection of upstream representation or parser bugs; Proposition~\ref{prop:eb} bounds leverage and shares only, not inferential error or bootstrap widths. \\
-    Extension (Transfer) & Scale-free zero-shot concordance ($A_h, \tau_b$) and cross-fitted L1 calibration masking on the observed target panel. & Unseen-study transferability or future external calibration accuracy beyond the audited target panel. \\
-    \bottomrule
-  \end{tabularx}
-\end{table}
-
-\paragraph{Executable Five-Step Problem Solving Protocol.}
-Use Table~\ref{tab:failure_taxonomy} before training (Steps~1--3), locking the evaluation (Step~4) and external transfer (Step~5).
-\begin{enumerate}\itemsep2pt
-  \item \textbf{Check connectivity (\texttt{sirna-audit bipartite}).} Input: source$\times$condition table. If $K \ge 2$, budget $K-1$ feasible anchor cells (Theorem~\ref{thm:bridge}) or restrict attribution to connected strata; if $q=0$, add a cycle and ensure replication for the homoscedastic $F_W$ test (Theorem~\ref{thm:ftest}, $q \ge 1, N > E$; minimal bridges $h_e \equiv 1$ are blind; Supplementary Table~\ref{tab:pnpla3_gls} uses known simulated variances).
-  \item \textbf{Separate contamination cleaning from validity gates (\texttt{tabular-audit duplicates}).} Filter out-of-domain labels (\texttt{S0}\,$\to$\,\texttt{S2}) before validity gating, separate sequence reuse (\texttt{K1}) from normalized six-field matches (\texttt{K4}), and verify authoritative archives by line-by-line diff.
-  \item \textbf{Certify split isolation and leakage granularity.} Verify zero source and cluster intersection, test minimality via $\mathrm{RealizedPurge} - P_{\min}(\pi) = 0$ (Eq.~\ref{eq:pmin}), and run fixed-test-set three-arm controls matched at the purge's deletion granularity.
-  \item \textbf{Run a design-side pre-lock leverage audit (\texttt{sap-eval leverage}).} Given fixed membership, the calculation needs only family sizes. Our original grouping used inhibition matching (Supplementary Note~S1.1). Compute $\Lambda_g(\tau)$ (Proposition~\ref{prop:eb}; substituting per-family $k$-mer counts or Kish $C_{\mathrm{eff}}$~\cite{kish1965survey} under strong within-family correlation). Choose either outcome-blind fixed weighting ($\tau_0^2$ capping $\max_g \Lambda_g(\tau_0)$) or pre-specified adaptive weighting ($\hat\tau^2_{\mathrm{DL}}$, noting weights become outcome-dependent). After unblinding, use predictions to report Equal-Family, Equal-Row, Equal-Cluster, complete LOFO, multi-level intervals, and the full Proposition~\ref{prop:eb} curve.
-  \item \textbf{Separate zero-shot concordance from recalibration (\texttt{sap\_evaluator.transfer}).} On a $k$-mer-disjoint external corpus, report scale-free concordance ($A_h, \tau_b$) before any target-label fitting, and run strictly cross-fitted cluster-blocked L1 affine recalibration ($b \ge 0$) to diagnose calibration masking.
-\end{enumerate}
-
-\paragraph{Reusable Open-Source Software.}
-We release \texttt{bench-audit} on PyPI as \texttt{benchlint}. With an existing prediction table, run \texttt{bench-audit rankings} to identify pairs that reverse relative to row weighting. Before training, its \texttt{contract}, \texttt{design} and \texttt{leverage} commands check value ranges, source connectivity and group weights. Its NumPy implementation reproduced all 15 underlying MAEs in Table~\ref{tab:all5_ranks} to four decimals. Use the study-specific \texttt{sap-eval} for prespecified interval decisions. Supplementary Note~S3 gives installation and replay instructions.
-
-\paragraph{Limitations.}
-On retrospective benchmarks, these checks diagnose threats to a specific claim. Theorem~\ref{thm:bridge}'s anchor budgets apply prospectively. Our empirical case study spans one domain, two corpora, and five compact model families (18,049--80,770 active parameters) used as controlled instruments. We excluded pretrained \texttt{OligoFormer} (lacks modification/dose channels; pretraining overlaps \texttt{siRBench}~\cite{bai2024oligoformer,tzimotoudis2026sirbench}), and foundation baselines (\texttt{TabPFN}, \texttt{BERT-siRNA}) are absent from \texttt{siRBench} v4 \texttt{baselines-v1}, as evaluated here. Whether these patterns hold in other domains, for large pretrained models or for wider performance gaps remains open. Statistically, Theorem~\ref{thm:ftest} assumes homoscedastic Gaussian replicate errors, EB interval narrowing is empirical, confirmatory intervals condition on $H$, neural Family-Macro three-arm contrasts have limited power, and the Windows 31,138-row roster differs by one \texttt{PNPLA3}/\texttt{FAM\_12} row from Linux 31,139 (Supplementary Note~S1.1). Finally, future duplex benchmarks should apply joint antisense--sense 15-mer clustering and specify canonical deduplication tie-breaks plus explicit length/token bounds (Section~\ref{sec:res_forensics}).
-
-\paragraph{Data and Code Availability.}
-The \url{https://github.com/MatFaye/lab} repository provides the SAP, code, proofs and RTX~4080 outputs. Zenodo archives the latest release via concept DOI \texttt{10.5281/\allowbreak zenodo.25621488} (covering the \texttt{v1.2.7} audits, provenance ledgers and Arm~A/B OOF replays [\texttt{80a5356c...}]), alongside the historical pre-unblinding \texttt{v1.2.2} snapshot (DOI \texttt{10.5281/\allowbreak zenodo.25652557}). The companion tool is at \url{https://github.com/MatFaye/bench-audit} (\texttt{pip install benchlint==0.1.0}). Inputs are public \texttt{CMsiRNAdb}~\cite{he2026cmsirnadb} and \texttt{siRBench} v4 (\texttt{10.5281/\allowbreak zenodo.23457018}~\cite{tzimotoudis2026zenodo}). The reproducibility guide rebuilds the in-memory 30-cell \texttt{PNPLA3} design from the full export.
-
-\paragraph{Acknowledgements and Use of Generative AI Tools.}
-LLM assistants (Google Gemini, Anthropic Claude, OpenAI GPT) assisted under author supervision with script/package implementation, unit tests, dual-implementation cross-checking, and technical copy-editing (Supplementary Note~S3). The authors conceived the study and take responsibility for the analyses and manuscript.
-
-\paragraph{Competing Interests.}
-The authors declare no competing interests.
-
-\paragraph{Biographical Notes.}
-\textbf{Bowen Liu} is an undergraduate student in the School of Mathematics, South China University of Technology, focusing on statistical learning, benchmark evaluation methodology, and mathematical modeling for therapeutic nucleic acids. \textbf{Deyou Tang} is a faculty member in the School of Software Engineering, South China University of Technology, working on bioinformatics, machine learning, and computational software engineering.
-
-% =========================================================================
-\appendix
-\section*{Supplementary Note S1: Roster Reconciliation and Secondary Track 2 Audit}
-% =========================================================================
-
-\paragraph{S1.1 \texttt{CMsiRNAdb} One-Row Roster Provenance Reconciliation (31,138 vs.\ 31,139).}
-The locked SAP specifies 31,139 rows from the full 69.55\,MB Linux TSV (used in Ridge Experiment~1), whereas the Windows RTX~4080 runs (neural Extension~A, Gate~3, and Arm~A/B) evaluated 31,138 rows (roster ID SHA-256 \texttt{546af921...}). The 18,857,727-byte Windows bulk file matches the SHA-256 of the corresponding prefix of the 69,550,545-byte full export. The partial file ends inside field 17 of 26 of record 10,908 (\texttt{PNPLA3}, \texttt{CN115176007A}, \texttt{FAM\_12}, \texttt{011-04-02-03888-1n-24h-32.32}). The merge read the bulk file first and then 12 gene files (43,078 unique IDs). First-ID retention skipped the complete copy at record 1,722 of the \texttt{PNPLA3} file. The truncated entry lacked concentration and inhibition and failed the \texttt{S5\_mod} filter. Neither copy contained an embedded newline. The cause of truncation is unknown. File digests are in \texttt{ae2\_a5\_provenance\_audit.json} and the CPU replay script. Because the Linux (31,139 rows; 34,371 purged positions) and Windows (31,138 rows; 34,406 purged positions) rosters differ slightly in fold composition and purge counts, the confirmatory numerical verdict is conditional on the executed 31,138-row Windows roster rather than assumed invariant to this 1/31,139 (0.0032\%) roster difference. Crucially, the affected record belongs to the large family \texttt{FAM\_12} ($n_{12} = 5{,}792$ rows on Windows vs.\ $5{,}793$ on Linux, rather than the singleton \texttt{FAM\_10}), so it represents $0.017\%$ of \texttt{FAM\_12} and carries an Equal-Family weight share of only $(1/45)/5{,}793 = 3.8\times 10^{-6}$. Empirically, our zero-tuning \texttt{B3\_MLP\_SeqMod} run on the 31,139-row macOS/Linux roster matches the 31,138-row locked Windows archive within $0.085\text{ pp}$ Equal-Family ($22.495\pm0.474$ vs.\ $22.580\pm0.438\text{ pp}$) and $0.094\text{ pp}$ Equal-Row ($24.231\pm0.261$ vs.\ $24.137\text{ pp}$), well inside the seed SD. Because the $3.8\times 10^{-6}$ bound governs direct evaluation weight only and does not bound retraining, fold-reassignment, or hardware differences, we retain the conditional 31,138-row interpretation rather than claiming invariance across rosters. \emph{Patent-family grouping sensitivity (no inhibition-matching rule).} Dropping the third Union-Find merge criterion (exact antisense sequence with matching rounded inhibition) splits only three of the 45 families (\texttt{FAM\_01}: \texttt{CN101484588B}/\texttt{CN109957567B}; \texttt{FAM\_17}: the \texttt{K4} matching pair \texttt{CN116940681A}/\texttt{WO2023109935A1}; \texttt{FAM\_38}: \texttt{WO2023175091A2} separated from \texttt{WO2023049871A2}/\texttt{WO2023154900A2}), yielding 48 families while leaving the singleton \texttt{FAM\_10} (\texttt{CN114685585A}, $n=1$) unchanged (weight $1/48 = 2.083\%$, $\Lambda_{10} = 648.71\times$). Reweighting the frozen Track~1 out-of-fold predictions under this 48-family partition (without refitting) shifts \texttt{M1$-$B4} from $+1.1357$ $[+0.5888, +1.6826]$ to $+1.0271$ $[+0.4851, +1.5691]\text{ pp}$ and \texttt{M1$-$M3} from $+1.0820$ $[+0.5828, +1.5811]$ to $+0.9884$ $[+0.4322, +1.5446]\text{ pp}$, preserving the positive direction while illustrating sensitivity near the $+0.50\text{ pp}$ confirmatory margin. \emph{Raw ID deduplication and analytical-unit replicate audit.} The full TSV has 43,468 lines including the header and quoted line breaks, 43,153 records and 43,078 unique non-empty IDs (68 duplicate IDs dropping 75 excess rows; column conflicts occur only in \texttt{Time\_of\_administration} [63], \texttt{SD} [25], and \texttt{The\_name\_of\_double\_helix} [1], with zero \texttt{Inhibition} conflicts). For \texttt{PNPLA3}, one ID at 8 and 22 days counts once. Excluding 1,696 missing doses from 11,896 IDs leaves 10,200 observations, including 1,740 negative values before outcome filtering. Prior to first-row-wins analytical-unit deduplication across all targets (\texttt{ukey} over patent, cleaned strands, modification strings, normalized dose, cell type, and administration time), 32,542 valid molar $[0,100]$ rows reduce to 31,139 unique keys (dropping 1,403 rows); all 1,316 multi-row \texttt{ukey} groups (2,719 rows) exhibit differing \texttt{Inhibition} values (within-group range: median $11.46$, mean $17.13$, P90 $39.59$, max $87.28\text{ pp}$; 627 groups differ in \texttt{The\_name\_of\_double\_helix} and 689 share the same name).
-
-\paragraph{S1.2 \texttt{siRBench} Archive Reconciliation (Zenodo v4 4,098 vs.\ Hugging Face 3,947).}
-A line-by-line comparison between Zenodo v4 (\texttt{corrected-v1/\allowbreak records\_features.csv}, $N=4{,}098$) and Hugging Face \texttt{dimostzim/siRBench-data} ($2{,}776+275+896=3{,}947$) identified 762 Zenodo-only records (\texttt{Takayuki}: 702 with \texttt{sequence\_correction}, plus 60 additional \texttt{hela\_aligned} records: \texttt{Shabalina} 45, \texttt{ui-tei} 10, \texttt{harborth} 5) replacing 611 legacy Hugging Face rows (net $+151$). All main-text External Validity metrics (Table~\ref{tab:extb}) use the authoritative 4,098-row Zenodo v4 release.
-
-\paragraph{S1.3 Secondary Track 2 Three-Population Transparency, Provenance Timeline, and Ridge $\lambda$.}
-In Track~2 the archived outer-split roster records only the combined development set, that is the fitting rows together with the inner validation rows. We therefore reconstructed each seed's 15\% 15-mer-isolated inner validation holdout deterministically from the released prediction and split exports, and verified every fold size and the per-fold maximum number of missing families (0, 2, 2, 1, 4) against the split certificates. Three families (\texttt{FAM\_08}, \texttt{FAM\_19}, \texttt{FAM\_10}) lacked development support, and five more lost fitting support in at least one fold--seed combination, so 37 of 45 families had support throughout. The sensitivity analysis excludes only the 41 affected family--fold--seed combinations, retaining 278,073 of 280,242 row--seed pairs per model and 41--42 families per seed, with hierarchical weights recomputed within each seed (Table~\ref{tab:track2_s1}). The chronological decision timeline was: (1)~viewing the single \texttt{M2} console progress line during initial GPU training (\texttt{fold=0 seed=127 ep=16 ho\_mae=21.66}; in the released trainer \texttt{ho\_mae} logs outer-test MAE at the validation-selected epoch, though historical launch provenance is unlogged, so the SAP conservatively discloses it as potential held-out exposure and forbids using it for any selection); (2)~locking the pre-unblinding SAP (finalized \texttt{2026-12-24T08:49:26Z} in the SAP record and deposited at \texttt{2026-12-24 08:49:30 UTC}) fixing all primary contrasts, margins, and models before inspecting completed 450-run outputs; (3)~re-running Track~1 (\texttt{M1}, \texttt{M2}, \texttt{B4}) to archive frozen checkpoints; and (4)~first accessing \texttt{siRBench} labels for zero-shot evaluation and cross-fitted L1 recalibration. Execution provenance is established by the archived \texttt{stage5\_oof\_predictions.csv.gz}, \texttt{stage5\_split\_rosters.csv.gz}, and \texttt{stage5\_split\_certificates.json}, whereas raw per-run GPU console logs are not archived. Experiment~1 fixed Ridge penalties a priori across arms ($\lambda=25$ for \texttt{B1}, $50$ for \texttt{B2}) without arm-specific tuning. In an additional Track~1 pooling diagnostic, the constant training-median baseline \texttt{B0\_ConstMedian} ($27.618\text{ pp}$) shows a negative pooled out-of-fold Spearman correlation of $-0.2165$ even though its within-fold rank correlation is undefined (\texttt{NA}), a leave-family-out Simpson artifact; similarly, within-fold Spearman advantage over \texttt{B3} attenuates from Track~2 to Track~1 (\texttt{M3$-$B3}: $+0.0292 \to +0.0055$; \texttt{M1$-$B3}: $+0.0235 \to +0.0010$).
-
-\begin{table}[ht]
-  \centering
-  \scriptsize
-  \setlength{\tabcolsep}{5pt}
-  \renewcommand{\thetable}{S1}
-  \caption{\textbf{Secondary Track 2 comparisons (pp).} The singleton deletion and the support restriction answer different questions. With seed-specific fitting support, descriptive hierarchical differences were $-1.1018$ for \texttt{M1$-$B4} and $-1.9525$ for \texttt{M1$-$M2}. Track~1 uses family-macro weighting.}
-  \label{tab:track2_s1}
-  \begin{tabular}{@{}lrrr@{}}
-    \toprule
-    \textbf{Contrast} & \textbf{Track 2 Full (45 fam)} & \textbf{Track 2 excl.\ \texttt{FAM\_10} (44 fam)} & \textbf{Track 1 Reference (45 fam)} \\
-    \midrule
-    \texttt{M1 $-$ B4} & $-0.088$ (Inconclusive) & $-0.940$ $[-1.331, -0.550]$ (desc.) & $+1.136$ $[+0.589, +1.683]$ (Conf.\ Inf.) \\
-    \texttt{M1 $-$ M2} & $-0.930$ $[-1.778, -0.082]$ (desc.) & $-1.699$ $[-2.194, -1.203]$ (desc.) & $+0.036$ $[-0.515, +0.587]$ (Inconclusive) \\
-    \bottomrule
-  \end{tabular}
-\end{table}
-
-\begin{table}[ht]
-  \centering
-  \scriptsize
-  \setlength{\tabcolsep}{4.5pt}
-  \renewcommand{\thetable}{S2}
-  \caption{\textbf{Capacity-Controlled Five-Model Structural Ablation Ladder.} All neural rungs consume the identical $[50,22]$ per-position tensor (or its 72-d summary for \texttt{B3}). \texttt{B4} and \texttt{M3} match exactly in active parameters and receptive field.}
-  \label{tab:capacity}
-  \begin{tabularx}{\textwidth}{@{}lXrrrl@{}}
-    \toprule
-    \textbf{Model} & \textbf{Backbone Architecture} & \textbf{Nom.} & \textbf{Active} & \textbf{Dead} & \textbf{Receptive Field} \\
-    \midrule
-    \texttt{B3\_MLP\_SeqMod} & 2-layer MLP ($128\to64$), 72-d summary & 18,049 & \textbf{18,049} & 0 & Global summary \\
-    \texttt{B4\_Pos1D\_SeqMod} & 3-layer Res-Conv1d ($k=3, h=64$), 0 edges & 56,194 & \textbf{56,194} & 0 & Single-strand 7\,nt \\
-    \texttt{M2\_ModGNN\_NoMod} & 3-layer R-GCN ($h=64$), node mods masked (PS merged into PO) & 80,770 & \textbf{67,778} & 12,992 & 3-hop duplex \\
-    \texttt{M3\_ModGNN\_NoCrossEdge} & 3-layer R-GCN ($h=64$), cross-edges masked & 80,770 & \textbf{56,194} & 24,576 & 7\,nt (= \texttt{B4}) \\
-    \texttt{M1\_ModGNN\_Full} & 3-layer R-GCN ($h=64$), all 4 relations & 80,770 & \textbf{80,770} & 0 & 3-hop ($+24{,}576$) \\
-    \bottomrule
-  \end{tabularx}
-\end{table}
-
-% =========================================================================
-\section*{Supplementary Note S2: Complete Proofs and Design Intuition}
-% =========================================================================
-Notation follows the main text and the unified mathematical compendium (\texttt{MATHEMATICAL\_\allowbreak FRAMEWORK\_\allowbreak UNIFIED\_\allowbreak 20261224.md} in \texttt{MatFaye/lab}, which also collects extended derivations and worked boundary examples).
-
 \paragraph{Design Intuition for Gate 1.}
-Concretely, each patent acts as a laboratory and each dose as an assay condition. If two groups of patents never share a dose, a difference in readout between the groups could reflect either the patents or the doses, and the design cannot tell them apart ($K \ge 2$, Theorem~\ref{thm:conn}). The feature-absorption boundary adds that a connected graph is still not enough when a source-specific protocol is fully captured by the sequence or chemistry features. Theorem~\ref{thm:resist} concerns how the groups are connected: a minimal bridge is used up entirely in aligning the two groups, so its fitted value matches the observed cell mean and nothing remains to test additivity. Spending the same budget on a loop gives two separate routes between the groups that disagree in expectation whenever the interaction projects onto the cycle space. Theorems~\ref{thm:bridge} and~\ref{thm:ftest} thus separate two budgets: identifiability costs $K-1$ anchor cells (cut edges with $h_e = 1$ and no power beyond size $\alpha$ against bridge-confined non-additivity when the test exists; Corollary~\ref{cor:blind}), while each further cell inside a connected component raises $q$ by one and adds one degree of freedom to the cycle-space test.
+Concretely, each patent acts as a laboratory and each dose as an assay condition. If two groups of patents never share a dose, a difference in readout between the groups could reflect either the patents or the doses, and the design cannot tell them apart ($K \ge 2$, Theorem~\ref{thm:conn}). The feature-absorption boundary adds that a connected graph is still not enough when a source-specific protocol is fully captured by the sequence or chemistry features. Theorem~\ref{thm:resist} concerns how the groups are connected: a minimal bridge is used up entirely in aligning the two groups, so its fitted value matches the observed cell mean and nothing remains to test additivity. Spending the same budget on a loop gives two separate routes between the groups that disagree in expectation whenever the interaction projects onto the cycle space. Theorems~\ref{thm:bridge} and~\ref{thm:ftest} thus separate two budgets: when a feasible spanning tree exists, identifiability costs $K-1$ anchor cells (cut edges with $h_e = 1$ and no power beyond size $\alpha$ against bridge-confined non-additivity when the test exists; Corollary~\ref{cor:blind}), while each further cell inside a connected component raises $q$ by one and adds one degree of freedom to the cycle-space test.
 
 \subsection*{S2.1 Proof of Theorem~\ref{thm:conn} (Connectedness and Gauge Invariance)}
 \emph{Restatement.} Under $y_{ijk} = \alpha_i + \beta_j + \varepsilon_{ijk}$ ($y = D\theta + \varepsilon$, $\theta = (\alpha^\top,\beta^\top)^\top$) on $G_{\mathrm{sc}} = (I \sqcup J, E)$ with $K$ connected components, $\dim\ker(D) = K$, and every pairwise contrast $\alpha_i - \alpha_{i'}$ and $\beta_j - \beta_{j'}$ is linearly estimable iff $K = 1$.
@@ -659,13 +504,13 @@ The second term equals $-\Delta_{\mathrm{macro}}$ (since $\sum_g n_g = N$) and t
 \]
 
 \subsection*{S2.8 Proof of Theorem~\ref{thm:bridge} (Minimum Anchor Budget for Full Identifiability)}
-\emph{Restatement.} Adding $m$ cells to a graph $G_{\mathrm{sc}}$ with $K$ components, each containing an observed cell, leaves $K' \ge \max(1, K-m)$ components; all pairwise contrasts are estimable exactly when $K' = 1$, which requires $m \ge K-1$ and is achieved by $K-1$ anchors along any spanning tree of the components; every anchor of a minimum set is a cut edge, so $q' = q$.
+\emph{Restatement.} Adding $m$ cells to a graph $G_{\mathrm{sc}}$ with $K$ components, each containing an observed cell, leaves $K' \ge \max(1, K-m)$ components; all pairwise contrasts are estimable exactly when $K' = 1$, which requires $m \ge K-1$. A jointly feasible spanning tree of the components achieves this bound with $K-1$ anchors. Every anchor of a minimum set is a cut edge, so $q' = q$.
 
 \emph{Proof.} Let $V = |I| + |J|$ and $v = (\mathbf{1}_I^\top, -\mathbf{1}_J^\top)^\top$. (a) \emph{Lower bound.} A new cell $(i,j)$ merges the components of $i$ and $j$ if they differ and changes no other component, so each anchor lowers the component count by at most one, and $m$ anchors leave $K' \ge \max(1, K-m)$ components. For the augmented design $D'$, Theorem~\ref{thm:conn} gives $\dim\ker(D') = K'$, and $v \in \ker(D')$ because $(\alpha_i + 1) + (\beta_j - 1) = \alpha_i + \beta_j$ on every cell. The estimable functionals $\operatorname{row}(D') = \ker(D')^\perp$ therefore form a subspace of dimension $V - K'$ inside the gauge-invariant space $v^\perp$ of dimension $V - 1$, with codimension $K' - 1 \ge \max(0, K-1-m)$. Every pairwise source contrast $e_i - e_{i'}$ and condition contrast $e_j - e_{j'}$ lies in $v^\perp$, and by Theorem~\ref{thm:conn} all of them are estimable if and only if $K' = 1$, which requires $m \ge K-1$.
 
-(b) \emph{Sufficiency.} Each component $c$ contains an observed cell and hence a source $i_c \in I_c$ and a condition $j_c \in J_c$. Let $\mathcal{T}$ be any spanning tree on the component labels $\{1,\dots,K\}$, and for each tree edge $\{c, c'\}$ add the anchor $(i_c, j_{c'})$. Adding the anchors one at a time, the current components correspond to the components of the partial forest on $\{1,\dots,K\}$; because $\mathcal{T}$ is acyclic, each new anchor joins two different current components. After $K-1$ anchors a single component remains, so $K' = 1$.
+(b) \emph{Sufficiency with feasibility constraints.} Contract the original connected components. For each pair of components join them in the candidate graph if an admissible source--condition cell can link them. If this graph is disconnected, no subset of the admissible cells can connect it. Otherwise take a spanning tree and choose one feasible cell for each tree edge. In any order, each addition joins distinct components of the partial forest. Thus $K-1$ additions suffice. This argument assumes that the selected cells are jointly feasible and that the original vertices are fixed.
 
-(c) \emph{Minimum anchors are cut edges.} Let $\mathcal{A}$ be any set of $K-1$ anchors with $K' = 1$. Deleting one anchor $a \in \mathcal{A}$ leaves the original graph plus $K-2$ anchors, which by (a) has at least two components, so $a$ is a cut edge of the augmented graph. Anchors join existing vertices, so $q' = (E + K - 1) - V + 1 = E - V + K = q$. By Supplementary Note~S2.3(iii) each such anchor has $h_e = 1$ and zero exact WLS residual, and by Corollary~\ref{cor:blind} it adds no power against non-additivity. Conversely, a cell added inside an already connected component raises $E$ by one without changing $K$, and so raises $q$ by exactly one. \hfill $\square$
+(c) \emph{Minimum anchors are cut edges.} Let $\mathcal{A}$ be any set of $K-1$ anchors with $K' = 1$. Deleting one anchor $a \in \mathcal{A}$ leaves the original graph plus $K-2$ anchors, which by (a) has at least two components, so $a$ is a cut edge of the augmented graph. Anchors join existing vertices, so $q' = (E + K - 1) - V + 1 = E - V + K = q$. By Supplementary Note~S2.3(iii) each such anchor has $h_e = 1$ and zero exact WLS residual, and by Corollary~\ref{cor:blind} it provides no power beyond size against departures supported only on these cut edges. Conversely, a cell added inside an already connected component raises $E$ by one without changing $K$, and so raises $q$ by exactly one. \hfill $\square$
 
 \subsection*{S2.9 Proof of Theorem~\ref{thm:ftest} and Corollary~\ref{cor:blind} (Exact Weighted Cycle-Space $F$-Test and Cut-Edge Blindness)}
 \emph{Restatement.} Under $y_{ek} = (B\phi)_e + \eta_e + \varepsilon_{ek}$ with Gaussian errors and arbitrary $n_e \ge 1$, $Q_W = I_E - W^{1/2}BL^+B^\top W^{1/2}$ has rank $q$, $T_W \sim \chi^2_q(\lambda_W)$, $F_W \sim F_{q,\,N-E}(\lambda_W)$ when $N > E$, and $\lambda_W = 0$ if and only if $\eta \in \operatorname{col}(B)$, in particular whenever $\eta$ is supported on cut edges.
@@ -704,7 +549,7 @@ Table checks and unit tests run on CPU from the public repository (\url{https://
 \begingroup\raggedright
 \begin{enumerate}
   \item \textbf{Clone and install:} \texttt{git clone https://github.com/MatFaye/lab.git \&\& cd lab \&\&\allowbreak\ pip install -r requirements.txt}
-  \item \textbf{Verify 879 displayed numerical entries:} \texttt{make verify} (runs \texttt{methods/\allowbreak multi-source-regression/\allowbreak reviewer/\allowbreak verify\_tables.py -{}-strict}; expected final line: \texttt{879/879 numerical entries matched}).
+  \item \textbf{Verify the numerical summaries:} \texttt{make verify} (runs \texttt{methods/\allowbreak multi-source-regression/\allowbreak reviewer/\allowbreak verify\_tables.py -{}-strict}; checks 879 historical entries, then runs \texttt{verify\_arm\_c.py} on the rebuilt summary).
   \item \textbf{Run all 315 unit tests:} \texttt{make test} (runs \texttt{pytest -q} on \texttt{sap\_evaluator}, \texttt{tabular-audit}, and \texttt{sirna-audit} in turn; expected: \texttt{200 passed}, \texttt{63 passed}, \texttt{52 passed}).
   \item \textbf{Reusable CLI entry points:}
     \begin{itemize}
@@ -724,10 +569,12 @@ bench-audit rankings preds.csv --model-col model --seed-col seed \
 \end{verbatim}
 \noindent Each reversal record compares row weighting with one alternative for MAE or MedAE. For Table~\ref{tab:all5_ranks}, Notebook~05 uses the \texttt{bench\_audit} Python API, filters Track~1, compares all three MAE orders and counts each reversing pair once. With the three references included, $14/28$ pairs change order, $6$ involving \texttt{M1}. The concentration of reversals around \texttt{M1} thus depends on the candidate set. Notebook~05 checks the frozen scores, not the repaired runs or confidence intervals. The optional \texttt{make notebooks} target runs all five notebooks separately from \texttt{make all} (see \texttt{REPRODUCIBILITY.md}).
 
-\noindent\textbf{Scope and checkpoint note.} \texttt{make verify} reconciles the 879 selected numerical entries against the archived evaluation outputs, and \texttt{make test} exercises the released software; neither re-runs the GPU training grids. The archive \texttt{stage5\_oof\_predictions.csv.gz} contains 2,989,248 predictions across two tracks, including 2,802,420 neural predictions and 186,828 from \texttt{B0}--\texttt{B2}. Track~1 contributes 1,494,624 rows. Training code and split rosters are public. Binary checkpoints are excluded. To target the historical panel, use the 31,138-row roster described in Note~S1.1 and the runners in \texttt{stage5\_top\_tier/README.md}. The $\le 0.0246\text{ pp}$ agreement applies only to 135 matched Track~1 fits of \texttt{M1}, \texttt{M2} and \texttt{B4} on RTX~4080 CUDA.
+\noindent\textbf{Scope and checkpoint note.} \texttt{make verify} reconciles the 879 selected numerical entries against the archived evaluation outputs, and \texttt{make test} exercises the released software; neither re-runs the GPU training grids. The historical archive \texttt{stage5\_oof\_predictions.csv.gz} contains 2,989,248 predictions across two tracks, including 2,802,420 neural predictions and 186,828 from \texttt{B0}--\texttt{B2}. Track~1 contributes 1,494,624 rows. Historical training code and outer split rosters are public. Binary checkpoints are excluded. To target the historical panel, use the 31,138-row roster described in Note~S1.1 and the runners in \texttt{stage5\_top\_tier/README.md}. The $\le 0.0246\text{ pp}$ agreement applies only to 135 matched Track~1 fits of \texttt{M1}, \texttt{M2} and \texttt{B4} on RTX~4080 CUDA.
 
+\paragraph{Rebuilding the selection paths.}
+From \texttt{methods/multi-source-regression}, run \texttt{python reviewer/verify\_arm\_c.py}. The input is \texttt{reviewer/arm\_c\_summary.json}. The optional \texttt{-{}-oof} argument checks a separately supplied row-level export against its reported digest and replays scores. This export is not required for the summary-level checks.
 \paragraph{Software and editorial assistance.}
-The tools disclosed in the Acknowledgements assisted with code implementation, tests, consistency checks and language correction. The CPU workflow checks table identifiers, numerical transcriptions and figure references (Figure~\ref{fig:provenance} separates external raw inputs and GPU grids from hash-verified archived outputs and one-command CPU verification). The pre-lock command and the public outer-roster replay are separate checks. Neither reconstructs unobserved training assignments. OpenAI Codex also assisted with the post hoc Ridge sensitivity code and execution, the consistency review of the manuscript and editing the reporting of these results, the ordering and decision criteria, the pair-count replay, and the workflow diagrams.
+The tools disclosed in the Acknowledgements assisted with code implementation, tests, consistency checks and language correction. The CPU workflow checks table identifiers, numerical transcriptions and figure references (Figure~\ref{fig:provenance} separates external raw inputs and GPU grids from hash-verified archived outputs and one-command CPU verification). The pre-lock command and the public outer-roster replay are separate checks. Neither reconstructs unobserved training assignments. OpenAI Codex also assisted with the post hoc Ridge sensitivity code and execution, the consistency review of the manuscript and editing the reporting of these results, the ordering and decision criteria, the pair-count replay, manuscript restructuring and drafting, the selection-boundary calculations, and the diagrams.
 
 \begin{figure}[ht]
   \centering
@@ -772,7 +619,7 @@ SHA-256 manifest};
 \hdr{.25}{7.91}{white}{3 \quad CPU verification tasks}
 \node[anchor=east,text=white] at (16.25,7.91){\texttt{make all} \quad No retraining};
 \foreach \xx/\titletext/\lineone/\linetwo in {
-0/verify/879 selected values/39 + 270 files,
+0/verify/879 historical values/39 + 270 files,
 4.2/test/315 unit tests/3 packages,
 8.4/replay-oof/450 OOF cells/2 primary contrasts,
 12.6/verify-pdf/Prose and labels/Vector PDF rebuild}{
@@ -784,7 +631,7 @@ SHA-256 manifest};
 \end{scope}}
 \midtext{8.25}{10.95}{Ink}{The OOF replay checks archived predictions and outer test assignments. It does not certify training.}
 \end{tikzpicture}
-  \caption{\textbf{From archived predictions to CPU checks.} The four \texttt{make} targets use archived evidence or package tests. Table~\ref{tab:claim_ledger} maps claims to inputs. Notebook~05 separately replays the ranking audit using \texttt{bench-audit}.}
+  \caption{\textbf{Historical panel and CPU checks.} The four \texttt{make} targets use archived evidence or package tests. Table~\ref{tab:claim_ledger} maps claims to inputs. Notebook~05 separately replays the ranking audit using \texttt{bench-audit}.}
   \label{fig:provenance}
   \par{\raggedright\footnotesize\textbf{Alt text:} Historical training supplies predictions, split records and diagnostics. Local checks cover the tables, packages, frozen predictions and PDF.\par}
 \end{figure}
@@ -1047,7 +894,7 @@ A companion nine-point audit across all 59 \texttt{S5\_mod} patents and Zenodo v
   \scriptsize
   \setlength{\tabcolsep}{3.0pt}
   \renewcommand{\thetable}{S13}
-  \caption{\textbf{Post-Hoc Input-Representation and Deduplication Sensitivity Audit on Track~1 (\texttt{CMsiRNAdb}, $N=31{,}138$, 1,253 15-mer clusters, initial 315 RTX~4080 fits before the B3 extension)} (strictly post hoc exploratory; locked pre-unblinding \texttt{v1.2.2} outputs remain unmodified; source \texttt{ae2\_\allowbreak posthoc\_\allowbreak sensitivity\_\allowbreak 4080.json}, archiving all 45 families in \texttt{per\_family\_delta\_pp}). Arm~A fixes Bug~\#1 (\texttt{ModMapper}-first base parsing, restoring singleton \texttt{FAM\_10} from $10/19$ to $18/19$ Watson--Crick pairs + 1 Abasic) and Bug~\#2 (27-nt slots + 2D antiparallel alignment, cutting rows with $<15$ Watson--Crick pairs from $1{,}917$ to $56$ and improving $1{,}882/31{,}138$ [$6.04\%$] rows by $\ge 2$ pairs, led by $1{,}605$ rows in \texttt{FAM\_06}) on locked $y$; cross-edge-free \texttt{B4}/\texttt{M3} serve as descriptive references (see Section~\ref{sec:res_forensics}). Arm~B additionally replaces raw-TSV first-row-wins deduplication ($854/1{,}316 = 64.9\%$ order-dependent conflict groups; 3,421 adjacent \texttt{ID} inversions) with order-invariant \texttt{ukey} group-mean $y$ across \texttt{B4}, \texttt{M3}, and \texttt{M1} (\texttt{M2} not run in Arm~B). Intervals are exploratory paired marginal 97.5\% $t_{8,0.9875}$ intervals over nine prime seeds (Bonferroni simultaneous 95\% coverage applies only to a two-contrast family; negative favors \texttt{M1}); \texttt{EB} evaluates the shared \texttt{M1$-$B4} grid point $\hat\tau^2_{\mathrm{DL}}=0.051497$. Companion nine-point audit: 59/59 patents zero strand-orientation reversal (v2 mean $18.92\pm0.20/19$ WC); zero \texttt{mg/kg} leakage; \texttt{siRBench} 4,098/4,098 strictly 19-nt; strand-specific overlap is detailed in \texttt{reviewer/v127/overlap.csv}; 3 rows (5 strands) $>27\text{ nt}$ ($0.0096\%$) and 9 \texttt{Adenine} tokens ($0.029\%$).}
+  \caption{\textbf{Post-Hoc Input-Representation and Deduplication Sensitivity Audit on Track~1 (\texttt{CMsiRNAdb}, $N=31{,}138$, 1,253 15-mer clusters, initial 315 RTX~4080 fits before the B3 extension)} (strictly post hoc exploratory; locked pre-unblinding \texttt{v1.2.2} outputs remain unmodified; source \texttt{ae2\_\allowbreak posthoc\_\allowbreak sensitivity\_\allowbreak 4080.json}, archiving all 45 families in \texttt{per\_family\_delta\_pp}). Arm~A fixes Bug~\#1 (\texttt{ModMapper}-first base parsing, restoring singleton \texttt{FAM\_10} from $10/19$ to $18/19$ Watson--Crick pairs + 1 Abasic) and Bug~\#2 (27-nt slots + 2D antiparallel alignment, cutting rows with $<15$ Watson--Crick pairs from $1{,}917$ to $56$ and improving $1{,}882/31{,}138$ [$6.04\%$] rows by $\ge 2$ pairs, led by $1{,}605$ rows in \texttt{FAM\_06}) on locked $y$; cross-edge-free \texttt{B4}/\texttt{M3} serve as descriptive references (see Note~S5.6). Arm~B additionally replaces raw-TSV first-row-wins deduplication ($854/1{,}316 = 64.9\%$ order-dependent conflict groups; 3,421 adjacent \texttt{ID} inversions) with order-invariant \texttt{ukey} group-mean $y$ across \texttt{B4}, \texttt{M3}, and \texttt{M1} (\texttt{M2} not run in Arm~B). Intervals are exploratory paired marginal 97.5\% $t_{8,0.9875}$ intervals over nine prime seeds (Bonferroni simultaneous 95\% coverage applies only to a two-contrast family; negative favors \texttt{M1}); \texttt{EB} evaluates the shared \texttt{M1$-$B4} grid point $\hat\tau^2_{\mathrm{DL}}=0.051497$. Companion nine-point audit: 59/59 patents zero strand-orientation reversal (v2 mean $18.92\pm0.20/19$ WC); zero \texttt{mg/kg} leakage; \texttt{siRBench} 4,098/4,098 strictly 19-nt; strand-specific overlap is detailed in \texttt{reviewer/v127/overlap.csv}; 3 rows (5 strands) $>27\text{ nt}$ ($0.0096\%$) and 9 \texttt{Adenine} tokens ($0.029\%$).}
   \label{tab:ae2_posthoc}
   \begin{tabular}{@{}lrrrrrrr@{}}
     \toprule
@@ -1069,20 +916,20 @@ A companion nine-point audit across all 59 \texttt{S5\_mod} patents and Zenodo v
   \scriptsize
   \setlength{\tabcolsep}{3.2pt}
   \renewcommand{\thetable}{S14}
-  \caption{\textbf{Claim-to-artifact provenance.} The input manifest \texttt{reviewer/v127/manifest.csv} maps the keys below to repository paths and SHA-256 digests. The historical v1.2.2 DOI covers the original release, while the Zenodo concept DOI (\texttt{10.5281/zenodo.25621488}) and GitHub archive the subsequent CPU diagnostics and representation replay.}
+  \caption{\textbf{Provenance for the historical analyses.} The input manifest \texttt{reviewer/v127/manifest.csv} maps the keys below to repository paths and SHA-256 digests. The historical v1.2.2 DOI covers the original release, while the Zenodo concept DOI (\texttt{10.5281/zenodo.25621488}) and GitHub archive the subsequent CPU diagnostics and representation replay.}
   \label{tab:claim_ledger}
   \begin{tabularx}{\textwidth}{@{}lXlX@{}}
     \toprule
     Claim & Data and processing & Keys & Scope \\
     \midrule
     Gate 1 (S3--S5) & 13 targets, all doses and molar subset & G1--G4 & Graph audit and simulations. S5 uses known variances. \\
-    Gate 2 (1, S6--S7, S15) & Full export for cleaning, 31,139 for split audit & D1--D6 & Diagnostic. Split audit uses 20 matched seeds. \\
-    Gate 2 (1, S8, S15) & Windows 31,138, neural arms & N1--N2, L2 & Nine seeds. S15 also uses 270 fold files checked by \texttt{verify\_tables.py}. \\
-    Gate 3 (2--3, S1, S9) & Windows 31,138, 45 inferred families & L1--L5 & Two locked Track~1 contrasts. Post hoc counts (Notebook~05). Track~2 is secondary. \\
+    Gate 2 (S16, S6--S7, S15) & Full export for cleaning, 31,139 for split audit & D1--D6 & Diagnostic. Split audit uses 20 matched seeds. \\
+    Gate 2 (S16, S8, S15) & Windows 31,138, neural arms & N1--N2, L2 & Nine seeds. S15 also uses 270 fold files checked by \texttt{verify\_tables.py}. \\
+    Gate 3 (S17--S18, S1, S9) & Windows 31,138, 45 inferred families & L1--L5 & Two locked Track~1 contrasts. Post hoc counts (Notebook~05). Track~2 is secondary. \\
     S1.1 and Table S10 & 48-family reweighting and EB grid & W1--W3 & Exploratory, fixed predictions \\
-    Transfer (4, S11) & 4,094 disjoint v4 rows, original checkpoints & E1--E2 & SAP~\S12 subset plus exploratory B3 and M3 \\
+    Transfer (S19, S11) & 4,094 disjoint v4 rows, original checkpoints & E1--E2 & SAP~\S12 subset plus exploratory B3 and M3 \\
     External controls & LightGBM (S4.4) and 3,051 grouped baseline rows (S12) & X1--X2 & Exploratory controls \\
-    Replay (5, S13) & Revised parser, locked outcomes in A, group means in B & R1--R5 & Post hoc, five models in A and four in B \\
+    Replay (S20, S13) & Revised parser, locked outcomes in A, group means in B & R1--R5 & Post hoc, five models in A and four in B \\
     Input and split audit & Windows merge, original and revised parsing & P1--P4 & Conditional on archived splits \\
     \bottomrule
   \end{tabularx}
@@ -1118,6 +965,259 @@ A companion nine-point audit across all 59 \texttt{S5\_mod} patents and Zenodo v
     \bottomrule
   \end{tabular}
 \end{table}
+
+\clearpage
+\section*{Supplementary Note S5: Historical results and fixed-split sensitivities}
+These results document the original analysis and the intermediate repairs that kept its folds. The rebuilt comparisons appear in Note~S6. Numerical agreement with the locked fits establishes the reproducibility of specific scores on the original records. It cannot validate the representation used to construct those records.
+\subsection*{S5.1 Source--dose connectivity and simulations}
+\label{sec:res_gate1}
+
+Across all 13 clinical targets in \texttt{CMsiRNAdb}, 7/13 are disconnected ($K \ge 2$) under all-dosed observations (Supplementary Table~\ref{tab:anchors}). Harmonized molar filtering connects the pooled 13-target graph ($E=261, |I|=59, |J|=69, K=1, q=134$), yet 6/13 individual targets remain disconnected (e.g., \texttt{HSD17B13}, \texttt{AGT}). \texttt{PNPLA3} ($8\times16, E=30, K=2, q=8$ all-dosed) becomes connected after molar filtering ($4\times9, K=1, q=3$) solely because all four patents in its second component use non-molar doses and are dropped wholesale. By Theorem~\ref{thm:bridge}, five disconnected graphs have $K=2$ and two (\texttt{AGT}, \texttt{ANGPTL3}) have $K=3$, so nine targeted anchor cells are the algebraic minimum for connectivity, conditional on feasible and scientifically comparable cross-component cells (which may be infeasible across non-molar strata). Because minimum anchors are cut edges ($q'=q$), the cycle-space test, when defined, has power $\alpha$ against departures confined to them (Corollary~\ref{cor:blind}).
+
+In simulation we fixed an 18-observation bridging budget on \texttt{PNPLA3}'s real all-dosed topology across 200 Monte Carlo replicates (Figure~\ref{fig:gate1}; full metrics in Supplementary Table~\ref{tab:pnpla3}). A minimal spanning bridge (\texttt{Span\_Hub}, $\Delta q=0$) restores connectivity ($K:2\to1$) but pins leverage at $h_e = 1.0000$ with near-zero residuals ($0.0025\text{ pp}$ from $10^{-4}$ ridge regularization even at $\sigma_{\mathrm{int}}=6\text{ pp}$). Reallocating the same 18 observations into one redundant cycle (\texttt{CyclePlus1}, $\Delta q=+1$) lowers worst-case effective resistance by 9.0\% ($7.187 \to 6.538$) and bridge leverage to $h_e = 0.5540$, cuts misspecified source-offset MAE by 13.1\% ($\sigma_{\mathrm{int}}=3$) and 15.2\% ($\sigma_{\mathrm{int}}=6$), and raises residuals well above the additive-null baseline ($1.32 \to 2.47 / 4.25\text{ pp}$). Under the Theorem~\ref{thm:ftest} cycle-space $F_W$ test (Supplementary Table~\ref{tab:pnpla3}, lower block), minimal bridges remain blind to bridge-only non-additivity (rejection rate $0.030$), whereas redundant cycles reject at $0.175/0.430$ (\texttt{CyclePlus1}) and $0.275/0.545$ (\texttt{CyclePlus2}) at $\sigma_{\mathrm{int}}=3/6\text{ pp}$. Because bridging cells carry unmodeled batch random effects (inflating \texttt{CyclePlus2} null size to $0.105$), a post hoc known-variance diagonal GLS sensitivity ($V_e = 36/n_e$ original, $64/n_e$ independently batched bridging cells, zero cross-cell covariance; Supplementary Table~\ref{tab:pnpla3_gls} and Note~S4.1) restores calibrated null size ($0.040$--$0.050$), keeps minimal bridges blind ($0.030$), and confirms higher bridge-only power for \texttt{CyclePlus2} over \texttt{CyclePlus1} at $\sigma_{\mathrm{int}}=6\text{ pp}$ ($0.400$ vs.\ $0.290$).
+
+\begin{figure}[htbp]
+  \renewcommand{\thefigure}{S3}
+  \centering
+  \includegraphics[width=\textwidth]{fig2_gate1_pnpla3_bridging.pdf}
+  \caption{\textbf{Gate 1: Equal-Budget Bridging of the Disconnected All-Dosed \texttt{PNPLA3} Graph.} \textbf{A.} Source-offset MAE under equal-budget (18-observation) bridging at three interaction scales; $q$ is cycle rank and $h_e$ bridge leverage. \textbf{B.} Mean absolute bridge residual at $\sigma_{\mathrm{int}} = 6\text{ pp}$: minimal spanning bridges reflect only $10^{-4}$ ridge regularization (blind; Theorem~\ref{thm:resist}), whereas redundant cycles trigger residual alarms.}
+  \label{fig:gate1}
+  \par{\raggedright\footnotesize\textbf{Alt text:} At equal budget, redundant cycles expose discrepancies that single bridges absorb.\par}
+\end{figure}
+
+\subsection*{S5.2 Historical cleaning and deletion policies}
+\label{sec:res_gate2}
+
+\paragraph{Contamination Propagation (\texttt{S0}\,$\to$\,\texttt{S2}) and Purge Certificates.}
+Fitting 5-fold leave-patent-out Ridge ($\lambda=25$) on raw \texttt{S0} data (including the $-7{,}103{,}597\%$ outlier in \texttt{CN115176007A}) yields a full-support \texttt{S0} MedAE of $300.39\text{ pp}$. On the same 38,002 in-range rows, MedAE was $298.42\text{ pp}$ under \texttt{S0} and $22.32\text{ pp}$ under \texttt{S2}. Under \texttt{S0}, errors for 18,934/38,002 ($49.82\%$) exceeded $300.39\text{ pp}$ and those for 28,842 ($75.90\%$) exceeded $50\text{ pp}$ (0 rows $>200\text{ pp}$ under \texttt{S2}; fold tracing and a separate single-record deletion control in Supplementary Note~S4.2). Stratified duplicate forensics across all 43,078 raw rows separates broad antisense reuse (\texttt{K1}: 4,721 rows, $10.96\%$) from normalized six-field matches across filings (\texttt{K4}: 276 rows, $0.64\%$; Supplementary Table~\ref{tab:dups}). Under the original guide-overlap rule, all five Track~1 folds pass $G_{\mathrm{FC}}$ isolation certificates with zero excess purge: $P_{\min} = 34{,}406 \equiv \mathrm{RealizedPurge} = 34{,}406$ ($27.62\%$ of nominal development support).
+
+\paragraph{Comparison of deletion policies.}
+Table~\ref{tab:audit_3arm} and Figure~\ref{fig:gate2} report the fixed-test-set decomposition (\ref{eq:audit_decomp}):
+\begin{enumerate}\itemsep2pt
+  \item \textbf{Neural Family-Macro contrasts are inconclusive.} Across all three neural pairs (\texttt{M1$-$B4}, \texttt{B4$-$B3}, \texttt{M1$-$B3}; 9 seeds/arm), the interval for $\mathcal{B}_{\mathrm{matched}}$ spans zero (\texttt{M1$-$B4}: $+0.0381$, 97.5\% $t_8$ CI $[-0.9523, +1.0285]$). Seed SD was $0.91\text{ pp}$ for \texttt{Matched} and $0.36\text{ pp}$ for \texttt{Original}. From \texttt{Matched} to \texttt{Purged}, family-macro MAE rose by $0.7631\text{ pp}$ for \texttt{M1} and $0.7250\text{ pp}$ for \texttt{B4} (Supplementary Table~\ref{tab:gate2_abs}). The two increases largely cancel in the contrast. The interval leaves the direction of the shift uncertain and does not establish that overlap is irrelevant (Table~\ref{tab:audit_3arm}).
+  \item \textbf{Some secondary intervals exclude zero.} Under Row-Weighted MAE and MedAE, overlap-targeted removal shifts \texttt{M1$-$B4} by $-0.5972$ $[-1.0693,-0.1252]$ and $-0.6935$ $[-1.0561,-0.3310]$ (reversing MedAE from $+0.2629$ to $-0.2068\text{ pp}$), and shifts \texttt{M1$-$B3} MedAE by $-0.9641$ $[-1.7260,-0.2023]$.
+  \item \textbf{Direction depends on contrast type, deletion granularity, and estimand.} For deterministic Ridge \texttt{B2$-$B1} (20 matched seeds), overlap-targeted removal shifts all three metrics significantly \emph{positive} (Family-Macro 20-seed $t_{19}$ 95\% CI $+0.4777$ $[+0.4010, +0.5543]$; Supplementary Table~\ref{tab:ridge_t19}), reversing Row-Weighted MAE from $-0.1362$ to $+0.3994\text{ pp}$ (77.8\% from non-overlapping test rows via global refitting; whole-cluster deletion reduces the Family-Macro shift to $+0.0307\text{ pp}$, Supplementary Note~S4.2). Because model class and contrast type are confounded between Ridge and neural comparisons, purge-induced bias in the neural regime remains under-identified; our strongest Gate~2 evidence is the exact $P_{\min}$ certificate, the 49.82\% contamination propagation, and the deterministic Ridge sign reversal.
+\end{enumerate}
+
+\begin{table}[htbp]
+  \renewcommand{\thetable}{S16}
+  \centering
+  \scriptsize
+  \setlength{\tabcolsep}{1.5pt}
+  \caption{\textbf{Gate 2: Fixed-test-set comparisons of three deletion policies.} Ridge (\texttt{B2$-$B1}, 20 matched seeds) ran on the 31,139-row Linux roster; neural contrasts (9 prime seeds/arm; 97.5\% marginal $t_8$ CIs using $t_{8,0.9875}=2.7515236$, not multiplicity-adjusted across the nine contrasts) ran on the 31,138-row Windows roster (differing by 1 \texttt{PNPLA3}/\texttt{FAM\_12} row; Supplementary Note~S1.1). Notation maps to Eq.~(\ref{eq:audit_decomp}) as $\Delta_0 \equiv \Delta_{\mathrm{orig}}$, $\Delta_m \equiv \bar\Delta_{\mathrm{matched}}$, $\Delta_1 \equiv \Delta_{\mathrm{purged}}$, $\mathcal{B}_{\mathrm{p}} \equiv \mathcal{B}_{\mathrm{purge}}$, $\mathcal{B}_{\mathrm{matched}} = \Delta_{\mathrm{purged}} - \bar\Delta_{\mathrm{matched}}$, and $\mathcal{B}_{\mathrm{s}} \equiv \mathcal{B}_{\mathrm{size}}$. For $\mathcal{B}_{\mathrm{matched}}$, brackets give neural intervals and $\pm$ gives the Ridge seed SD (Ridge intervals in Supplementary Table~\ref{tab:ridge_t19}).}
+  \label{tab:audit_3arm}
+  \begin{tabular}{@{}llrrrrlr@{}}
+    \toprule
+    \textbf{Contrast} & \textbf{Metric} & \texttt{Orig} $\Delta_0$ & \texttt{Match} $\Delta_m$ & \texttt{Purg} $\Delta_1$ & $\mathcal{B}_{\mathrm{p}}$ & $\mathcal{B}_{\mathrm{matched}}$ \textbf{(CI or SD)} & $\mathcal{B}_{\mathrm{s}}$ \\
+    \midrule
+    Ridge \texttt{B2$-$B1} & Fam-Macro & $-1.8254$ & $-1.5540\pm0.1638$ & $-1.0763$ & $+0.7491$ & $\mathbf{+0.4777\pm0.1638}$ & $+0.2714$ \\
+    Ridge \texttt{B2$-$B1} & Row-Wtd & $-0.1362$ & $-0.1065\pm0.0657$ & $\mathbf{+0.3994}$ & $+0.5356$ & $\mathbf{+0.5060\pm0.0657}$ & $+0.0296$ \\
+    Ridge \texttt{B2$-$B1} & MedAE & $-1.8977$ & $-1.8392\pm0.0858$ & $-0.8983$ & $+0.9994$ & $\mathbf{+0.9409\pm0.0858}$ & $+0.0586$ \\
+    \midrule
+    \texttt{M1$-$B4} & Fam-Macro & $+1.3142\pm0.3641$ & $+1.0976\pm0.9131$ & $+1.1357\pm0.5963$ & $-0.1784$ & $+0.0381$ $[-0.9523, +1.0285]$ & $-0.2165$ \\
+    \texttt{M1$-$B4} & Row-Wtd & $+0.5130\pm0.5147$ & $+0.7521\pm0.3465$ & $+0.1549\pm0.7504$ & $-0.3582$ & $\mathbf{-0.5972}$ $[-1.0693, -0.1252]$ & $+0.2390$ \\
+    \texttt{M1$-$B4} & MedAE & $+0.2629\pm0.8527$ & $+0.4867\pm0.5093$ & $\mathbf{-0.2068\pm0.7617}$ & $-0.4697$ & $\mathbf{-0.6935}$ $[-1.0561, -0.3310]$ & $+0.2238$ \\
+    \texttt{B4$-$B3} & Fam-Macro & $+1.4839\pm0.9084$ & $+1.1300\pm0.5836$ & $+0.9108\pm0.6572$ & $-0.5731$ & $-0.2193$ $[-1.0797, +0.6411]$ & $-0.3538$ \\
+    \texttt{B4$-$B3} & Row-Wtd & $+0.7342\pm0.7655$ & $+0.6447\pm0.8284$ & $+0.4347\pm0.4587$ & $-0.2995$ & $-0.2100$ $[-0.9165, +0.4965]$ & $-0.0895$ \\
+    \texttt{B4$-$B3} & MedAE & $+0.6403\pm0.7713$ & $+0.5132\pm0.7906$ & $+0.2426\pm0.4341$ & $-0.3977$ & $-0.2706$ $[-0.7490, +0.2078]$ & $-0.1271$ \\
+    \texttt{M1$-$B3} & Fam-Macro & $+2.7980\pm0.8260$ & $+2.2277\pm0.4941$ & $+2.0465\pm0.4972$ & $-0.7515$ & $-0.1812$ $[-0.8810, +0.5186]$ & $-0.5704$ \\
+    \texttt{M1$-$B3} & Row-Wtd & $+1.2473\pm0.4605$ & $+1.3968\pm0.6012$ & $+0.5895\pm0.6419$ & $-0.6577$ & $-0.8072$ $[-1.6552, +0.0408]$ & $+0.1495$ \\
+    \texttt{M1$-$B3} & MedAE & $+0.9032\pm0.5114$ & $+0.9999\pm0.4862$ & $+0.0358\pm0.5752$ & $-0.8674$ & $\mathbf{-0.9641}$ $[-1.7260, -0.2023]$ & $+0.0967$ \\
+    \bottomrule
+  \end{tabular}
+\end{table}
+
+\begin{figure}[htbp]
+  \renewcommand{\thefigure}{S4}
+  \centering
+  \includegraphics[width=0.85\textwidth]{fig3_gate2_overlap_shift.pdf}
+  \caption{\textbf{Gate 2: Incremental Overlap-Removal Shift on a Fixed Test Set.} $\mathcal{B}_{\mathrm{matched}} = \Delta_{\mathrm{purged}} - \bar\Delta_{\mathrm{matched}}$ (Eq.~\ref{eq:audit_decomp}) for Ridge (20-seed $t_{19}$ 95\% CIs; Supplementary Table~\ref{tab:ridge_t19}) and selected neural contrasts (primary \texttt{M1$-$B4} plus \texttt{M1$-$B3} MedAE; exploratory 97.5\% marginal $t_8$ CIs across 9 seeds; all nine neural contrasts in Table~\ref{tab:audit_3arm}).}
+  \label{fig:gate2}
+  \par{\raggedright\footnotesize\textbf{Alt text:} Overlap removal shifts Ridge contrasts upward. Neural shifts vary by metric and model pair.\par}
+\end{figure}
+
+\subsection*{S5.3 Original family-weighted comparisons}
+\label{sec:res_gate3}
+
+All 450 scheduled historical fits yielded finite predictions, and all five Track~1 folds passed the original isolation checks. Under Equal-Family weighting across 45 families (Table~\ref{tab:gate3}), \texttt{M1\_ModGNN\_Full} ($24.626\pm0.373\text{ pp}$) exceeds \texttt{B4\_Pos1D\_SeqMod} ($23.491\pm0.497$) by $+1.1357\text{ pp}$ (simultaneous 95\% CI $[+0.5888, +1.6826]$) and \texttt{M3\_ModGNN\_NoCrossEdge} (matched to \texttt{B4} in active parameters) ($23.544\pm0.448$) by $+1.0820\text{ pp}$ ($[+0.5828, +1.5811]$). Both lower limits clear the $+0.50\text{ pp}$ margin, establishing \texttt{MATERIAL\_INFERIORITY} conditionally on the executed 31,138-row benchmark $d_j(H)$ and split certificates (48-family reweighting lowers the bounds to $+0.4851$ and $+0.4322\text{ pp}$; Supplementary Note~S1.1). \texttt{B3\_MLP\_SeqMod} achieved the lowest Family-Macro MAE ($22.580\pm0.438$), while \texttt{M1$-$M2} ($+0.0357$, $[-0.515, +0.587]$) was inconclusive. By design, the five models operate in a tightly bunched, low-signal regime ($22.58$--$24.63\text{ pp}$ vs.\ $27.62\text{ pp}$ for \texttt{B0\_ConstMedian}; Track~2 and per-seed tables in Supplementary Tables~\ref{tab:track2_s1} and~\ref{tab:seeds}).
+
+\emph{Pairwise order.} Within a fixed candidate set, a strict ranking survives reweighting exactly when every pair retains its order. In a post hoc count under the original parser (Table~\ref{tab:all5_ranks}), $5/10$ distinct pairs changed order across the three MAE weightings. All $4$ comparisons involving \texttt{M1} changed, compared with only $1/6$ among the remaining models (\texttt{B4} versus \texttt{M3}). Report which pairs change alongside any change of leader.
+\par \emph{Candidate set.} Adding single-run references \texttt{B0}--\texttt{B2} moves \texttt{M1} from 5/4/1 of five to 6/5/1 of eight (family/row/cluster) without changing any original pairwise contrast. Among five eligible third-party \texttt{siRBench} predictors, the MAE leader survives reweighting even though second and third place swap (Supplementary Table~\ref{tab:sirbench_thirdparty}).
+\paragraph{When does the order survive reweighting?}
+Equation~(\ref{eq:cov_identity}) holds to $0.0000\text{ pp}$ for the audited contrasts. For deterministic Ridge (\texttt{B2$-$B1}), the shift $c=+2.1092\text{ pp}$ exceeds the magnitude of the original gap and reverses the order ($-1.6803\to +0.4289\text{ pp}$). For \texttt{M1$-$B4}, the shift $c=-0.981\text{ pp}$ offsets 86.4\% of the gap without reversing it (Figure~\ref{fig:gate3}B, same 90 frozen Track~1 fits).
+\par Equal-Family MAE gives $+1.136\text{ pp}$ $[+0.589,+1.683]$. The lower limit exceeds the $+0.50\text{ pp}$ margin. Under Equal-Row MAE, \texttt{B4} still has lower error, but the contrast is $+0.155\text{ pp}$ $[-0.533,+0.843]$. Under Equal-Cluster MAE, \texttt{M1} has lower error ($-0.508\text{ pp}$ $[-0.901,-0.115]$). This interval excludes zero but straddles $-0.50\text{ pp}$. Both sensitivity intervals are inconclusive under the prespecified margin. Row MedAE gives $-0.207\text{ pp}$. With the original parser, \texttt{M1} ranks fifth, fourth and first under the three MAE weightings, respectively (Table~\ref{tab:all5_ranks}).
+
+\paragraph{Four-Interval Uncertainty Comparison (Owen Guardrail).}
+All four intervals use the same frozen Track~1 predictions and do not estimate performance after refitting on new families. For \texttt{M1$-$B4} (20,000 draws per bootstrap, Figure~\ref{fig:gate3}A), conditional training uncertainty ($t_8$ width $1.094\text{ pp}$; seed-only bootstrap $0.731\text{ pp}$) is dwarfed by evaluation-population uncertainty: family-only bootstrap width ($3.469\text{ pp}$, $[-0.322, +3.147]$) is $4.74\times$ the seed-only width and $93.5\%$ of the crossed pigeonhole bootstrap width ($3.709\text{ pp}$, $[-0.433, +3.277]$). These are width ratios, not an additive variance decomposition.
+
+\begin{table}[htbp]
+  \renewcommand{\thetable}{S17}
+  \centering
+  \scriptsize
+  \setlength{\tabcolsep}{6pt}
+  \caption{\textbf{Gate 3: Track 1 Rankings Under the Original Parser} (mean MAE in pp and rank out of 5 across 9 seeds; identical 225 frozen Track~1 fits across five models and five folds from \texttt{sap\_unblinded\_analysis.json}). See Table~\ref{tab:locked_vs_repaired} for the post hoc repair.}
+  \label{tab:all5_ranks}
+  \begin{tabular}{@{}lrrr@{}}
+    \toprule
+    \textbf{Neural Model} & \textbf{Equal-Family MAE (Rank)} & \textbf{Equal-Row MAE (Rank)} & \textbf{Equal-Cluster MAE (Rank)} \\
+    \midrule
+    \texttt{B3\_MLP\_SeqMod} & $\mathbf{22.580}$ (1) & $\mathbf{24.137}$ (1) & $24.344$ (2) \\
+    \texttt{B4\_Pos1D\_SeqMod} & $23.491$ (2) & $24.572$ (2) & $24.610$ (4) \\
+    \texttt{M3\_ModGNN\_NoCrossEdge} & $23.544$ (3) & $24.692$ (3) & $24.484$ (3) \\
+    \texttt{M2\_ModGNN\_NoMod} & $24.591$ (4) & $24.797$ (5) & $25.166$ (5) \\
+    \texttt{M1\_ModGNN\_Full} & $24.626$ (\textbf{5}) & $24.727$ (4) & $\mathbf{24.102}$ (\textbf{1}) \\
+    \bottomrule
+  \end{tabular}
+\end{table}
+
+\begin{table}[htbp]
+  \renewcommand{\thetable}{S18}
+  \centering
+  \scriptsize
+  \setlength{\tabcolsep}{2.4pt}
+  \caption{\textbf{Gate 3: Locked Track 1 Confirmatory Contrasts, Alternative Weighting Targets, and 4-Interval Widths} (\texttt{sap\_unblinded\_analysis.json} and \texttt{sap\_report.json}, MedAE is the paired per-seed MedAE contrast; widths computed before rounding; 450/450 finite runs; 97.5\% marginal $t_8$ intervals give Bonferroni simultaneous 95\% coverage for the two primary Equal-Family contrasts only). The deterministic Ridge row (\texttt{B2$-$B1}) comes from the 31,138-row Windows Track~1 roster (\texttt{diagnostics\_summary.json}, 34,406 purged positions) and therefore differs from the 31,139-row Linux fixed-$\lambda$ Exp.~1 purged arm in Table~\ref{tab:audit_3arm} ($-1.0763$ / $+0.3994\text{ pp}$).}
+  \label{tab:gate3}
+  \begin{tabular}{@{}lrrrrl@{}}
+    \toprule
+    \textbf{Contrast} & \textbf{Fam-Macro (97.5\% $t_8$)} & \textbf{Row} & \textbf{Cluster-Macro} & \textbf{MedAE} & \textbf{Seed / Fam / Cross Widths} \\
+    \midrule
+    \texttt{M1$-$B4} (Primary) & $\mathbf{+1.1357}$ $[+0.5888, +1.6826]$ & $+0.1549$ & $-0.508$ $[-0.901,-0.115]$ & $-0.2068$ & $0.731$ / $3.469$ ($4.74\times$) / $3.709$ \\
+    \texttt{M1$-$M3} (Primary) & $\mathbf{+1.0820}$ $[+0.5828, +1.5811]$ & $+0.0346$ & --- & $-0.3666$ & $0.668$ / $2.710$ ($4.06\times$) / $2.952$ \\
+    \texttt{M1$-$B3} (Secondary) & $+2.0465$ $[+1.5905, +2.5025]$ & $+0.5895$ & --- & $+0.0358$ & Crossed $[+0.1992, +4.4978]$ \\
+    \texttt{M1$-$M2} (Secondary) & $+0.0357$ $[-0.5152, +0.5867]$ & --- & --- & --- & Inconclusive (T2: $-0.930$) \\
+    \texttt{B2$-$B1} (Det.\ Ridge) & $-1.6803$ (0 seed noise) & $\mathbf{+0.4289}$ & --- & --- & $\operatorname{Cov}_G(n_g, d_g)/\bar n = +2.1092\text{ pp}$ \\
+    \bottomrule
+  \end{tabular}
+\end{table}
+
+\begin{figure}[htbp]
+  \renewcommand{\thefigure}{S5}
+  \centering
+  \includegraphics[width=\textwidth]{fig4_estimand_and_4intervals.pdf}
+  \caption{\textbf{Gate 3 Uncertainty Anatomy and Estimand Reversal.} \textbf{A.} Four-interval forest plot comparing conditional seed uncertainty (simultaneous $t_8$ and seed-only bootstrap) against family-level and crossed resampling; $w$ is interval width (pp), shaded band is $\pm0.50\text{ pp}$, dashed line marks $+0.50\text{ pp}$. \textbf{B.} Same 90 frozen Track~1 fits with the original parser for \texttt{M1$-$B4} under different weighting targets and single-family deletion.}
+  \label{fig:gate3}
+  \par{\raggedright\footnotesize\textbf{Alt text:} Family resampling gives wider intervals than seed resampling. Row weighting preserves the M1 versus B4 order but loses the inferiority decision. Cluster weighting reverses the order.\par}
+\end{figure}
+
+\subsection*{S5.4 Influence and precision weighting in the original panel}
+\label{sec:res_fam10}
+\label{sec:res_eb}
+
+Complete 45-family LOFO diagnostics on the frozen predictions isolate one extreme-leverage singleton: \texttt{FAM\_10} ($n_{10}=1$, $0.0032\%$ of rows) receives $1/45 = 2.22\%$ Equal-Family weight, an amplification of $\Lambda_{10} = 31{,}138/45 \approx 692\times$ (Eq.~\ref{eq:lofo}). Deleting \texttt{FAM\_10} cuts \texttt{M1$-$B4} by 68.6\% ($+1.1357 \to +0.357\text{ pp}$, $[-0.105, +0.819]$, \texttt{INCONCLUSIVE}; implied $d_{10} = +35.41\text{ pp}$) and \texttt{M1$-$M3} by 53.7\% ($+1.0820 \to +0.501\text{ pp}$, $[+0.103, +0.900]$, \texttt{INCONCLUSIVE}; $d_{10} = +26.64\text{ pp}$). By the Binomial multiplicity law (Eq.~\ref{eq:binom}), \texttt{FAM\_10} alone accounts for 74.25\% (\texttt{M1$-$B4}) and 67.40\% (\texttt{M1$-$M3}) of family-only bootstrap variance; both margins survive 37/45 family deletions but only 2/9 seed deletions (detailed draw breakdown in Supplementary Note~S4.3).
+
+Applying Proposition~\ref{prop:eb} post hoc across the same 135 frozen Track~1 fits without refitting (selected points in Supplementary Table~\ref{tab:eb}, full curve in Figure~\ref{fig:eb} and details in Note~S4.3) confirms three effects. First, at the DerSimonian--Laird~\cite{dersimonian1986meta} estimate $\hat\tau^2_{\mathrm{DL}} = 0.051497$, \texttt{FAM\_10}'s leverage drops from $691.96\times$ to $42.48\times$ (share $2.2222\% \to 0.1364\%$; computed at full internal precision, the exact leverage-cap inverse for $\Lambda_{10} \le 42.48$ is $\tau^2 = 0.05149586804068377$, whereas evaluating at the six-decimal rounded DL estimate $0.051497$ yields unrounded leverage $42.4808\times$; Supplementary Note~S4.3). Second, observed 20,000-draw family-bootstrap widths narrow by $52.2\%$ for \texttt{M1$-$B4} ($3.403 \to 1.627\text{ pp}$) and $43.8\%$ for \texttt{M1$-$M3} ($2.719 \to 1.529\text{ pp}$). Third, estimand sensitivity persists: at $\hat\tau^2_{\mathrm{DL}}$ both contrasts shrink to span zero ($+0.2578\text{ pp}$ $[-0.1559, +0.6715]$ for \texttt{M1$-$B4}; $+0.2419\text{ pp}$ $[-0.1513, +0.6352]$ for \texttt{M1$-$M3}; simultaneous $t_8$ coverage is pointwise at fixed $\tau^2$ and omits weight-estimation uncertainty).
+
+\subsection*{S5.5 Historical transfer and third-party predictions}
+\label{sec:res_extb}
+
+Outside the three core gates, SAP~\S12 designated three models (\texttt{M1}, \texttt{M2}, \texttt{B4}) for frozen zero-shot transfer before accessing \texttt{siRBench} labels. Across 135 matched historical Track~1 fits of these three models, the differences in aggregate held-out MAE per fit were $\max|\Delta\mathrm{MAE}| = 0.0246\text{ pp}$ ($\mathrm{mean}|\Delta\mathrm{MAE}| = 0.0006\text{ pp}$). All 45 checkpoints per model were evaluated zero-shot on guide-15-mer-disjoint Zenodo v4 \texttt{siRBench} ($N_B = 4{,}094$; fixing $\log_{10}(\mathrm{dose})=0$ and canonical unmodified 19-nt complements; Table~\ref{tab:extb}, Figure~\ref{fig:extb}). Zero-shot prediction requires no target-label fitting, whereas concordance scoring ($A_h$, $\tau_b$) necessarily uses the held-out target outcomes: within each eligible stratum $h$, among unequal-outcome pairs ($y_i \neq y_j$), $A_h = (C_h + \tfrac{1}{2}T_{p,h}) / (C_h + D_h + T_{p,h})$ counts concordant ($C_h$), discordant ($D_h$), and prediction-tied ($T_{p,h}$) pairs (excluding outcome ties and averaging equally over eligible strata, so a constant predictor scores $0.5$); only the separate supervised recalibration step fits $y \approx a + b\hat y$ ($b \ge 0$, L1 loss) within 15-mer cluster-blocked 5-fold cross-fitting.
+
+\begin{table}[htbp]
+  \renewcommand{\thetable}{S19}
+  \centering
+  \scriptsize
+  \setlength{\tabcolsep}{1.6pt}
+  \caption{\textbf{External Validity on Authoritative Zenodo v4 \texttt{siRBench}} ($N=4{,}098$; guide-15-mer-disjoint $N_B=4{,}094$; 4 overlapping rows $=0.10\%$). All 5/5 models were replayed under the unified 31,138-row Windows RTX~4080 CUDA roster and exact \texttt{sap\_evaluator.transfer.fit\_l1\_affine} solver (zero fallback; \texttt{ext\_b\_all5\_unified\_replay.json}). Zero-shot prediction uses no target-label fitting. Concordance ($A_h$, $\tau_b$) is scored against target labels for each of 45 frozen fits. The target median, L1 shift and affine maps share identical folds under \textbf{15-mer Union-Find cluster-blocked 5-fold cross-fitting} (target median MAE $= 16.51\text{ pp}$, with $G_{\mathrm{pred}}$ reported as a point estimate only; ensemble affine reference: \texttt{M2} $14.37$, \texttt{M1} $14.85$, \texttt{B4} $15.43$, post hoc \texttt{B3} $14.72$, post hoc \texttt{M3} $15.38\text{ pp}$). The bottom two rows complete all 5/5 neural models as zero-tuning \textbf{post hoc exploratory (outside SAP~\S12)} transfers. All-rows metrics agree to $< 0.0005$ in $A_h/\tau_b$ and $\le 0.02\text{ pp}$ in MAE.}
+  \label{tab:extb}
+  \begin{tabular}{@{}lrrrrrr@{}}
+    \toprule
+    \textbf{Model ($N_B = 4{,}094$)} & \textbf{Zero-Shot $A_h$} & \textbf{$\tau_b$} & \textbf{Per-Fit Raw} & \textbf{Per-Fit Shift} & \textbf{Per-Fit Affine} & \textbf{$G_{\mathrm{cal}}$ / $G_{\mathrm{pred}}$} \\
+    \midrule
+    \texttt{M2\_ModGNN\_NoMod} & $\mathbf{0.6256\pm0.0200}$ & $\mathbf{+0.2389}$ & $19.15\pm2.83$ & $16.57\pm0.93$ & $\mathbf{15.11\pm0.37}$ & $\mathbf{+4.03}$ / $\mathbf{+1.39}$ \\
+    \texttt{M1\_ModGNN\_Full} & $0.6036\pm0.0223$ & $+0.1963$ & $16.82\pm1.10$ & $16.35\pm0.87$ & $15.54\pm0.38$ & $+1.27$ / $+0.97$ \\
+    \texttt{B4\_Pos1D\_SeqMod} & $0.5699\pm0.0387$ & $+0.1330$ & $17.47\pm1.06$ & $16.58\pm0.91$ & $15.95\pm0.47$ & $+1.52$ / $+0.56$ \\
+    \midrule
+    \texttt{B3\_MLP\_SeqMod} (post hoc) & $0.6158\pm0.0274$ & $+0.2201$ & $\mathbf{16.56\pm1.37}$ & $\mathbf{15.80\pm0.88}$ & $15.38\pm0.41$ & $+1.18$ / $+1.13$ \\
+    \texttt{M3\_ModGNN\_NoCrossEdge} (post hoc) & $0.5735\pm0.0334$ & $+0.1390$ & $17.16\pm0.77$ & $16.41\pm0.70$ & $15.90\pm0.46$ & $+1.26$ / $+0.61$ \\
+    \bottomrule
+  \end{tabular}
+\end{table}
+
+\begin{figure}[htbp]
+  \renewcommand{\thefigure}{S6}
+  \centering
+  \includegraphics[width=\textwidth]{fig5_sirbench_external_validity.pdf}
+  \caption{\textbf{External Validity on Zenodo v4 \texttt{siRBench} ($N=4{,}094$ Disjoint Rows, All 5/5 Models).} \textbf{A.} Scale-free zero-shot concordance $A_h$ (locked SAP~\S12 ordering \texttt{M2} $>$ \texttt{M1} $>$ \texttt{B4}; post hoc \texttt{B3}, \texttt{M3} right of dotted line). \textbf{B.} Per-fit MAE before (raw) and after separate cluster-blocked 5-fold L1 shift-only and affine recalibration (mean $\pm$ SD across 45 frozen fits); $G_{\mathrm{cal}} = \mathrm{MAE}_{\mathrm{raw}} - \mathrm{MAE}_{\mathrm{affine}}$ exposes calibration masking of \texttt{M2}.}
+  \label{fig:extb}
+  \par{\raggedright\footnotesize\textbf{Alt text:} M2 has the highest mean concordance and the largest raw error. Its mean error is lowest after affine recalibration.\par}
+\end{figure}
+
+Two findings emerge (with full 15-mer-component bootstrap, 11/11 leave-one-stratum-out sign checks, and a post hoc \texttt{LightGBM\_L1} non-neural control reproducing the same reversals in Supplementary Table~\ref{tab:extb_boot} and Note~S4.4):
+\begin{enumerate}\itemsep2pt
+  \item \textbf{Cross-dataset, cross-metric rank reversal and calibration masking.} On unmodified \texttt{siRBench}, descriptive scale-free ranking reverses to \texttt{M2} ($A_h=0.6256\pm0.0200$) $>$ \texttt{M1} ($0.6036\pm0.0223$) $>$ \texttt{B4} ($0.5699\pm0.0387$; \texttt{M2}--\texttt{M1} $+0.0221$, 95\% CI $[+0.0063, +0.0378]$). Yet under uncalibrated raw MAE, \texttt{M2} appears \emph{worst} ($19.15\pm2.83\text{ pp}$) and gains $4.03\text{ pp}$ in MAE with affine calibration ($2.58\text{ pp}$ shift-only). Cross-fitted L1 affine recalibration gives \texttt{M2} the lowest MAE ($15.11\pm0.37\text{ pp}$, $G_{\mathrm{pred}}=+1.39\text{ pp}$ vs.\ the $16.51\text{ pp}$ target-median baseline). Post hoc unified 5/5 replay confirms \texttt{M2} still leads \texttt{B3} on $A_h$ ($0.6256$ vs.\ $0.6158$, CI spanning zero) and affine MAE ($15.11$ vs.\ $15.38\text{ pp}$, CI excluding zero), while \texttt{M3} tracks \texttt{B4}.
+  \item \textbf{Zero-training third-party audit on official \texttt{siRBench} v4 predictions.} Auditing official \texttt{siRBench} v4 baseline predictions (\texttt{grouped} test panel, $N=3{,}051$, 7 studies, \texttt{Huesken} $77.4\%$; Supplementary Table~\ref{tab:sirbench_thirdparty}) shows Equal-Row MAE is lower than Equal-Source MAE by $7.8$--$9.0\text{ pp}$. Leading with the five primary-eligible predictors (excluding both \texttt{iscore\_2007} variants due to \texttt{Huesken} training overlap~\cite{tzimotoudis2026sirbench}), loss-based weighting preserves Rank~1 (\texttt{guide\_thermodynamic\_ridge}) while swapping Ranks~2 and~3 under Equal-Source MAE (1 tabulated loss-based inversion), and switching to within-source $A_h$ produces 2 metric-shift inversions dropping Rank~1 ($0.7073$) to Rank~3 behind \texttt{guide\_ridge} ($0.7096$) and \texttt{thermodynamic\_ridge} ($0.7078$). Full 7-predictor archive sensitivity adds Rank~1/2 flips (6 tabulated loss-based and 8 $A_h$ inversions; Supplementary Note~S4.4).
+\end{enumerate}
+
+\subsection*{S5.6 Representation errors and repairs on the original folds}
+\label{sec:res_forensics}
+
+Following unblinding, a post hoc audit (leaving the locked \texttt{v1.2.2} record unmodified) uncovered two duplex-parsing defects in the locked preprocessing code. First (\emph{Bug~\#1}), base extraction fell back to the cleaned sequence before \texttt{ModMapper} tokens, shifting positions 7--20 by 1~nt around the \texttt{7*Abasic} site in singleton \texttt{FAM\_10} (Watson--Crick pairs $10/19 \to 18/19$). Second (\emph{Bug~\#2}), zero-offset 25-nt truncation misaligned cross-strand edges on $1{,}882/31{,}138$ ($6.04\%$) Windows rows (rows with $<15$ Watson--Crick pairs drop from $1{,}917$ to $56$), led by 1,605 26/26-nt rows of \texttt{FAM\_06}.
+
+Jointly repairing both bugs (\texttt{ModMapper}-first parsing, 27-nt slots, 2D antiparallel alignment) across all five models in Arm~A (locked $y$, 225 fits) and four models in Arm~B (order-invariant \texttt{ukey} group-mean $y$, 180 fits; Table~\ref{tab:locked_vs_repaired}, Supplementary Table~\ref{tab:ae2_posthoc}, row-level OOF SHA-256 \texttt{80a5356c...}) moves descriptive Arm~A Equal-Family contrasts from $+1.14$ to $-0.27\text{ pp}$ (marginal 97.5\% CI $[-0.55,+0.01]$, inconclusive) for \texttt{M1$-$B4} and from $+1.08$ to $-0.33\text{ pp}$ ($[-0.77,+0.11]$) for \texttt{M1$-$M3}, while \texttt{M1$-$M2} shifts to $-1.12\text{ pp}$ ($[-1.67,-0.57]$). Under nine-seed mean MAE, \texttt{B3} now ranks 1st/5 across all three weightings in Arm~A (and 1st/4 in Arm~B), though \texttt{B3$-$M1} Equal-Family ($-0.469\text{ pp}$, 97.5\% CI $[-1.204,+0.267]$) does not establish uniform superiority, and \texttt{M1}'s locked 5th-to-1st reversal collapses to 2nd/5 (Equal-Family) vs.\ 3rd/5 (Equal-Row and Equal-Cluster). The \texttt{M1$-$B4} Equal-Cluster advantage shrinks from $-0.51$ to $+0.02\text{ pp}$ ($[-0.43,+0.47]$), while \texttt{M1$-$M3} Equal-Cluster and Equal-Row remain inconclusive.
+
+Arithmetic 45-family decomposition assigns $70.4\%$ of the \texttt{M1$-$B4} Equal-Family shift and $64.7\%$ of \texttt{M1$-$M3} to \texttt{FAM\_10} (\texttt{M1} MAE $63.46 \to 13.89\text{ pp}$; without a factorial repair design, separate causal shares of Bugs~\#1 and~\#2 are unidentified). Notably, \texttt{FAM\_10} is a preprocessing-created singleton merging two distinct \texttt{CN114685585A} conjugates (\texttt{GLY-Ac} vs.\ \texttt{GLY-iBu}, $92.43\%$ vs.\ $93.14\%$) whose normalized tokens coincide. Comparing active nodes and typed cross-edges, 18/45 families were unchanged on both dimensions yet still shifted under refitting (including \texttt{FAM\_44} ($n=43$; \texttt{M1$-$B4} $+10.51 \to -1.93\text{ pp}$)). Under the revised parser on the fixed folds, 178 Track~1 test rows shared a guide 15-mer and 600 shared a passenger 15-mer with outer development sets (624 rows in the union); excluding these 624 rows from scoring alone, without re-splitting or refitting, retained all 45 families, kept \texttt{B3} first everywhere, and shifted Arm~A \texttt{M1} ranks to 2/4/2 (full nine-point and Arm~B audit in Supplementary Note~S4.5).
+
+\begin{table}[htbp]
+  \renewcommand{\thetable}{S20}
+  \centering
+  \scriptsize
+  \setlength{\tabcolsep}{3.4pt}
+  \caption{\textbf{Post hoc Track~1 rankings under joint repair.} MAE (pp) averaged over nine seeds, followed by the rank of the mean within each column. A retains the locked outcomes. B uses group means and omits \texttt{M2}. See Table~\ref{tab:all5_ranks} for the locked ranking. Scores are rounded once from the archived predictions. The lowest mean need not establish superiority.}
+  \label{tab:locked_vs_repaired}
+  \begin{tabular}{@{}lrrrrrr@{}}
+    \toprule
+    \textbf{Model} & \textbf{A Fam} & \textbf{A Row} & \textbf{A Clust} & \textbf{B Fam} & \textbf{B Row} & \textbf{B Clust} \\
+    \midrule
+    \texttt{B3} & $\mathbf{22.544}$ (\textbf{1}) & $\mathbf{24.184}$ (\textbf{1}) & $\mathbf{24.355}$ (\textbf{1}) & $\mathbf{22.411}$ (\textbf{1}) & $\mathbf{24.156}$ (\textbf{1}) & $\mathbf{24.280}$ (\textbf{1}) \\
+    \texttt{B4} & $23.279$ (3) & $24.699$ (2) & $24.598$ (2) & $23.286$ (3) & $24.598$ (2) & $24.550$ (3) \\
+    \texttt{M3} & $23.339$ (4) & $24.776$ (5) & $24.637$ (4) & $23.350$ (4) & $24.734$ (4) & $24.630$ (4) \\
+    \texttt{M2} & $24.131$ (5) & $24.759$ (4) & $25.335$ (5) & --- & --- & --- \\
+    \texttt{M1} & $23.012$ (2) & $24.736$ (3) & $24.619$ (3) & $23.096$ (2) & $24.697$ (3) & $24.505$ (2) \\
+    \bottomrule
+  \end{tabular}
+\end{table}
+
+\clearpage
+\section*{Supplementary Note S6: Rebuilt evaluation and selection boundaries}
+\label{sec:rebuilt}
+
+\paragraph{S6.1 Retrospective panel (Arm C).}
+This is a joint reanalysis following the representation audit in Note~S5. The original SAP and its historical record are unchanged. We required a patent identifier, at least 15 cleaned bases on each strand, a positive molar concentration and inhibition between 0 and 100. Within a key comprising patent, both cleaned sequences, both modification strings, normalized concentration, cell type and administration time, we averaged inhibition and took the record with the smallest identifier as the representative. The key does not distinguish every conjugate. For example, the two conjugates in \texttt{CN114685585A} still yield a single evaluation record. The historical identifier \texttt{FAM\_10} applies only to the old grouping.
+
+We linked patents sharing a title of at least eight characters or at least five distinct guide sequences, taking connected components. Outcome agreement was excluded from family linkage. This choice leaves the eligibility filter and outcome aggregation in place. We retained the largest component by number of families in the family--dose graph. The revised representation uses 27 positions per strand and antiparallel alignment. We formed a single set of 15-mers per record by pooling cleaned and parsed versions of both strands. Sharing any member generated a link, including links between different strand roles. Connectivity was transitive.
+
+We assigned families in decreasing size order to the least populated fold, then purged development records in test clusters. The execution report records $34{,}685$ deletions out of $124{,}556$ nominal development positions. The same record can contribute in several folds. Within development sets, approximately 15\% of the retained clusters were held out for validation per seed. Cluster assignments separated fitting and validation rows. Standardization for tabular and dose covariates used the outer development set, including validation covariates. The separation claim concerns cluster membership. Outer test rows did not enter that standardization. The models used the historical optimization settings in Note~S2, with epoch selection by validation MAE.
+
+\begin{table}[htbp]
+\centering
+\renewcommand{\thetable}{S21}
+\caption{\textbf{Rebuilt five-model panel.} Entries are nine-seed mean MAE in pp. The final column omits one aggregated family from Equal-Family scoring without refitting. Lower is better. The lowest mean in a column does not establish material superiority.}
+\label{tab:rebuilt}
+\small
+\begin{tabular*}{\linewidth}{@{\extracolsep{\fill}}lrrrr@{}}
+\toprule
+Model & Family & Row & Cluster & Family without singleton \\
+\midrule
+B3 & 23.3080 & 24.7098 & 24.7295 & 22.9051 \\
+B4 & 23.1408 & 24.6910 & 25.3519 & 23.4073 \\
+M1 & 23.3151 & 25.0229 & 25.3077 & 23.6919 \\
+M2 & 24.2070 & 24.9488 & 25.3447 & 24.5092 \\
+M3 & 23.2413 & 24.7606 & 25.4711 & 23.5096 \\
+\bottomrule
+\end{tabular*}
+\end{table}
+
+\paragraph{S6.2 What the endpoints certify.}
+Let $S$ be a proposed top-$k$ set and $\mathcal W$ a finite set of candidate weight vectors over a common panel. For model $i$ let $\ell_i$ be its fixed vector of absolute errors averaged across seeds. For every $i\in S$ and $j\notin S$ compute $d_{ij}(w)=w^\top(\ell_i-\ell_j)$. Strict selection of $S$ throughout the convex hull of $\mathcal W$ is equivalent to $d_{ij}(w)<0$ for every such pair at every $w\in\mathcal W$. Indeed each difference at a convex combination is the corresponding convex combination of the differences. Necessity follows by considering the original weight vectors. Ties within $S$ do not change its membership. A tie across its boundary precludes unique selection.
+
+\noindent For two endpoints with opposite signs the tie occurs at $\lambda=d_{ij}(0)/(d_{ij}(0)-d_{ij}(1))$, using the endpoint index as shorthand. We enumerated all ten model pairs, sorted their interior crossings and compared the selected sets on each successive open interval. Only three of six crossings on this path affected first place or the top-two set. We computed Figure~\ref{fig:path}A from mean losses over exported predictions before rounding the means for Table~\ref{tab:rebuilt}. Crossing locations are approximate. For panel B, we subtracted losses within seeds before rounding.
+
+\paragraph{S6.3 Margins and reproducibility.}
+Among the three MAE units, the rebuilt M1 minus B4 interval lies entirely inside the historical tolerance only under cluster weighting ($-0.0442$ pp, $[-0.4298,+0.3415]$). M1 minus M3 also falls within the band for one exploratory precision weighting ($+0.0133$ pp, $[-0.3813,+0.4079]$) using the historical fixed $\tau^2=0.051497$. No endpoint in the report equals the margin, so strict and inclusive equivalence thresholds classify these intervals identically. Neither comparison supports a common practical verdict across all reported rules.
+
+\noindent We checked all 1,401,255 exported predictions against 225 fold-level output files. Reconstructing the test sets from the family sizes reproduced every held-out index. Summing, for each record, the number of other folds containing its cluster gave the same minimum purge as the execution report. These checks establish agreement of the exported test assignments and the required deletion count. They cannot independently recover the actual fitting and validation memberships.
+
+The public numerical extract includes seed-level mean errors for three weighting rules, together with reported contrasts for these rules, singleton omission and precision weighting. The CPU check reconstructs the five paired intervals under each of the three main rules. It checks the midpoint and margin classification of the remaining intervals. The historical row-level replay in Note~S3 covers a different panel.
 
 \bibliographystyle{unsrtnat}
 \bibliography{references}

@@ -1,9 +1,9 @@
 # One-command reviewer checks. Run from the repository root after
 #   pip install -r requirements.txt
-#   make verify      -> 879/879 selected entries matched (1-5, S1-S7, S9-S13, S15)
+#   make verify      -> 879 historical entries + rebuilt-panel rankings and paired estimates
 #   make test        -> 200 + 63 + 52 = 315 passed
 #   make replay-oof  -> check frozen predictions against outer test rosters
-#   make figures     -> optional regeneration of Figures 2-5 and S2 (matplotlib)
+#   make figures     -> optional regeneration of Figures S2-S6 (matplotlib)
 #   make verify-pdf  -> rebuild manuscript PDF and verify digest/claims/fonts
 #   make notebooks   -> optional reviewer walkthroughs (see methods/multi-source-regression/REPRODUCIBILITY.md)
 # Override the interpreter with, e.g., make test PYTHON=python3.12
@@ -18,6 +18,7 @@ check-python:
 
 verify: check-python
 	$(PYTHON) $(MSR)/reviewer/verify_tables.py --strict
+	$(PYTHON) $(MSR)/reviewer/verify_arm_c.py
 
 test: check-python
 	PYTHONPATH=$(MSR)/sap_evaluator/src $(PYTHON) -m pytest -q $(MSR)/sap_evaluator/tests

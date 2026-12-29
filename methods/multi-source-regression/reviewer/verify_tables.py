@@ -594,7 +594,7 @@ def reconcile(tex=TEX):
             scope="v126",
         )
 
-    # Table 5 uses single rounding from replayed OOF means. A four-decimal
+    # Table S20 uses single rounding from replayed OOF means. A four-decimal
     # summary can cross a three-decimal rounding boundary (Arm A, M3, row).
     replay_file = ROOT / "reviewer/v127/ranks.csv"
     means = pd.read_csv(replay_file).query("panel == 'all'")

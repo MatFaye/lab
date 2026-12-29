@@ -1,4 +1,4 @@
-"""Verify the pinned PDF, its vector figures, a clean rebuild and the v1.2.x claims.
+"""Verify the pinned PDF, its vector figures, a clean rebuild and the v8 claims.
 
 Run python reviewer/verify_pdf.py from multi-source-regression/. An optional
 --pdf FILE checks an additional copy against the archived release digest.
@@ -7,8 +7,8 @@ Only the temporary build directory receives TeX output.
 
 Checks, in order:
   1. The release PDF matches its pinned SHA-256.
-  2. Figures 2-5 and S2 are vector PDFs (no raster images) with every font embedded;
-     Figures 1 and S1 are native TikZ inside main.tex.
+  2. Figures S2-S6 are vector PDFs (no raster images) with every font embedded;
+     Figures 1, 2 and S1 are native TikZ inside main.tex.
   3. Selected numerical claims in main.tex are recomputed from archived JSON/CSV
      outputs and must appear verbatim. (Table cells are reconciled separately
      by verify_tables.py.)
@@ -19,6 +19,7 @@ Checks, in order:
 from __future__ import annotations
 
 import argparse
+from verify_arm_c import WEIGHTS, load_summary, summarize, verify_displays
 import csv
 from hashlib import sha256
 from itertools import combinations
@@ -31,8 +32,8 @@ from tempfile import TemporaryDirectory
 
 ROOT = Path(__file__).resolve().parents[1]
 SOURCE = ROOT / "manuscript"
-RELEASE = SOURCE / "When_Do_Benchmark_Rankings_Survive_Scrutiny_v7_FINAL.pdf"
-DIGEST = "33056674df73ae9a535589c3ee62b0f698e189ee8b44d6a02763d145d2931457"
+RELEASE = SOURCE / "When_Do_Benchmark_Rankings_Survive_Scrutiny_v8_FINAL.pdf"
+DIGEST = "dbf67e9d7857844d9d7c2ad3d23fc4908b9d7c5d1f4b637735febebde77fa4ef"
 V120 = ROOT / "stage5_eval" / "v120_out" / "v120_cpu_diagnostics_and_a2.json"
 GRAPHS = ROOT / "stage5_eval" / "cmsirnadb_13genes_cycle_rank.csv"
 FTEST = ROOT / "stage5_eval" / "v120_out" / "pnpla3_ftest_rejection_rates.json"
@@ -118,7 +119,7 @@ def candidate_claims():
 
 
 def absolute_error_claim():
-    """Connect S15's full-precision ledger, rebuilt by make verify, to Table 1."""
+    """Connect S15's full-precision ledger, rebuilt by make verify, to Table S16."""
     with (ROOT / "reviewer/table-ledger-v127.csv").open(encoding="utf-8") as f:
         cells = {(r["row"].split("_")[0], r["field"]): float(r["source_value"])
                  for r in csv.DictReader(f)
@@ -130,7 +131,7 @@ def absolute_error_claim():
     path = ROOT / "stage5_top_tier/outputs/ext_a_neural_audit_results.json"
     effect = json.loads(path.read_text())["M1_minus_B4"]["macro"]["B_matched"]["mean"]
     if abs(change("M1") - change("B4") - effect) > 1e-9:
-        raise SystemExit("Table S15 changes disagree with the Table 1 contrast")
+        raise SystemExit("Table S15 changes disagree with the Table S16 contrast")
     return (rf"family-macro MAE rose by ${change('M1'):.4f}\text{{ pp}}$ for \texttt{{M1}} "
             rf"and ${change('B4'):.4f}\text{{ pp}}$ for \texttt{{B4}}")
 
@@ -196,7 +197,7 @@ def expected_claims():
                rf"${ef['Lambda_10']:.2f}\times$ to ${dl['Lambda_10']:.2f}\times$",
                rf"${dl['Lambda_10']:.2f}\times$ rather than the ${ef['Lambda_10']:.2f}\times$",
                rf"${ef['s_FAM10_pct']:.4f}\%$ to ${dl['s_FAM10_pct']:.4f}\%$",
-               rf"(\texttt{{FAM\_10}}, weighted ${ef['Lambda_10']:.0f}\times$ its row share)"]
+               rf"\approx {ef['Lambda_10']:.0f}\times$ (Eq.~\ref{{eq:lofo}})"]
     for key, name in (("B4", "M1$-$B4"), ("M3", "M1$-$M3")):
         w_ef, w_dl = ef[f"FamBootW_{key}"], dl[f"FamBootW_{key}"]
         claims.append(rf"${100 * (1 - w_dl / w_ef):.1f}\%$ for \texttt{{{name}}} "
@@ -330,9 +331,59 @@ def expected_claims():
     return claims
 
 
+
+def rebuilt_claims():
+    """Use the public seed means for the path and the matched source for each claim."""
+    data = load_summary()
+    x = data["panel"]
+    scores = data["path_means"]
+    stats = summarize(scores)
+    lo, hi = stats["shortlist_crossings"]
+    winner, = stats["winner_crossings"]
+    bc = data["contrasts"]["B3_minus_B4"]
+    mc = data["contrasts"]["M1_minus_B4"]
+    mg = data["contrasts"]["M1_minus_M3"]
+    if any(bc[w]["decision"] != "INCONCLUSIVE" for w in WEIGHTS):
+        raise SystemExit("B3 vs B4 margin decisions changed")
+    if any(c["decision"] != "PRACTICAL_EQUIVALENCE"
+           for c in (mc["equal_cluster"], mg["eb_tau051"])):
+        raise SystemExit("Rebuilt margin decisions changed")
+    top = sorted(scores, key=lambda m: .85*scores[m]["equal_family"] + .15*scores[m]["equal_cluster"])
+    if top[:2] != ["B4", "B3"]:
+        raise SystemExit("Top two at 15% cluster weight changed")
+    path = ROOT / "stage5_eval/v120_out/plan_a_sirbench_baselines_v1_audit.json"
+    panel = json.loads(path.read_text())["panels"]["grouped__test"]
+    def eligible(metric):
+        return [r["tool"] for r in panel["rankings"][metric] if not r["tool"].startswith("iscore_2007")]
+    target = ["guide_thermodynamic_ridge", "guide_ridge", "thermodynamic_ridge"]
+    if (len(eligible("equal_row_mae_pp")) != 5
+            or any(eligible(k)[:3] != target for k in ("equal_row_mae_pp", "equal_cluster_mae_pp"))
+            or eligible("equal_source_mae_pp")[:3] != [target[0], target[2], target[1]]
+            or eligible("within_source_Ah")[2] != target[0]):
+        raise SystemExit("The eligible siRBench panel no longer supports the selection example")
+    return [
+        f"contained {x['n_rows']:,} records in {x['n_families']} inferred patent families "
+        f"and {x['n_clusters']:,} duplex sequence clusters",
+        f"removed {x['purged_positions']:,} development row--fold positions",
+        f"predictions from all {x['n_fits']} fits fixed",
+        f"${stats['reversal_count']}/10$ distinct model pairs",
+        rf"family difference was $+{bc['equal_family']['mean_delta_pp']:.4f}$ pp",
+        rf"cluster difference was $-{abs(bc['equal_cluster']['mean_delta_pp']):.4f}$ pp",
+        rf"crossover at approximately ${100*winner:.1f}\%$",
+        rf"earlier, at about ${100*lo:.1f}\%$",
+        r"At $15\%$, for example, B4 still led but the shortlist already contained B3",
+        rf"At about ${100*hi:.1f}\%$, M1 replaced B4",
+        "approximately $" + f"{x['n_rows']/x['n_families']:.0f}$ times its row weight",
+        r"to $" + f"{bc['lofo_no_singleton']['mean_delta_pp']:+.4f}$ pp and moved B3",
+        r"to $" + f"{mc['lofo_no_singleton']['mean_delta_pp']:+.4f}$ pp",
+        f"of {panel['n_common_records']:,} records",
+        f"all {x['n_rows']*x['n_seeds']*len(scores):,} exported predictions against {x['n_fits']} fold-level",
+    ]
+
+
 def verify_claims(tex):
     text = re.sub(r"\s+", " ", tex)
-    claims = expected_claims()
+    claims = expected_claims() + rebuilt_claims()
     missing = [c for c in claims if c not in text]
     if missing:
         raise SystemExit("Manuscript claims missing from main.tex:\n  " + "\n  ".join(missing))
@@ -352,17 +403,18 @@ def main():
 
     figures = sorted(SOURCE.glob("fig[2-6]_*.pdf"))
     if [f.name for f in figures] != FIGURES:
-        raise SystemExit("Expected exactly one vector PDF for each of Figures 2-5 and S2: " + ", ".join(FIGURES))
+        raise SystemExit("Expected exactly one vector PDF for each of Figures S2-S6: " + ", ".join(FIGURES))
     verify_figures(figures)
     tex = (SOURCE / "main.tex").read_text(encoding="utf-8")
-    if tex.count(r"\begin{tikzpicture}") != 2 or ".png}" in tex:
-        raise SystemExit("Figures 1 and S1 must use native TikZ and no figure may be a PNG")
+    if tex.count(r"\begin{tikzpicture}") != 3 or ".png}" in tex:
+        raise SystemExit("Figures 1, 2 and S1 must use native TikZ and no figure may be a PNG")
     verify_claims(tex)
+    verify_displays(tex, load_summary())
     figures_main = re.findall(r"\\begin\{figure\}(.*?)\\end\{figure\}", tex.split(r"\appendix")[0], re.S)
-    if len(figures_main) != 5 or any(r"\textbf{Alt text:}" not in fig for fig in figures_main):
+    if len(figures_main) != 2 or any(r"\textbf{Alt text:}" not in fig for fig in figures_main):
         raise SystemExit("Each main figure requires a text alternative")
 
-    with TemporaryDirectory(prefix="verify-v120-") as directory:
+    with TemporaryDirectory(prefix="verify-v8-") as directory:
         work = Path(directory)
         for path in [SOURCE / "main.tex", SOURCE / "references.bib", *figures]:
             copyfile(path, work / path.name)
@@ -372,15 +424,18 @@ def main():
             run(work, *cmd)
         log = (work / "main.log").read_text(encoding="utf-8", errors="replace")
         problems = {
+            "warnings": len(re.findall(r"^(?:LaTeX|Package [^ ]+|Class [^ ]+) Warning:", log, re.M)),
             "errors": len(re.findall(r"^! ", log, flags=re.M)),
             "overfull boxes": len(re.findall(r"Overfull \\[hv]box", log)),
             "undefined references": len(re.findall(r"(Reference|Citation) .* undefined", log)),
         }
+        if "Warning--" in (work / "main.blg").read_text(encoding="utf-8", errors="replace"):
+            raise SystemExit("Check BibTeX warnings")
         if any(problems.values()):
             raise SystemExit(f"Clean build is not clean: {problems}")
         # Check final LaTeX labels, including both labels within Table S4.
         aux = (work / "main.aux").read_text(encoding="utf-8")
-        for prefix, main_count, sup_count in (("tab", 7, 15), ("fig", 5, 2)):
+        for prefix, main_count, sup_count in (("tab", 1, 21), ("fig", 2, 6)):
             names = re.findall(r"\\newlabel\{(" + prefix + r":[^}]+)\}\{\{([^}]+)\}", aux)
             labels = re.findall(r"\\label\{(" + prefix + r":[^}]+)\}", tex)
             expected = [str(i+1) for i in range(main_count)] + [f"S{i+1}" for i in range(sup_count)]
@@ -388,7 +443,7 @@ def main():
                 expected.insert(labels.index("tab:pnpla3_ftest"), "S4")
             if dict(names) != dict(zip(labels, expected, strict=True)) or len(names) != len(labels):
                 raise SystemExit(f"Unexpected compiled {prefix} numbering")
-        print("labels  Tables 1-7 and S1-S15, Figures 1-5 and S1-S2, five text alternatives")
+        print("labels  Table 1 and S1-S21, Figures 1-2 and S1-S6, both main text alternatives")
         build = work / "main.pdf"
         for pdf in (RELEASE, build):
             if raster_images(work, pdf):
@@ -401,7 +456,7 @@ def main():
         if not texts[0].strip() or texts[0].split() != texts[1].split():
             raise SystemExit("Extracted text differs between release and clean build")
         mode = "byte-for-byte" if texts[0] == texts[1] else "after whitespace normalization"
-        print(f"build   0 errors, 0 overfull boxes, 0 undefined references, {pages[0]} pages")
+        print(f"build   0 errors, 0 warnings, 0 overfull boxes, 0 undefined references, {pages[0]} pages")
         print(f"PASS  Extracted text matches {mode}; release and rebuild are vector-only.")
 
 

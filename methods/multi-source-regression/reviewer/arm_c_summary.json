@@ -1,0 +1,502 @@
+{
+  "source": {
+    "analysis": "Retrospective Arm C reanalysis of CMsiRNAdb. Reported model and contrast summaries are rounded to four decimals in percentage points.",
+    "report_timestamp_utc": "2026-12-29T07:52:11Z",
+    "report_sha256": "ab20d37e90be367fc91cb9e86b4cb904874f1188dc3c22149b3de002a526aea7",
+    "scope": "Numerical extract from the execution report (panel metadata, Tables 1 and 2, equal-family seed differences from Section 4). The report and row-level predictions are separate from this extract.",
+    "intervals": "Exploratory marginal 97.5% paired t intervals over nine seeds, conditional on the panel and splits. No simultaneous coverage across contrasts or weightings.",
+    "metrics": "equal_family, equal_row and equal_cluster are mean absolute errors averaged over seeds. lofo_no_singleton omits the single-row family from scoring only. eb_tau051 uses the fixed historical weight parameter.",
+    "path_means": "Nine-seed arithmetic mean MAEs, computed from the four-decimal OOF export identified by panel.oof_sha256. Ten decimal places preserve crossing locations before rounding for display.",
+    "seed_mae": "Aggregate MAEs for nine matched seeds in the same order across all five models and three weightings. Entries are computed from the OOF export, then rounded to ten decimal places."
+  },
+  "panel": {
+    "n_rows": 31139,
+    "n_families": 48,
+    "n_clusters": 1189,
+    "purged_positions": 34685,
+    "p_min": 34685,
+    "reported_15mer_overlap": 0,
+    "n_folds": 5,
+    "n_seeds": 9,
+    "n_fits": 225,
+    "oof_sha256": "aae47feb4978b78874b2f8016bcffa06cac93b480193eff8b930c191ab67ada8"
+  },
+  "models": {
+    "B3": {
+      "name": "B3_MLP_SeqMod",
+      "equal_family": 23.308,
+      "equal_family_sd": 0.7905,
+      "equal_row": 24.7098,
+      "equal_cluster": 24.7295,
+      "lofo_no_singleton": 22.9051,
+      "medae": 21.354,
+      "eb_tau051": 23.2583
+    },
+    "B4": {
+      "name": "B4_Pos1D_SeqMod",
+      "equal_family": 23.1408,
+      "equal_family_sd": 0.4898,
+      "equal_row": 24.691,
+      "equal_cluster": 25.3519,
+      "lofo_no_singleton": 23.4073,
+      "medae": 21.3101,
+      "eb_tau051": 23.8045
+    },
+    "M3": {
+      "name": "M3_ModGNN_NoCrossEdge",
+      "equal_family": 23.2413,
+      "equal_family_sd": 0.5718,
+      "equal_row": 24.7606,
+      "equal_cluster": 25.4711,
+      "lofo_no_singleton": 23.5096,
+      "medae": 21.2847,
+      "eb_tau051": 23.9584
+    },
+    "M2": {
+      "name": "M2_ModGNN_NoMod",
+      "equal_family": 24.207,
+      "equal_family_sd": 0.5698,
+      "equal_row": 24.9488,
+      "equal_cluster": 25.3447,
+      "lofo_no_singleton": 24.5092,
+      "medae": 21.7934,
+      "eb_tau051": 24.6096
+    },
+    "M1": {
+      "name": "M1_ModGNN_Full",
+      "equal_family": 23.3151,
+      "equal_family_sd": 0.3333,
+      "equal_row": 25.0229,
+      "equal_cluster": 25.3077,
+      "lofo_no_singleton": 23.6919,
+      "medae": 21.3952,
+      "eb_tau051": 23.9717
+    }
+  },
+  "contrasts": {
+    "M1_minus_B4": {
+      "equal_family": {
+        "mean_delta_pp": 0.1743,
+        "lo": -0.3831,
+        "hi": 0.7317,
+        "decision": "INCONCLUSIVE",
+        "sd_pp": 0.6077,
+        "per_seed_deltas": [
+          0.6703,
+          0.0679,
+          -0.698,
+          -0.7408,
+          0.0086,
+          0.7105,
+          1.0533,
+          0.2304,
+          0.2662
+        ]
+      },
+      "lofo_no_singleton": {
+        "mean_delta_pp": 0.2846,
+        "lo": -0.2557,
+        "hi": 0.8249,
+        "decision": "INCONCLUSIVE"
+      },
+      "equal_row": {
+        "mean_delta_pp": 0.3319,
+        "lo": -0.1724,
+        "hi": 0.8362,
+        "decision": "INCONCLUSIVE"
+      },
+      "equal_cluster": {
+        "mean_delta_pp": -0.0442,
+        "lo": -0.4298,
+        "hi": 0.3415,
+        "decision": "PRACTICAL_EQUIVALENCE"
+      },
+      "eb_tau051": {
+        "mean_delta_pp": 0.1672,
+        "lo": -0.2662,
+        "hi": 0.6006,
+        "decision": "INCONCLUSIVE"
+      }
+    },
+    "M1_minus_M3": {
+      "equal_family": {
+        "mean_delta_pp": 0.0737,
+        "lo": -0.431,
+        "hi": 0.5784,
+        "decision": "INCONCLUSIVE",
+        "sd_pp": 0.5503,
+        "per_seed_deltas": [
+          0.4428,
+          0.4023,
+          -0.6002,
+          -0.6891,
+          -0.4246,
+          -0.1126,
+          0.2757,
+          0.8744,
+          0.4946
+        ]
+      },
+      "lofo_no_singleton": {
+        "mean_delta_pp": 0.1823,
+        "lo": -0.2828,
+        "hi": 0.6475,
+        "decision": "INCONCLUSIVE"
+      },
+      "equal_row": {
+        "mean_delta_pp": 0.2623,
+        "lo": -0.3593,
+        "hi": 0.8839,
+        "decision": "INCONCLUSIVE"
+      },
+      "equal_cluster": {
+        "mean_delta_pp": -0.1634,
+        "lo": -0.6764,
+        "hi": 0.3496,
+        "decision": "INCONCLUSIVE"
+      },
+      "eb_tau051": {
+        "mean_delta_pp": 0.0133,
+        "lo": -0.3813,
+        "hi": 0.4079,
+        "decision": "PRACTICAL_EQUIVALENCE"
+      }
+    },
+    "M1_minus_M2": {
+      "equal_family": {
+        "mean_delta_pp": -0.892,
+        "lo": -1.5998,
+        "hi": -0.1841,
+        "decision": "INCONCLUSIVE",
+        "sd_pp": 0.7717,
+        "per_seed_deltas": [
+          -1.6863,
+          -1.2006,
+          -0.7092,
+          -1.7516,
+          -0.7625,
+          -0.3834,
+          0.734,
+          -1.4728,
+          -0.7952
+        ]
+      },
+      "lofo_no_singleton": {
+        "mean_delta_pp": -0.8173,
+        "lo": -1.4414,
+        "hi": -0.1931,
+        "decision": "INCONCLUSIVE"
+      },
+      "equal_row": {
+        "mean_delta_pp": 0.0741,
+        "lo": -0.4732,
+        "hi": 0.6213,
+        "decision": "INCONCLUSIVE"
+      },
+      "equal_cluster": {
+        "mean_delta_pp": -0.037,
+        "lo": -0.6174,
+        "hi": 0.5433,
+        "decision": "INCONCLUSIVE"
+      },
+      "eb_tau051": {
+        "mean_delta_pp": -0.6378,
+        "lo": -1.1656,
+        "hi": -0.1101,
+        "decision": "INCONCLUSIVE"
+      }
+    },
+    "B3_minus_M1": {
+      "equal_family": {
+        "mean_delta_pp": -0.0071,
+        "lo": -0.7996,
+        "hi": 0.7854,
+        "decision": "INCONCLUSIVE",
+        "sd_pp": 0.8641,
+        "per_seed_deltas": [
+          0.8837,
+          -0.7386,
+          0.3637,
+          0.7673,
+          -0.1032,
+          1.0779,
+          -0.9987,
+          0.0092,
+          -1.3252
+        ]
+      },
+      "lofo_no_singleton": {
+        "mean_delta_pp": -0.7869,
+        "lo": -1.4505,
+        "hi": -0.1232,
+        "decision": "INCONCLUSIVE"
+      },
+      "equal_row": {
+        "mean_delta_pp": -0.3131,
+        "lo": -0.592,
+        "hi": -0.0342,
+        "decision": "INCONCLUSIVE"
+      },
+      "equal_cluster": {
+        "mean_delta_pp": -0.5782,
+        "lo": -1.0662,
+        "hi": -0.0901,
+        "decision": "INCONCLUSIVE"
+      },
+      "eb_tau051": {
+        "mean_delta_pp": -0.7134,
+        "lo": -1.2111,
+        "hi": -0.2157,
+        "decision": "INCONCLUSIVE"
+      }
+    },
+    "B3_minus_B4": {
+      "equal_family": {
+        "mean_delta_pp": 0.1672,
+        "lo": -0.6978,
+        "hi": 1.0321,
+        "decision": "INCONCLUSIVE",
+        "sd_pp": 0.9431,
+        "per_seed_deltas": [
+          1.554,
+          -0.6706,
+          -0.3343,
+          0.0265,
+          -0.0945,
+          1.7884,
+          0.0546,
+          0.2396,
+          -1.059
+        ]
+      },
+      "lofo_no_singleton": {
+        "mean_delta_pp": -0.5023,
+        "lo": -1.0999,
+        "hi": 0.0953,
+        "decision": "INCONCLUSIVE"
+      },
+      "equal_row": {
+        "mean_delta_pp": 0.0188,
+        "lo": -0.595,
+        "hi": 0.6327,
+        "decision": "INCONCLUSIVE"
+      },
+      "equal_cluster": {
+        "mean_delta_pp": -0.6223,
+        "lo": -0.9594,
+        "hi": -0.2853,
+        "decision": "INCONCLUSIVE"
+      },
+      "eb_tau051": {
+        "mean_delta_pp": -0.5462,
+        "lo": -1.1043,
+        "hi": 0.0119,
+        "decision": "INCONCLUSIVE"
+      }
+    }
+  },
+  "path_means": {
+    "B3": {
+      "equal_family": 23.307974501,
+      "equal_row": 24.7097673985,
+      "equal_cluster": 24.7295348449
+    },
+    "B4": {
+      "equal_family": 23.1407918901,
+      "equal_row": 24.6909504234,
+      "equal_cluster": 25.3518693857
+    },
+    "M3": {
+      "equal_family": 23.2413481612,
+      "equal_row": 24.7605645628,
+      "equal_cluster": 25.4711177826
+    },
+    "M2": {
+      "equal_family": 24.2070217323,
+      "equal_row": 24.948822912,
+      "equal_cluster": 25.3447213558
+    },
+    "M1": {
+      "equal_family": 23.3150659828,
+      "equal_row": 25.022877847,
+      "equal_cluster": 25.3077099584
+    }
+  },
+  "seed_mae": {
+    "B3": {
+      "equal_family": [
+        24.1534459352,
+        22.6254347123,
+        23.5998174088,
+        23.716736908,
+        23.2927689196,
+        24.2614665279,
+        23.1104583895,
+        23.3216729803,
+        21.6899687277
+      ],
+      "equal_row": [
+        24.8310316741,
+        24.5752513632,
+        24.3645033142,
+        25.0314248081,
+        24.6498515078,
+        24.8040044221,
+        24.6066275507,
+        24.8228517486,
+        24.7023601978
+      ],
+      "equal_cluster": [
+        25.0565839617,
+        25.0649347354,
+        24.6363009931,
+        24.6024660816,
+        24.7113957192,
+        24.6836497006,
+        24.9661522329,
+        24.5114769108,
+        24.3328532688
+      ]
+    },
+    "B4": {
+      "equal_family": [
+        22.599426747,
+        23.2960450724,
+        23.9341625425,
+        23.6902288726,
+        23.3872841433,
+        22.4730236738,
+        23.0558276447,
+        23.0821179261,
+        22.7490103884
+      ],
+      "equal_row": [
+        23.376472003,
+        24.3520062655,
+        25.1547186519,
+        24.853149218,
+        25.1158527441,
+        25.4047342175,
+        24.8889320081,
+        24.548496901,
+        24.5241918013
+      ],
+      "equal_cluster": [
+        25.0607575492,
+        25.2700324114,
+        25.1557473249,
+        25.7068888638,
+        25.4413670453,
+        25.5367743439,
+        25.7897468534,
+        25.4829370102,
+        24.7225730691
+      ]
+    },
+    "M3": {
+      "equal_family": [
+        22.8269368788,
+        22.9616474928,
+        23.8363008025,
+        23.638574738,
+        23.8204749952,
+        23.2962001341,
+        23.8333941675,
+        22.4380573887,
+        22.5205468534
+      ],
+      "equal_row": [
+        23.4207029962,
+        24.3852742863,
+        25.1494791548,
+        24.9291929285,
+        24.6386390154,
+        24.3954288641,
+        25.6815669482,
+        25.1857437779,
+        25.0590530942
+      ],
+      "equal_cluster": [
+        24.6427527283,
+        25.0288192084,
+        25.4807663138,
+        25.7722982137,
+        25.8092432158,
+        25.1708448618,
+        26.8355280142,
+        25.7070088349,
+        24.7927986527
+      ]
+    },
+    "M2": {
+      "equal_family": [
+        24.9560153861,
+        24.5645468764,
+        23.9453135385,
+        24.7011067798,
+        24.158462564,
+        23.5669685571,
+        23.3750928457,
+        24.7853248354,
+        23.8103642074
+      ],
+      "equal_row": [
+        24.1730330775,
+        25.8621479784,
+        25.3970242108,
+        25.7949864125,
+        24.6501842866,
+        25.176071579,
+        24.3440291564,
+        25.1824453804,
+        23.959484126
+      ],
+      "equal_cluster": [
+        25.1770184725,
+        25.8553413006,
+        25.3631954477,
+        25.7715106226,
+        25.1715335985,
+        25.1341307846,
+        24.7648318368,
+        25.8467360831,
+        25.0181940556
+      ]
+    },
+    "M1": {
+      "equal_family": [
+        23.2697238486,
+        23.3639924652,
+        23.236119594,
+        22.949475605,
+        23.3959235462,
+        23.1835693641,
+        24.1091225738,
+        23.3124908081,
+        23.0151760399
+      ],
+      "equal_row": [
+        24.7586601753,
+        25.3757563538,
+        24.9054129548,
+        25.2067176499,
+        25.2014181316,
+        25.0980950448,
+        25.111010983,
+        24.7739788818,
+        24.774850448
+      ],
+      "equal_cluster": [
+        24.3961724377,
+        25.6775674555,
+        25.5947184733,
+        25.4674991636,
+        25.8984186289,
+        25.4713736702,
+        25.6542068873,
+        24.8974777283,
+        24.711955181
+      ]
+    }
+  }
+}

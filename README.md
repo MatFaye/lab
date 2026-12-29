@@ -1,86 +1,59 @@
 # When Do Benchmark Rankings Survive Scrutiny?
 
-Public code, statistical analysis plan, mathematical compendium, and reproducibility artifacts for:
+[**Read the v8 working manuscript**](methods/multi-source-regression/manuscript/When_Do_Benchmark_Rankings_Survive_Scrutiny_v8_FINAL.pdf) · [Reproduction guide](methods/multi-source-regression/REPRODUCIBILITY.md) · [Reviewer notebooks](methods/multi-source-regression/reviewer/) · [Citation](CITATION.cff)
 
-> **When Do Benchmark Rankings Survive Scrutiny? Identifiability, Leakage, and Estimand Sensitivity in Multi-Source siRNA Potency Prediction**  
-> Bowen Liu (School of Mathematics, South China University of Technology) & Deyou Tang\* (School of Software Engineering, South China University of Technology; Corresponding author: `dytang@scut.edu.cn`)
+A benchmark can keep the same winner while changing which two models a team would shortlist. This repository accompanies **When Do Benchmark Rankings Survive Scrutiny? Identifiability, Leakage, and Estimand Sensitivity in Multi-Source siRNA Potency Prediction** by Bowen Liu and Deyou Tang, South China University of Technology.
 
-All experiments rely exclusively on two public benchmarks: `CMsiRNAdb` (He et al., *BMC Bioinformatics*, 2026) and the authoritative Zenodo v4 release of `siRBench` (`doi:10.5281/zenodo.23457018`, $N = 4{,}098$).
+The protocol checks source comparability, split isolation and the influence of evaluation weights. The worked examples use patent-derived `CMsiRNAdb` records and [`siRBench` v4](https://doi.org/10.5281/zenodo.23457018). The v8 revision distinguishes three questions. Does the winner survive? Does the shortlist survive? Does the evidence still support a material difference?
 
----
+## What can I verify?
+
+| Analysis | Check | Evidence in this checkout |
+|---|---|---|
+| Retrospective refit on 31,139 records, 48 families and 1,189 dual-strand clusters (Arm C) | `make verify` and `make verify-pdf` | [Aggregate scores by seed](methods/multi-source-regression/reviewer/arm_c_summary.json) for the main example, including the first changes in shortlist and winner in Figure 2. The refit's row-level predictions and split memberships are outside this checkout. |
+| Original locked analysis on 31,138 records and 45 families | `make replay-oof` | Frozen predictions and outer test rosters for 450 model/fold/seed/track cells. The replay reproduces both original primary comparisons. |
+| Earlier representation repairs on the original folds (Arms A and B) | [CPU replay](methods/multi-source-regression/reviewer/v127/README.md) | 2,522,178 predictions and paired contrasts. These fits retained the earlier split assignments. |
+| Supplementary results from the earlier analyses | `make verify` | [Table ledger](methods/multi-source-regression/reviewer/table-ledger-v127.csv) covering 879 selected numerical entries and a [39-file manifest](methods/multi-source-regression/reviewer/v127/manifest.csv). |
 
 ## Quickstart
 
-Python >= 3.10, CPU only. Use a virtual environment. PDF verification also needs TeX Live (pdflatex and bibtex) and Poppler. Run the following in a new directory.
+Use Python 3.10 or later in a virtual environment. The checks run on CPU. PDF verification also needs TeX Live (`pdflatex` and `bibtex`) and Poppler.
 
 ```bash
 git clone https://github.com/MatFaye/lab.git && cd lab
-pip install -r requirements.txt
-sap-eval leverage --roster methods/multi-source-regression/stage5_eval/unblinded_out/stage5_split_rosters.csv.gz
-make verify      # 879/879 selected numerical entries matched
-make test        # 200 + 63 + 52 = 315 passed
-make replay-oof  # both primary contrasts from 450 frozen model/fold/seed/track cells
-make verify-pdf  # verify release PDF SHA-256, vector figures, prose claims, and clean rebuild
-make all         # run verify + test + replay-oof + verify-pdf in one command
+python3 -m pip install -r requirements.txt
+make all
 ```
 
-- `make verify` runs [`verify_tables.py`](methods/multi-source-regression/reviewer/verify_tables.py) `--strict`, reconciling 879 selected numerical entries (including 78 in Table S15) in `manuscript/main.tex` against the archived outputs.
-- `make test` runs the unit tests of `sap_evaluator`, `tabular-audit`, and `sirna-audit`.
-- `make replay-oof` checks 450 cells against the public outer test rosters. The archive does not identify the inner training sets. See the [five-step guide](methods/multi-source-regression/REPRODUCIBILITY.md) for scope, model mappings and the optional Ridge control.
-- Optional `make figures` requires matplotlib and runs [`generate_figures_v120.py`](methods/multi-source-regression/manuscript/generate_figures_v120.py) to regenerate Figures 2–5 and S2.
-- `make verify-pdf` runs [`verify_pdf.py`](methods/multi-source-regression/reviewer/verify_pdf.py) to check the release PDF digest, vector-only embedding, recomputed prose claims, and a clean `pdflatex`/`bibtex` rebuild.
-- `requirements.txt` also installs the three CLI entry points: `sap-eval`, `sirna-audit`, and `tabular-audit`.
-- If `python3` is older than 3.10, name an interpreter explicitly, e.g. `make test PYTHON=python3.12`.
+Run the targets separately to inspect a particular result.
 
-[Replay the separate Track 1 post hoc repair audit on CPU](methods/multi-source-regression/reviewer/v127/README.md) to check 2,522,178 predictions and the paired contrasts. [Table ledger](methods/multi-source-regression/reviewer/table-ledger-v127.csv) · [Artifact manifest](methods/multi-source-regression/reviewer/v127/manifest.csv).
+- `make verify` checks the historical ledger with [`verify_tables.py --strict`](methods/multi-source-regression/reviewer/verify_tables.py) and the retrospective summary with [`verify_arm_c.py`](methods/multi-source-regression/reviewer/verify_arm_c.py).
+- `make test` runs 315 package tests across [sap_evaluator](methods/multi-source-regression/sap_evaluator) (200), [tabular-audit](methods/tabular-audit) (63) and [sirna-audit](methods/sirna-audit) (52).
+- `make replay-oof` checks the locked archive against the outer test rosters. These files do not identify the inner training sets.
+- `make verify-pdf` runs [`verify_pdf.py`](methods/multi-source-regression/reviewer/verify_pdf.py) to check the v8 PDF digest, figures, manuscript claims and text of a clean rebuild.
 
----
+To select a specific interpreter, use for example `make all PYTHON=python3.12`. The optional [`make notebooks` walkthroughs](methods/multi-source-regression/REPRODUCIBILITY.md#2-executed-reviewer-walkthrough-notebooks-cpu) and `make figures` run separately. No target in `make all` retrains a model.
 
 ## Apply the audit to another benchmark
 
-Install the [bench-audit](https://github.com/MatFaye/bench-audit) companion from [PyPI](https://pypi.org/project/benchlint/0.1.0/). For a single-track table of matched predictions, run:
+Install [bench-audit](https://github.com/MatFaye/bench-audit) from [PyPI](https://pypi.org/project/benchlint/0.1.0/). For a single track, supply one table of matched predictions.
 
 ```bash
-python -m pip install benchlint==0.1.0
-bench-audit rankings preds.csv --model-col model --seed-col seed --group-col family_id --cluster-col cluster_id --y-true-col y_true --y-pred-col y_pred
+python3 -m pip install benchlint==0.1.0
+bench-audit rankings preds.csv --model-col model --seed-col seed \
+  --group-col family_id --cluster-col cluster_id \
+  --y-true-col y_true --y-pred-col y_pred
 ```
 
-[Notebook 05](methods/multi-source-regression/reviewer/05_Bench_Audit_Track1_Rankings.ipynb) uses the `bench_audit` Python API to select 1,494,624 Track 1 predictions from the two-track archive. It checks all 15 original MAEs and separates changes in the candidate set from changes in weighting. Run `make replay-oof` for the two prespecified interval decisions.
+The command compares each alternative weighting with row weighting. [Notebook 05](methods/multi-source-regression/reviewer/05_Bench_Audit_Track1_Rankings.ipynb) demonstrates how to use the `bench_audit` API to count each pair once across all three MAE rankings. It uses the original Track 1 predictions. The study-specific `sap-eval` package handles the locked interval decisions.
 
-## Repository Layout
+## Manuscript and supporting files
 
-### 1. Manuscript & Mathematical Compendium (`methods/multi-source-regression/`)
-- [`manuscript/main.tex`](methods/multi-source-regression/manuscript/main.tex) & [`manuscript/references.bib`](methods/multi-source-regression/manuscript/references.bib) — LaTeX source and bibliography for the main text and Supplementary Notes S1–S4. The protocol (Figure 1) and provenance diagram (Figure S1) use native TikZ in `main.tex`.
-- `manuscript/fig2_gate1_pnpla3_bridging.pdf`, `fig3_gate2_overlap_shift.pdf`, `fig4_estimand_and_4intervals.pdf`, `fig5_sirbench_external_validity.pdf`, `fig6_eb_specification_curve.pdf` — Vector publication Figures 2–5 and S2, regenerated from archived outputs by [`manuscript/generate_figures_v120.py`](methods/multi-source-regression/manuscript/generate_figures_v120.py). `fig3_estimand_and_4intervals.png` is the v4 raster artwork retained for historical reference.
-- [`MATHEMATICAL_FRAMEWORK_UNIFIED_20261224.md`](methods/multi-source-regression/MATHEMATICAL_FRAMEWORK_UNIFIED_20261224.md) — Unified mathematical and statistical compendium (Theorems 1–4, Corollary 1, Proposition 1, named algebraic identities, and statistical claim guardrails).
-- [`PRE_UNBLINDING_SAP_20261224.md`](methods/multi-source-regression/PRE_UNBLINDING_SAP_20261224.md) — Locked pre-unblinding Statistical Analysis Plan (`2026-12-24 08:49:30 UTC`).
-- [`REPRODUCIBILITY.md`](methods/multi-source-regression/REPRODUCIBILITY.md) — End-to-end reproduction instructions.
-
-### 2. Tested Reusable CLI Packages (315 unit tests, run by `make test`)
-- [`methods/sirna-audit/`](methods/sirna-audit) — `sirna-audit` v0.2.0 (52 tests): RNA normalization (`--normalize-rna`), source $\times$ dose bipartite component auditing, $k$-mer Union-Find clustering, and Kish effective cluster size $C_{\mathrm{eff}}$.
-- [`methods/tabular-audit/`](methods/tabular-audit) — `tabular-audit` v0.1.0 (63 tests, `mypy --strict`): domain-agnostic multi-source tabular benchmark auditor.
-- [`methods/multi-source-regression/sap_evaluator/`](methods/multi-source-regression/sap_evaluator) — `sap_evaluator` v0.1.0, CLI `sap-eval` (200 tests, `mypy --strict`): locked-SAP confirmatory inference, exact rational-verified L1 affine recalibration, and six bootstrap streams.
-
-The optional [bench-audit companion](#apply-the-audit-to-another-benchmark) is tested separately from these three packages.
-
-### 3. Reviewer Notebooks & Automated Table Verification (`methods/multi-source-regression/reviewer/`)
-The five executed notebooks cover the three gates, external validity and a separate replay of the Track 1 rankings. [Setup for the optional `make notebooks` check](methods/multi-source-regression/REPRODUCIBILITY.md#2-executed-reviewer-walkthrough-notebooks-cpu).
-
-- [`01_Gate1_Identifiability_and_PNPLA3_Bridging.ipynb`](methods/multi-source-regression/reviewer/01_Gate1_Identifiability_and_PNPLA3_Bridging.ipynb)
-- [`02_Gate2_Leakage_and_3Arm_Audit.ipynb`](methods/multi-source-regression/reviewer/02_Gate2_Leakage_and_3Arm_Audit.ipynb)
-- [`03_Gate3_Locked_SAP_Estimands_and_FAM10.ipynb`](methods/multi-source-regression/reviewer/03_Gate3_Locked_SAP_Estimands_and_FAM10.ipynb)
-- [`04_External_Validity_siRBench_ZenodoV4.ipynb`](methods/multi-source-regression/reviewer/04_External_Validity_siRBench_ZenodoV4.ipynb)
-- [`05_Bench_Audit_Track1_Rankings.ipynb`](methods/multi-source-regression/reviewer/05_Bench_Audit_Track1_Rankings.ipynb)
-- [`verify_tables.py`](methods/multi-source-regression/reviewer/verify_tables.py) — Strict table verifier behind `make verify`.
-
-### 4. Empirical Outputs & Execution Scripts (`methods/multi-source-regression/stage5_eval/` & `stage5_top_tier/`)
-- `stage5_eval/v120_out/` — v1.2.2 outputs include the unified five-model replay and Table S11 estimates (`ext_b_all5_unified_replay.json`) and archived vectors (`ext_b_all5_sirbench_vectors.npz`). Earlier outputs include 20-seed Ridge $t_{19}$ intervals, nine paired Track 1 seed contrasts, empirical-Bayes specification curve (`compute_v120_cpu_diagnostics_and_a2.py`), Theorem 4 weighted cycle-space $F_W$ rejection rates (`compute_pnpla3_ftest_power.py`), and the post hoc exploratory `B3_MLP_SeqMod` and `M3_ModGNN_NoCrossEdge` transfers to Zenodo v4 `siRBench` (`ext_b_b3_exploratory.json`, `ext_b_m3_exploratory.json`).
-- `stage5_eval/unblinded_out/` — Locked Track 1 & Track 2 SAP summaries, machine-verifiable $G_{\mathrm{FC}}$ split certificates, 4-interval bootstrap diagnostics, and replay exports.
-- `stage5_eval/` — Controlled 3-arm Ridge audit intervention (`exp1`), 13-target graph resistance & `S0 -> S2` contamination audit (`exp2`), model capacity table, and stratified `K1–K4` duplicate forensics; `test_track2_support.py` adds 10 Track 2 regression tests (outside `make test`; needs `matplotlib`).
-- `stage5_top_tier/` — RTX 4080 neural 3-arm audit (`Extension A`), `siRBench` frozen zero-shot + 5-fold L1 recalibration (`Extension B`), and the portable post hoc `B3` / `M3` transfer runners (`run_ext_b_b3_exploratory.py`, `run_ext_b_m3_exploratory.py`).
-
----
+- [LaTeX source](methods/multi-source-regression/manuscript/main.tex) and [bibliography](methods/multi-source-regression/manuscript/references.bib). Figures 1 and 2 and the supplementary provenance diagram use TikZ. The [figure generator](methods/multi-source-regression/manuscript/generate_figures_v120.py) covers the other supplementary figures.
+- [Pre-unblinding statistical analysis plan](methods/multi-source-regression/PRE_UNBLINDING_SAP_20261224.md) and [mathematical compendium](methods/multi-source-regression/MATHEMATICAL_FRAMEWORK_UNIFIED_20261224.md) for the original analysis.
+- [Evaluation outputs](methods/multi-source-regression/stage5_eval/), [locked replay exports](methods/multi-source-regression/stage5_eval/unblinded_out/) and [historical training and transfer scripts](methods/multi-source-regression/stage5_top_tier/).
+- [Reproduction guide](methods/multi-source-regression/REPRODUCIBILITY.md) with the five-step protocol, notebook index, data checks and optional fixed-fold Ridge sensitivity.
 
 ## Citation
 
-Please cite via [`CITATION.cff`](CITATION.cff). The [Zenodo release v1.2.2](https://doi.org/10.5281/zenodo.25652557) predates the later audits and reviewer notebooks on `main`. For those additions, also record the Git commit. The [concept DOI](https://doi.org/10.5281/zenodo.25621488) covers all archived versions.
+Please cite via [`CITATION.cff`](CITATION.cff). The [Zenodo v1.2.2 release](https://doi.org/10.5281/zenodo.25652557) predates the [v7 manuscript](https://github.com/MatFaye/lab/blob/171a9ee9918b8acdcbef2e07ae3d212e0f8484e9/methods/multi-source-regression/manuscript/When_Do_Benchmark_Rankings_Survive_Scrutiny_v7_FINAL.pdf) and the v8 working revision. Record the Git commit for analyses on `main`. The [concept DOI](https://doi.org/10.5281/zenodo.25621488) covers archived versions.
