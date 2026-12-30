@@ -2,12 +2,26 @@
 
 \usepackage[margin=2.1cm]{geometry}
 \usepackage{iftex}
+\PassOptionsToPackage{normalem}{ulem}
 \ifPDFTeX
   \usepackage[T1]{fontenc}
   \usepackage[utf8]{inputenc}
   \usepackage{CJKutf8}
+  \usepackage{CJKfntef}
+  % Modern pdfTeX already maps the Unicode glyph names in the gbsn font.
+  \ifnum\pdfgentounicode>0\relax
+    \makeatletter\let\CJK@addcmap\@gobble\makeatother
+  \fi
+  \newcommand{\zhmark}[1]{{%
+    \renewcommand{\ULthickness}{1.03em}%
+    \renewcommand{\CJKsoutheight}{.87em}%
+    \renewcommand{\CJKsoutcolor}{\color{ZhRev}}%
+    \CJKsout*{#1}}}
 \else
   \usepackage[scheme=plain,fontset=fandol]{ctex}
+  \usepackage{xeCJKfntef}
+  \newcommand{\zhmark}[1]{{%
+    \CJKsout*[format=\color{ZhRev},height=.35em,thickness=1.03em]{#1}}}
 \fi
 \usepackage{lmodern}
 \usepackage{microtype}
@@ -27,7 +41,8 @@
 \definecolor{Brick}{HTML}{963820}
 \definecolor{Frost}{HTML}{EFF4F8}
 \definecolor{Mint}{HTML}{E9F5F1}
-\definecolor{RevHL}{HTML}{FFF29A}
+\definecolor{RevHL}{HTML}{BFE6FB}
+\definecolor{ZhRev}{HTML}{E1D4FF}
 \usepackage{soul}
 \sethlcolor{RevHL}
 \soulregister\cite7
@@ -36,23 +51,6 @@
 \soulregister\texttt1
 \soulregister\textbf1
 \soulregister\emph1
-\usepackage[breakable]{tcolorbox}
-\newtcolorbox{revhlblock}{
-  unbreakable,
-  colback=RevHL!38!white,
-  colframe=RevHL!85!white,
-  boxrule=0pt,
-  arc=1.5pt,
-  left=2.5pt,
-  right=2.5pt,
-  top=1.5pt,
-  bottom=1.5pt,
-  boxsep=0pt,
-  left skip=1.1em,
-  right skip=0.3em,
-  before skip=1.5pt,
-  after skip=1.5pt
-}
 \tikzset{flow/.style={x=1cm,y=-1cm,inner sep=0pt,outer sep=0pt,align=left,
   every node/.style={font=\sffamily\fontsize{8.5}{10.6}\selectfont,text=Ink,anchor=west},
   arr/.style={draw=Ink!80,line width=.76pt,-{Stealth[length=1.8mm,width=1.55mm]}}}}
@@ -79,29 +77,29 @@
 \newenvironment{studyunit}{%
   \par\noindent\begin{minipage}{\linewidth}\setlength{\parskip}{0.28em}%
 }{\par\end{minipage}\par}
-\newcommand{\zhstudy}[2]{%
-  \par\vspace{2pt}%
-  {\small\sloppy\let\emph\textbf\setlength{\leftskip}{1.1em}\setlength{\rightskip}{0.3em}%
-   \noindent{\color{Sea}\textbf{【逐句直译】}}\,{\color{Ink!92!black}#1}\par\vspace{2pt}%
-   \noindent{\color{Brick}\textbf{【精读点题】}}\,{\color{Ink!85!black}#2}\par}%
-  \vspace{4pt}%
-}
-\newcommand{\zhstudyhlboth}[2]{%
-  \par\vspace{2pt}%
-  {\small\sloppy
-   \begin{revhlblock}\noindent{\color{Sea}\textbf{【逐句直译】}}\,{\color{Ink!92!black}#1}\end{revhlblock}%
-   \begin{revhlblock}\noindent{\color{Brick}\textbf{【精读点题】}}\,{\color{Ink!85!black}#2}\end{revhlblock}}%
-  \vspace{4pt}%
-}
-\newcommand{\zhstudyhlinsight}[2]{%
-  \par\vspace{2pt}%
-  {\small\sloppy
-   {\setlength{\leftskip}{1.1em}\setlength{\rightskip}{0.3em}%
-    \noindent{\color{Sea}\textbf{【逐句直译】}}\,{\color{Ink!92!black}#1}\par\vspace{2pt}}%
-   \begin{revhlblock}\noindent{\color{Brick}\textbf{【精读点题】}}\,{\color{Ink!85!black}#2}\end{revhlblock}}%
-  \vspace{4pt}%
-}
 
+% Reading aids for the bilingual edition only. Each marker links to a v9 excerpt and back.
+\newcommand{\revisiontag}[1]{\textcolor{Brick}{\sffamily\bfseries\scriptsize D#1}}
+\newcommand{\cutmark}[1]{\llap{\smash{\raisebox{4\baselineskip}{\hypertarget{place-#1}{}}}\hyperlink{old-#1}{\revisiontag{#1}}\hspace{.55em}}}
+\newcommand{\oldpassage}[3]{%
+  \par\noindent\begin{minipage}{\linewidth}%
+  \small\raggedright\setlength{\leftskip}{2.5em}%
+  \noindent\llap{\hypertarget{old-#1}{}\hyperlink{place-#1}{\revisiontag{#1}}\hspace{.75em}}%
+  {\color{Brick!62!black}\renewcommand{\ULthickness}{.35pt}\sout{#2}}\par\vspace{1pt}%
+  \noindent{\color{Brick!62!black}\renewcommand{\ULthickness}{.35pt}\CJKsout{#3}}\par
+  \end{minipage}\par}
+\newcommand{\cutpage}[1]{%
+  \clearpage\noindent{\Large\bfseries\color{Ink}v9 删节对照}\hfill{\small\color{Sea}双语精读版\quad #1\,/\,2}\par
+  {\small 下列原句在本段删去或并入他处。删除线仅标识旧文。点击红色编号返回对应段落。}\par
+  \smallskip\hrule\medskip}
+
+\newcommand{\zhstudy}[3][]{%
+  \par\vspace{2pt}%
+  {\small\sloppy\let\emph\textbf\setlength{\leftskip}{1.1em}\setlength{\rightskip}{0.3em plus 1em}\setlength{\parfillskip}{0pt plus 1fil}%
+   \noindent#1{\color{Sea}\textbf{【逐句直译】}}\,{\color{Ink!92!black}#2}\par\vspace{2pt}%
+   \noindent{\color{Brick}\textbf{【精读点题】}}\,{\color{Ink!85!black}#3}\par}%
+  \vspace{1.5pt}%
+}
 \title{\textbf{When Do Benchmark Rankings Survive Scrutiny?\\
 Identifiability, Leakage, and Estimand Sensitivity in Multi-Source siRNA Potency Prediction}}
 
@@ -110,8 +108,8 @@ Identifiability, Leakage, and Estimand Sensitivity in Multi-Source siRNA Potency
 \small $^{2}$School of Software Engineering, South China University of Technology\\
 \small $^{*}$Corresponding author: \texttt{dytang@scut.edu.cn}}
 
-\date{\small \emph{Briefings in Bioinformatics} \enspace December 2026 \enspace $\cdot$ \enspace v10 双语精读版\\[0.45em]
-\footnotesize\colorbox{RevHL}{英文修订处}\enspace\colorbox{RevHL!38!white}{中文更新段落}\enspace 与 v9 对照，未改动的公式和图表保留原样。}
+\date{\small \emph{Briefings in Bioinformatics} \enspace December 2026 \enspace $\cdot$ \enspace v10.2 双语精读版\\[0.45em]
+\footnotesize 与 v9 对照\qquad\colorbox{RevHL}{\strut 英文新增或改写}\enspace\colorbox{ZhRev}{\strut 对应的中文词句}\enspace\hyperlink{old-01}{\revisiontag{01}\,\textcolor{Brick}{点击编号读 v9 删节}}}
 
 \begin{document}
 \ifPDFTeX\begin{CJK*}{UTF8}{gbsn}\fi
@@ -119,7 +117,7 @@ Identifiability, Leakage, and Estimand Sensitivity in Multi-Source siRNA Potency
 
 \begin{abstract}
 \noindent In small interfering RNA (siRNA) drug discovery, predictors help prioritize duplexes for experimental testing. Large studies can dominate pooled error estimates and influence which predictors advance to independent evaluation. Our five-step protocol audits source and dose coverage, record representation, split isolation and model selection. For fixed predictions on the same records, a shortlist remains uniquely selected under every mixture of specified weighting rules if and only if each selected model has lower mean absolute error than every excluded model under each rule. After finding duplex representation errors in a locked analysis, we retrospectively re-evaluated five models on 31,139 \texttt{CMsiRNAdb} records. As weighting shifted from patent families to sequence clusters, the two-model shortlist changed at about 8.2\% cluster weight and the winner at 21.2\%. Under equal family weights, omitting a single-record family from scoring changed the winner without establishing a material advantage. Among five eligible predictors on 3,051 \texttt{siRBench} records, one led across all mixtures of record, study and cluster weights. Its smallest lead was about 0.06 percentage points. Omitting one study reversed the record-weighted choice. Our open-source tool \texttt{bench-audit} compares rankings. We recommend reporting the minimum selection margin and identifying groups whose omission changes the choice.
-\zhstudyhlboth{在小干扰 RNA（siRNA）药物研发中，预测模型有助于确定哪些双链分子应优先进入实验验证。汇总误差可能主要由大型研究决定，进而影响哪些预测模型能进入独立评估。我们的五步协议检查来源与剂量的覆盖情况、记录表示、数据划分的隔离性以及模型选择。固定同一批记录上的预测后，一份候选名单在指定加权规则的任意混合下始终唯一入选，当且仅当在每条规则下，每个入选模型的平均绝对误差都低于每个落选模型。我们在锁定分析中发现了双链表示错误，随后依据 \texttt{CMsiRNAdb} 的 31,139 条记录，对五个模型作了回顾性重评。从专利家族等权逐渐过渡到序列簇等权的过程中，簇权重达到约 8.2\% 时两席名单就有了变化，达到 21.2\% 时第一名才易主。按家族等权评分时，去掉一个仅含一条记录的家族改变了第一名，却未能确立实质性优势。在 \texttt{siRBench} 的 3,051 条记录上，有五个预测器符合主排名资格。其中一个在记录、研究和序列簇三种权重的任意混合下都排第一，最小领先幅度约为 0.06 个百分点。去掉一项研究后，按记录等权选出的第一名发生了变化。开源工具 \texttt{bench-audit} 可用于比较排名。我们建议报告最小选择裕度，并指出去掉哪些组会改变选择。}{文中有两个层次的筛选。实验室最终要筛选的是双链分子，本文直接研究的却是实验室会选哪些预测器。保持第一名、保持名单和证实实质性优势是三个不同的判断。}
+\zhstudy{在小干扰 RNA（siRNA）药物研发中，预测模型有助于确定哪些双链分子应优先进入实验验证。汇总误差可能主要由大型研究决定，进而影响哪些预测模型能进入独立评估。我们的五步协议检查来源与剂量的覆盖情况、记录表示、数据划分的隔离性以及模型选择。固定同一批记录上的预测后，一份候选名单在指定加权规则的任意混合下始终唯一入选，当且仅当在每条规则下，每个入选模型的平均绝对误差都低于每个落选模型。我们在锁定分析中发现了双链表示错误，随后依据 \texttt{CMsiRNAdb} 的 31,139 条记录，对五个模型作了回顾性重评。从专利家族等权逐渐过渡到序列簇等权的过程中，簇权重达到约 8.2\% 时两席名单就有了变化，达到 21.2\% 时第一名才易主。按家族等权评分时，去掉一个仅含一条记录的家族改变了第一名，却未能确立实质性优势。在 \texttt{siRBench} 的 3,051 条记录上，有五个预测器符合主排名资格。其中一个在记录、研究和序列簇三种权重的任意混合下都排第一，最小领先幅度约为 0.06 个百分点。去掉一项研究后，按记录等权选出的第一名发生了变化。开源工具 \texttt{bench-audit} 可用于比较排名。我们建议报告最小选择裕度，并指出去掉哪些组会改变选择。}{文中有两个层次的筛选。实验室最终要筛选的是双链分子，本文直接研究的却是实验室会选哪些预测器。保持第一名、保持名单和证实实质性优势是三个不同的判断。}
 \end{abstract}
 
 \noindent\textbf{Keywords:} siRNA efficacy, benchmark evaluation, data leakage, identifiability, estimands, model selection.
@@ -133,42 +131,42 @@ Identifiability, Leakage, and Estimand Sensitivity in Multi-Source siRNA Potency
   \item Report the smallest lead over excluded models across the intended mean absolute error (MAE) weightings.
   \item Identify groups whose omission changes the choice and assess material advantage separately.
 \end{itemize}
-\zhstudyhlboth{\textbf{关键词与要点。}siRNA 效力、基准评估、数据泄漏、可识别性、估计目标、模型选择。先说明要选第一名、挑出一份候选名单，还是确定完整排名。检查哪些来源之间可以比较，哪些序列簇跨越了数据划分。对打算使用的各套平均绝对误差（MAE）权重，报告入选模型相对落选模型的最小领先幅度。确定剔除哪些组会改变选择，并单独评估实质性优势的证据。}{估计目标指要回答的总体问题。即使计算的都是 MAE，给记录等权和给专利家族等权，问的也可能是两个问题。}
+\zhstudy{\textbf{关键词与要点。}siRNA 效力、基准评估、数据泄漏、可识别性、估计目标、模型选择。先说明要选第一名、挑出一份候选名单，还是确定完整排名。检查哪些来源之间可以比较，哪些序列簇跨越了数据划分。对打算使用的各套平均绝对误差（MAE）权重，报告入选模型相对落选模型的最小领先幅度。确定剔除哪些组会改变选择，并单独评估实质性优势的证据。}{估计目标指要回答的总体问题。即使计算的都是 MAE，给记录等权和给专利家族等权，问的也可能是两个问题。}
 
 \begin{studyunit}
 \section{Introduction}
-\hl{A laboratory needs a predictor to prioritize} small interfering RNA (siRNA) \hl{duplexes for experimental testing. A public benchmark lists several models in order of their average prediction error. If the laboratory can evaluate two of them independently, should it take the top two? If it can evaluate only one, how secure is the winner's lead?}
-\zhstudyhlboth{一家实验室需要一个预测器，帮助确定哪些小干扰 RNA（siRNA）双链分子应优先接受实验检测。公开基准按平均预测误差列出了各模型的名次。如果实验室有能力独立评估两个模型，是否该直接选前两名？如果只能评估一个，第一名的领先有多稳？}{先想清楚需要作出的决定。预算只够评估一个模型时，关心的是第一名会不会换。可以评估两个时，第二名和第三名的相对次序也很重要。}
+\hl{A laboratory needs a predictor to prioritize} small interfering RNA (siRNA) \hl{duplexes for experimental testing. A public benchmark lists several models in order of their average prediction error. If the laboratory can evaluate two of them independently, should it take the top two? If it can} evaluate only \hl{one, how secure is the winner's lead?}
+\zhstudy{\zhmark{一家实验室需要一个预测器，帮助确定哪些}小干扰 RNA（siRNA）\zhmark{双链分子应优先接受实验检测。}\zhmark{公开基准按平均预测误差列出了各模型的名次。}\zhmark{如果实验室有能力独立评估两个模型，是否该直接选前两名？}\zhmark{如果只能}评估\zhmark{一个，第一名的领先有多稳？}}{先想清楚需要作出的决定。预算只够评估一个模型时，关心的是第一名会不会换。可以评估两个时，第二名和第三名的相对次序也很重要。}
 \end{studyunit}
 
 \begin{studyunit}
-\hl{The answer depends on what the laboratory expects to screen. A patent reporting} thousands of closely related duplexes \hl{can dominate the average error across records.} Giving each patent family the same \hl{total weight lets} a small program count as much as a large one. \hl{A team seeking broad sequence coverage might give each sequence neighborhood equal weight. Each choice defines an estimand, the average error the benchmark is meant to represent.}
-\zhstudyhlboth{答案取决于实验室打算筛选怎样的分子。一件专利如果报告了数千条彼此相近的双链，就可能主导按记录计算的平均误差。若每个专利家族拥有相同的总权重，小型和大型研发项目的分量就一样。为了覆盖更广的序列空间，团队也可以给每个序列邻域相同的权重。每种权重都定义了一个估计目标，即基准要估计哪一类对象的平均误差。}{同一张预测表可以服务于不同任务。先问未来工作量集中在哪些记录或哪些组，再考虑该怎样平均。}
+\hl{The answer depends on what the laboratory expects to screen. A patent reporting} thousands of closely related duplexes \hl{can dominate the average error across records.} Giving each patent family the same \hl{total weight lets} a small program count as much as a large one. \hl{A team seeking broad sequence coverage might give} each sequence neighborhood \hl{equal weight. Each choice defines an estimand, the average error the benchmark is meant to represent.}
+\zhstudy{\zhmark{答案取决于实验室打算筛选怎样的分子。}\zhmark{一件专利如果报告了}数千条彼此相近的双链，\zhmark{就可能主导按记录计算的平均误差。}若每个专利家族拥有\zhmark{相同的总权重}，小型和大型研发项目的分量就一样。\zhmark{为了覆盖更广的序列空间，团队也可以给}每个序列邻域\zhmark{相同的权重。}\zhmark{每种权重都定义了一个估计目标，即基准要估计哪一类对象的平均误差。}}{同一张预测表可以服务于不同任务。先问未来工作量集中在哪些记录或哪些组，再考虑该怎样平均。}
 \end{studyunit}
 
 \begin{studyunit}
-The public \texttt{CMsiRNAdb} database pools inhibition measurements across chemical modifications, assay systems, doses and patent filings~\cite{he2026cmsirnadb}. \hl{Without a} chain of shared doses \hl{connecting two sources, their effects are confounded with dose in an additive model.} A benchmark that combines two distinct conjugates into one record can assess a prediction of their mean inhibition, but cannot tell a laboratory whether the model ranks the two conjugates correctly. Closely related sequences can also link training and test sets.
-\zhstudyhlboth{公开数据库 \texttt{CMsiRNAdb} 汇集了化学修饰、测定体系、剂量和专利来源各异的抑制率数据。若两个来源无法通过一连串共享剂量相连，加性模型就无法将它们的来源差异与剂量效应区分开。把两种不同的偶联物合并成一条记录后，基准可以评价模型对平均抑制率的预测，却无法判断模型是否正确排列了这两种偶联物的活性高低。高度相似的序列还可能同时出现在训练集和测试集中。}{三个问题依次涉及观测设计、记录表示和划分。它们都会影响如何解释后面的排名，处理办法却不同。}
+The public \texttt{CMsiRNAdb} database pools inhibition measurements across chemical modifications, assay systems, doses and patent filings~\cite{he2026cmsirnadb}. \hl{Without a} chain of shared doses \hl{connecting} two sources, \hl{their effects are confounded with dose in} an additive \hl{model.} A benchmark that combines two distinct conjugates into one record can assess a prediction of their mean inhibition, but cannot tell a laboratory whether the model ranks the two conjugates correctly. Closely related sequences can also link training and test sets.
+\zhstudy[\cutmark{01}]{公开数据库 \texttt{CMsiRNAdb} 汇集了化学修饰、测定体系、剂量和专利来源各异的抑制率数据。\zhmark{若两个来源无法}通过一连串共享剂量\zhmark{相连，加性模型就无法将它们的来源差异与剂量效应区分开。}把两种不同的偶联物合并成一条记录后，基准可以评价模型对平均抑制率的预测，却无法判断模型是否正确排列了这两种偶联物的活性高低。高度相似的序列还可能同时出现在训练集和测试集中。}{三个问题依次涉及观测设计、记录表示和划分。它们都会影响如何解释后面的排名，处理办法却不同。}
 \end{studyunit}
 
 \begin{studyunit}
 DataSAIL and SpanSeq construct splits to reduce similarity across partitions~\cite{joeres2025datasail,florensa2024spanseq}. Other audits have traced \hl{distortions in benchmark scores to data} representation, shortcuts and evaluation code~\cite{liu2026massspecgym,khodagholi2026encoding}. \hl{These checks can improve a benchmark, but a well-isolated test set still leaves open the question of which observations should count most. As} in studies with informative cluster \hl{size}~\cite{kahan2023informative}\hl{, averaging over individuals or groups can target different populations}~\cite{binette2024estimands}\hl{.}
-\zhstudyhlboth{DataSAIL 和 SpanSeq 通过设计数据划分来降低不同分区之间的相似性。其他审计研究还发现，表示方式、模型利用的捷径和评估代码都可能扭曲基准结果。这些检查可以改善基准质量，但测试集即使隔离得很好，也没有解决哪些观测应占更大分量的问题。和组大小本身携带信息的研究一样，按个体平均和按组平均可能针对不同的目标总体。}{划分决定哪些记录可用于评估，权重决定这些记录分别代表多少。二者需要分开说明。}
+\zhstudy[\cutmark{02}]{DataSAIL 和 SpanSeq 通过设计数据划分来降低不同分区之间的相似性。其他审计研究还发现，\zhmark{表示方式}、模型利用的捷径和评估代码都可能\zhmark{扭曲基准结果。}\zhmark{这些检查可以改善基准质量，但测试集即使隔离得很好，也没有解决哪些观测应占更大分量的问题。}和\zhmark{组大小}本身携带信息的研究一样，\zhmark{按个体平均和按组平均可能针对不同的目标总体。}}{划分决定哪些记录可用于评估，权重决定这些记录分别代表多少。二者需要分开说明。}
 \end{studyunit}
 
 \begin{studyunit}
-\hl{Even knowing how often models change rank may tell the laboratory little about its choice. A swap between second and third place changes a two-model shortlist while leaving the winner in place. A} swap between first and second \hl{has the opposite effect. A count of reversals treats these events alike.}
-\zhstudyhlboth{即使知道模型排名变动的频率，实验室也未必知道该怎么选。第二名与第三名互换会改变两席候选名单，但第一名不动。第一名与第二名互换则恰好相反。单纯统计名次反转的次数，无法区分这两种情况。}{若只看名次变化的次数，两次交换各算一次。若要决定是否更换入选者，就要看交换发生在入选线的哪一侧。}
+\hl{Even knowing how often models change rank may tell the laboratory little about its choice. A swap between} second and third \hl{place changes a two-model shortlist while leaving the winner in place. A} swap between first and second \hl{has the opposite effect.} A count of \hl{reversals treats these events alike.}
+\zhstudy[\cutmark{03}]{\zhmark{即使知道模型排名变动的频率，实验室也未必知道该怎么选。}第二名与第三名\zhmark{互换会改变两席候选名单，但第一名不动。}第一名与第二名互换\zhmark{则恰好相反。}单纯统计\zhmark{名次反转的次数，无法区分这两种情况。}}{若只看名次变化的次数，两次交换各算一次。若要决定是否更换入选者，就要看交换发生在入选线的哪一侧。}
 \end{studyunit}
 
 \begin{studyunit}
 Our five-step protocol connects \hl{the design of a benchmark to the decision it supports. We identify which sources can be compared at the observed doses and calculate how many development} records each fold must exclude to isolate its test clusters. For fixed predictions, \hl{we ask when a proposed shortlist survives changes in weighting, how small its lead can become and which groups can change the selection. Because} differences in mean absolute error are \hl{linear in the weights, a finite set of comparisons} gives the smallest gap \hl{between selected and excluded models over all mixtures of the specified rules.}
-\zhstudyhlboth{五步协议把基准的设计和它能支持的决策联系起来。我们先确定在已观测剂量下哪些来源之间可以比较，再计算每折为隔离指定测试序列簇而必须从开发集中排除的最少记录数。固定预测后，我们关心一份拟选名单何时能经受住重新加权、领先幅度最小能有多大，以及哪些组能改变选择。平均绝对误差之差是权重的线性函数。因此，只需有限次比较，就能求出指定规则所有混合方式下入选模型与落选模型之间的最小差距。}{只要预先列出有限条评分规则，就能回答关于无穷多种混合权重的问题。逐组剔除还会改变哪些观测参与评分，需要另行考察。}
+\zhstudy{五步协议把\zhmark{基准的设计和它能支持的决策联系起来。}\zhmark{我们先确定在已观测剂量下哪些来源之间可以比较，再计算每折}为隔离指定测试序列簇而必须\zhmark{从开发集中}排除的最少记录数。固定预测后，\zhmark{我们关心一份拟选名单何时能经受住重新加权、领先幅度最小能有多大，以及哪些组能改变选择。}平均绝对误差之差\zhmark{是权重的线性函数。}\zhmark{因此，只需有限次比较}，就能求出\zhmark{指定规则所有混合方式下入选模型与落选模型之间的}最小差距。}{只要预先列出有限条评分规则，就能回答关于无穷多种混合权重的问题。逐组剔除还会改变哪些观测参与评分，需要另行考察。}
 \end{studyunit}
 
 \begin{studyunit}
-Our starting point was a comparison conducted under a locked statistical analysis plan (SAP). An audit later uncovered two errors in how our software represented duplexes. We preserved the locked \hl{results} and rebuilt the evaluation retrospectively. \hl{We assessed the consequences of that rebuild separately from the effects of rescoring fixed predictions. We then used third-party predictions from \mbox{\texttt{siRBench}}}~\cite{tzimotoudis2026sirbench} \hl{to ask whether weighting could also change the shortlist without changing the winner on a different benchmark.}
-\zhstudyhlboth{研究起点是一项按照已锁定统计分析计划（SAP）进行的比较。后续审计发现，软件对双链的表示有两处错误。我们保留了锁定结果，并回顾性地重建了评估流程。下文把重建流程的影响与对同一批预测重新评分的影响分开考察。随后我们利用 \texttt{siRBench} 发布的第三方预测，检验换一批模型和数据来源后，是否仍会出现第一名不变、候选名单却改变的情况。}{同一面板内重新加权时，预测保持不变。比较原分析和重建分析时，多项设置同时发生了变化。只有前一种比较可以单独归因于评分规则。}
+Our starting point was a comparison conducted under a locked statistical analysis plan (SAP). An audit later uncovered two errors in how our software represented duplexes. We preserved the locked \hl{results} and rebuilt the evaluation retrospectively. \hl{We assessed the consequences of that rebuild separately from the effects of rescoring fixed predictions. We then used} third-party predictions from \hl{\mbox{\texttt{siRBench}}}~\cite{tzimotoudis2026sirbench} \hl{to ask whether weighting could also change the shortlist without changing the winner on a different benchmark.}
+\zhstudy{研究起点是一项按照已锁定统计分析计划（SAP）进行的比较。后续审计发现，软件对双链的表示有两处错误。我们保留了\zhmark{锁定结果}，并回顾性地重建了评估流程。\zhmark{下文把重建流程的影响与对同一批预测重新评分的影响分开考察。}\zhmark{随后我们利用 \texttt{siRBench}} 发布的第三方预测，\zhmark{检验换一批模型和数据来源后，是否仍会出现第一名不变、候选名单却改变的情况。}}{同一面板内重新加权时，预测保持不变。比较原分析和重建分析时，多项设置同时发生了变化。只有前一种比较可以单独归因于评分规则。}
 \end{studyunit}
 
 \newpage
@@ -176,8 +174,8 @@ Our starting point was a comparison conducted under a locked statistical analysi
 \begin{studyunit}
 \section{Materials and methods}
 \subsection[Overview of the five-step audit]{\texorpdfstring{\hl{Overview of the five-step audit}}{Overview of the five-step audit}}
-\hl{Here, potency prediction means} predicting percentage inhibition at a specified dose. \hl{This measure of siRNA efficacy alone cannot} identify a concentration--response curve or an $\mathrm{IC}_{50}$. We \hl{report} mean absolute error (MAE) in percentage points (pp).
-\zhstudyhlboth{本文所说的效力预测，具体指预测指定剂量下的抑制百分比。仅凭这一剂量下的 siRNA 抑制效果，无法确定完整的浓度反应曲线或半数抑制浓度 $\mathrm{IC}_{50}$。我们用百分点（pp）表示平均绝对误差（MAE）。}{如果实测抑制率为 60\%，预测为 65\%，绝对误差是 5 个百分点。这个量描述的是给定剂量下的预测偏差。}
+\hl{Here,} potency prediction \hl{means} predicting percentage inhibition at a specified dose. \hl{This measure of siRNA efficacy alone cannot} identify a concentration--response curve or an $\mathrm{IC}_{50}$. We \hl{report} mean absolute error (MAE) in percentage points (pp).
+\zhstudy{\zhmark{本文所说的}效力预测，\zhmark{具体指}预测指定剂量下的抑制百分比。\zhmark{仅凭这一剂量下的 siRNA 抑制效果，无法确定}完整的浓度反应曲线或半数抑制浓度 $\mathrm{IC}_{50}$。\zhmark{我们用}百分点（pp）表示平均绝对误差（MAE）。}{如果实测抑制率为 60\%，预测为 65\%，绝对误差是 5 个百分点。这个量描述的是给定剂量下的预测偏差。}
 \end{studyunit}
 
 \begin{studyunit}
@@ -186,12 +184,12 @@ Our starting point was a comparison conducted under a locked statistical analysi
 \emph{\hl{Which comparisons do the data support?}} \hl{Steps 1 and 2 examine the source--dose design and what each processed record represents.}
 
 \emph{\hl{What does a test fold hold out?}} \hl{Step 3 checks whether related sequences cross the split and produces predictions for all models on the same test records.}
-\zhstudyhlboth{图~\ref{fig:framework} 中的审计由三个问题引导。第一，数据支持哪些比较？第 1、2 步分别考察来源与剂量的观测设计，以及处理后的一条记录究竟代表什么。第二，每一折真正留出了什么？第 3 步检查是否有相关序列跨越划分，并让所有模型对相同的测试记录生成预测。}{先弄清观测能支持什么比较，再确认测试记录相对于开发集究竟新在哪里。把各模型的测试记录对齐，下一步才能只改变评分方式。}
+\zhstudy{图~\ref{fig:framework} \zhmark{中的审计由三个问题引导。}\zhmark{第一，数据支持哪些比较？}\zhmark{第 1、2 步分别考察来源与剂量的观测设计，以及处理后的一条记录究竟代表什么。}\zhmark{第二，每一折真正留出了什么？}\zhmark{第 3 步检查是否有相关序列跨越划分，并让所有模型对相同的测试记录生成预测。}}{先弄清观测能支持什么比较，再确认测试记录相对于开发集究竟新在哪里。把各模型的测试记录对齐，下一步才能只改变评分方式。}
 \end{studyunit}
 
 \begin{studyunit}
-\emph{\hl{Which selections survive?}} \hl{In Step 4 we vary the scoring weights, measure the smallest lead over excluded models and identify groups whose omission changes the choice. We illustrate Steps 1--4 with \mbox{\texttt{CMsiRNAdb}}. In Step 5 we repeat the selection audit on a second prediction table from \mbox{\texttt{siRBench}}.}
-\zhstudyhlboth{第三，哪些选择能保持不变？第 4 步改变评分权重，测量入选模型相对落选模型的最小领先幅度，并找出去掉后会改变选择的组。我们用 \texttt{CMsiRNAdb} 说明前四步。第 5 步在 \texttt{siRBench} 的另一张预测表上重复模型选择审计。}{第二个基准使用自己的预测器和来源。要观察的是同一类决策问题是否重现，不要求两个基准由同一个模型获胜。}
+\emph{\hl{Which selections survive?}} \hl{In Step 4 we vary the scoring weights, measure the smallest lead over excluded models and identify groups whose omission changes the choice. We illustrate Steps 1--4 with \mbox{\texttt{CMsiRNAdb}}. In Step 5 we repeat} the selection \hl{audit on a second prediction table from \mbox{\texttt{siRBench}}.}
+\zhstudy{\zhmark{第三，哪些选择能保持不变？}\zhmark{第 4 步改变评分权重，测量入选模型相对落选模型的最小领先幅度，并找出去掉后会改变选择的组。}\zhmark{我们用 \texttt{CMsiRNAdb} 说明前四步。}\zhmark{第 5 步在 \texttt{siRBench} 的另一张预测表上重复模型选择审计。}}{第二个基准使用自己的预测器和来源。要观察的是同一类决策问题是否重现，不要求两个基准由同一个模型获胜。}
 \end{studyunit}
 
 \begin{figure}[htbp]
@@ -333,7 +331,7 @@ Two routes to check agreement\\[2pt]
 \caption{\textbf{What can the benchmark compare?} (A) Circles represent patents and squares represent doses. Restricting \texttt{PNPLA3} to molar doses removes four patents. (B) Simulated links retain all eight. A single bridge has unit leverage and zero cell-mean residual under unpenalized weighted least squares. A second link closes a cycle. (C) In the example, two records in one sequence cluster force two development exclusions across folds.}
 \label{fig:framework}
 \par{\raggedright\footnotesize\textbf{Alt text:} Filtering removes one component. One simulated link joins both components, and two links create a cycle. A fold matrix marks two compulsory exclusions.\par}
-\zhstudyhlboth{\textbf{图 1 图注直译：}基准能比较什么？（A）圆点代表专利，方块代表剂量。将 \texttt{PNPLA3} 限制为摩尔剂量后，有四件专利不再纳入。（B）模拟桥接保留了全部八件专利。在无惩罚加权最小二乘下，单条桥边的杠杆值为 1，单元均值残差为零。第二条连边形成一个环。（C）示例中，同一序列簇内的两条记录分属不同测试折，因而在开发集中必须排除两个行—折位置。}{上栏列出五步审计协议，下方三个面板展开其中两个步骤。A 和 B 对应第 1 步。A 中，摩尔剂量筛选移除了整个分量，保留下来的专利本来就已连通。B 中，单桥能连通两个分量，但无法用桥上单元均值的残差检查该处的交互。第二条路径形成环，允许比较两条路径是否一致。C 对应第 3 步，展示固定划分和序列簇定义下如何逐个统计必须移除的行—折位置。第 4、5 步分别见图~\ref{fig:path} 和图~\ref{fig:study}。}
+\zhstudy{\textbf{图 1 图注直译：}基准能比较什么？（A）圆点代表专利，方块代表剂量。将 \texttt{PNPLA3} 限制为摩尔剂量后，有四件专利不再纳入。（B）模拟桥接保留了全部八件专利。在无惩罚加权最小二乘下，单条桥边的杠杆值为 1，单元均值残差为零。第二条连边形成一个环。（C）示例中，同一序列簇内的两条记录分属不同测试折，因而在开发集中必须排除两个行—折位置。}{上栏列出五步审计协议，下方三个面板展开其中两个步骤。A 和 B 对应第 1 步。A 中，摩尔剂量筛选移除了整个分量，保留下来的专利本来就已连通。B 中，单桥能连通两个分量，但无法用桥上单元均值的残差检查该处的交互。第二条路径形成环，允许比较两条路径是否一致。C 对应第 3 步，展示固定划分和序列簇定义下如何逐个统计必须移除的行—折位置。第 4、5 步分别见图~\ref{fig:path} 和图~\ref{fig:study}。}
 \end{figure}
 \clearpage
 
@@ -341,81 +339,81 @@ Two routes to check agreement\\[2pt]
 \subsection[What comparisons can the data support?]{\texorpdfstring{\hl{What comparisons can the data support?}}{What comparisons can the data support?}}
 \paragraph{Step 1. Check the observation design.}
 \hl{If} two patents report inhibition at different \hl{doses, how can we distinguish a source difference from a dose effect?} A shared dose gives a direct comparison. A chain of shared doses through other patents can also suffice (Figure~\ref{fig:framework}A).
-\zhstudyhlboth{\textbf{第 1 步，检查观测设计。}两件专利若在不同剂量下报告抑制率，怎样才能把来源差异和剂量效应区分开？共同剂量可供直接比较。两件专利也可以借助其他专利，通过共享剂量间接比较（图~\ref{fig:framework}A）。}{两件专利不必直接共享剂量。只要有一条交替经过专利和剂量的路径，加性模型就能沿这条路径比较它们。}
+\zhstudy{\textbf{第 1 步，检查观测设计。}两件专利\zhmark{若在}不同剂量下报告抑制率，\zhmark{怎样才能把来源差异和剂量效应区分开？}共同剂量可供直接比较。两件专利也可以借助其他专利，通过共享剂量间接比较（图~\ref{fig:framework}A）。}{两件专利不必直接共享剂量。只要有一条交替经过专利和剂量的路径，加性模型就能沿这条路径比较它们。}
 \end{studyunit}
 
 \begin{studyunit}
-For each target, \hl{draw a bipartite graph linking sources to the doses they report. Here each source is a patent and each edge represents one observed source--dose cell.} For source $i$, dose $j$ and replicate $k$, consider the additive model $y_{ijk}=\alpha_i+\beta_j+\varepsilon_{ijk}$. \hl{Within a connected component, adding a constant to all source effects} and subtracting it from \hl{all dose effects preserves every fitted value. Conversely, any changes \mbox{$u_i,v_j$} that preserve the fit must satisfy \mbox{$u_i+v_j=0$} on each observed edge. Following a path forces the same change at every source and its opposite at every dose. Each component therefore contributes exactly one undetermined shift.} With $K$ components, the design matrix $D$ \hl{has \mbox{$\dim\ker D=K$}. A pairwise source contrast is estimable if and only if both sources lie in the same component}~\cite{bailey2011combinatorics,jochmans2019fixed}\hl{.}
-\zhstudyhlboth{针对每个靶点画一张二部图，将各来源与其报告过的剂量相连。在这里，来源是专利，每条边代表一个实际观测到的来源与剂量组合。对来源 $i$、剂量 $j$、重复观测 $k$，考虑加性模型 $y_{ijk}=\alpha_i+\beta_j+\varepsilon_{ijk}$。在一个连通分量内，所有来源效应同时加上一个常数，所有剂量效应同时减去它，各拟合值都不变。反过来，任何保持拟合值不变的改变量 $u_i,v_j$ 都必须在每条观测边上满足 $u_i+v_j=0$。沿路径推下去，各来源的改变量必须相同，各剂量的改变量都与之互为相反数。因此每个分量恰有一个无法确定的平移量。若有 $K$ 个分量，设计矩阵 $D$ 满足 $\dim\ker D=K$。两个来源的效应差可估，当且仅当它们属于同一连通分量。}{只构造平移，能证明至少有 $K$ 个不确定方向。沿边推回去，才能排除其他方向。同一分量中的两个来源相减时，未知平移量恰好抵消。}
+For each target, \hl{draw a bipartite graph linking sources} to the doses \hl{they report. Here each source is a patent and each edge represents one observed source--dose cell.} For source $i$, dose $j$ and replicate $k$, consider the additive model $y_{ijk}=\alpha_i+\beta_j+\varepsilon_{ijk}$. \hl{Within a connected component, adding} a constant to \hl{all} source effects and subtracting it from \hl{all} dose effects \hl{preserves} every fitted \hl{value. Conversely, any changes \mbox{$u_i,v_j$} that preserve the fit must satisfy \mbox{$u_i+v_j=0$} on each observed edge. Following a path forces the same change at every source and its opposite at every dose. Each component therefore contributes exactly one undetermined shift.} With $K$ components, the design matrix $D$ has $\dim\ker D=K$. \hl{A pairwise source contrast is estimable if and only if both sources lie in the same component}~\cite{bailey2011combinatorics,jochmans2019fixed}\hl{.}
+\zhstudy{针对每个靶点\zhmark{画一张二部图，将各来源与其报告过的剂量相连。}\zhmark{在这里，来源是专利，每条边代表一个实际观测到的来源与剂量组合。}对来源 $i$、剂量 $j$、重复观测 $k$，考虑加性模型 $y_{ijk}=\alpha_i+\beta_j+\varepsilon_{ijk}$。\zhmark{在一个连通分量内，所有来源效应同时加上一个常数}，\zhmark{所有剂量效应}同时减去它，\zhmark{各拟合值都不变。}\zhmark{反过来，任何保持拟合值不变的改变量 $u_i,v_j$ 都必须在每条观测边上满足 $u_i+v_j=0$。}\zhmark{沿路径推下去，各来源的改变量必须相同，各剂量的改变量都与之互为相反数。}\zhmark{因此每个分量恰有一个无法确定的平移量。}若有 $K$ 个分量，设计矩阵 $D$ 满足 $\dim\ker D=K$。\zhmark{两个来源的效应差可估，当且仅当它们属于同一连通分量。}}{只构造平移，能证明至少有 $K$ 个不确定方向。沿边推回去，才能排除其他方向。同一分量中的两个来源相减时，未知平移量恰好抵消。}
 \end{studyunit}
 
 \begin{studyunit}
-\hl{Connecting \mbox{$K$} components requires at least \mbox{$K-1$} new source--dose cells because each can reduce the component count by at most one. If jointly feasible links span all components, \mbox{$K-1$} suffice. Each link in such a minimum set is a bridge.} With $E$ observed cells, $|I|$ sources and $|J|$ doses, the number of independent cycles is $q=E-|I|-|J|+K$. \hl{Adding a bridge increases \mbox{$E$} by one and reduces \mbox{$K$} by one, leaving \mbox{$q$} unchanged.}
-\zhstudyhlboth{每增加一个来源与剂量的组合，分量数至多减少一个，所以连通 $K$ 个分量至少需要 $K-1$ 个新单元。如果有一组可以同时实施的连接覆盖并连通所有分量，$K-1$ 个单元就够了。这样的最小连接集里，每条新边都是桥。记已观测单元数为 $E$，来源数为 $|I|$，剂量数为 $|J|$，独立环数为 $q=E-|I|-|J|+K$。加一条桥边时，$E$ 增一，$K$ 减一，$q$ 不变。}{这里计算的是新增的来源与剂量组合数。给同一个组合增加重复观测，可以帮助估计误差，却不会在图上多出一条验证路径。}
+\hl{Connecting \mbox{$K$} components requires at least \mbox{$K-1$} new source--dose cells because each can reduce the component count by at most one. If jointly feasible links span all components, \mbox{$K-1$} suffice. Each link in such a minimum set is a bridge.} With $E$ observed cells, $|I|$ sources and $|J|$ doses, the number of independent cycles is $q=E-|I|-|J|+K$. \hl{Adding a bridge increases \mbox{$E$} by one and} reduces $K$ by \hl{one, leaving} $q$ unchanged.
+\zhstudy[\cutmark{04}]{\zhmark{每增加一个来源与剂量的组合，分量数至多减少一个，所以连通 $K$ 个分量至少需要 $K-1$ 个新单元。}\zhmark{如果有一组可以同时实施的连接覆盖并连通所有分量，$K-1$ 个单元就够了。}\zhmark{这样的最小连接集里，每条新边都是桥。}记已观测单元数为 $E$，来源数为 $|I|$，剂量数为 $|J|$，独立环数为 $q=E-|I|-|J|+K$。\zhmark{加一条桥边时，$E$ 增一}，$K$ \zhmark{减一}，$q$ 不变。}{这里计算的是新增的来源与剂量组合数。给同一个组合增加重复观测，可以帮助估计误差，却不会在图上多出一条验证路径。}
 \end{studyunit}
 
 \begin{studyunit}
-A bridge \hl{connects sources without providing a check on the new comparison. To see why, remove the bridge and consider the two sides separately. Shifting source and dose effects in opposite directions on one side preserves every internal fit. When we restore the bridge, we can choose the shift to fit its cell mean exactly. In unpenalized least squares with positive cell weights, the bridge therefore has leverage \mbox{$h_{e^*}=1$} and zero cell-mean residual, even for} a large interaction confined to that \hl{cell.} A second route closes a cycle and gives each edge on that cycle leverage below one (Figure~\ref{fig:framework}B).
-\zhstudyhlboth{桥边连通了来源，却没有提供核对这项新比较的手段。先暂时去掉桥边，分别考察两侧。在其中一侧，将来源与剂量效应向相反方向平移，两侧原有的拟合值都不变。放回桥边时，只需适当选择平移量，就能精确拟合桥上单元的观测均值。因此，在所有单元权重均为正的无惩罚加权最小二乘下，桥边的杠杆值 $h_{e^*}=1$，单元均值残差为零，即使有很大的交互效应仅出现在该单元也是如此。如果存在第二条路径，就会形成一个环，环上每条边的杠杆值都小于 1（图~\ref{fig:framework}B）。}{桥上残差为零是设计本身造成的。设想把桥上观测均值改成另一个值，模型仍可用平移量把它拟合得分毫不差。因此，零残差不能作为该处满足加性的证据。}
+A bridge \hl{connects sources without providing a check on the new comparison. To see why, remove the bridge and consider the two sides separately. Shifting source and dose effects in opposite directions on one side preserves every internal fit. When we restore the bridge, we can choose the shift to fit its cell mean exactly. In unpenalized} least squares \hl{with positive cell weights, the bridge therefore has leverage \mbox{$h_{e^*}=1$} and zero cell-mean residual, even for} a large interaction confined to that \hl{cell.} A second route closes a cycle and gives each edge on that cycle leverage below one (Figure~\ref{fig:framework}B).
+\zhstudy{桥边\zhmark{连通了来源，却没有提供核对这项新比较的手段。}\zhmark{先暂时去掉桥边，分别考察两侧。}\zhmark{在其中一侧，将来源与剂量效应向相反方向平移，两侧原有的拟合值都不变。}\zhmark{放回桥边时，只需适当选择平移量，就能精确拟合桥上单元的观测均值。}\zhmark{因此，在所有单元权重均为正的无惩罚}加权最小二乘下，\zhmark{桥边的杠杆值 $h_{e^*}=1$，单元均值残差为零}，\zhmark{即使有}很大的交互效应仅出现在\zhmark{该单元也是如此。}如果存在第二条路径，就会形成一个环，环上每条边的杠杆值都小于 1（图~\ref{fig:framework}B）。}{桥上残差为零是设计本身造成的。设想把桥上观测均值改成另一个值，模型仍可用平移量把它拟合得分毫不差。因此，零残差不能作为该处满足加性的证据。}
 \end{studyunit}
 
 \begin{studyunit}
-We used the patent \hl{data to assess connectivity and redundancy. To test additivity in a controlled experiment with \mbox{$N$} observations, we can compare departures from} the additive fit with variation among replicates \hl{in the same cell. Let \mbox{$SS_{\mathrm{lack}}$} be} the residual sum of squares of the cell means weighted by replicate counts and $SS_{\mathrm{pure}}$ the within-cell sum of squares. Under additivity,
+We used the patent \hl{data to assess connectivity and redundancy. To test additivity in} a controlled \hl{experiment} with $N$ observations, \hl{we can compare departures from} the additive fit with variation among replicates \hl{in the same cell. Let} $SS_{\mathrm{lack}}$ \hl{be} the residual sum of squares of the cell means weighted by replicate counts and $SS_{\mathrm{pure}}$ the within-cell sum of squares. Under additivity,
 \[
   F_W = \frac{SS_{\mathrm{lack}}/q}{SS_{\mathrm{pure}}/(N-E)} \sim F_{q,\,N-E}.
 \]
-\hl{The additive fit leaves \mbox{$q$} degrees of freedom for lack of fit. Replication supplies \mbox{$N-E$} for pure error. With independent Gaussian errors of common variance and a shared mean within each cell, the two residual components are orthogonal and hence independent. The exact test requires \mbox{$q\ge 1$} and \mbox{$N>E$}.} An interaction confined to bridges leaves \hl{its null distribution unchanged (proofs in Supplementary Note~S2, simulations in Note~S4).}
-\zhstudyhlboth{我们用专利数据考察连通性和冗余路径。在有 $N$ 次观测的受控实验里，检验加性时可以比较两种变异，一种是单元均值对加性拟合的偏离，另一种是单元内重复观测的变异。记按重复次数加权的单元均值残差平方和为 $SS_{\mathrm{lack}}$，单元内平方和为 $SS_{\mathrm{pure}}$。在加性假设下，上式中的 $F_W$ 服从 $F_{q,\,N-E}$ 分布。加性拟合给失拟项留下 $q$ 个自由度，重复观测给纯误差提供 $N-E$ 个自由度。若同一单元的观测共享均值，误差独立、同方差且服从高斯分布，则两部分残差正交，因而彼此独立。精确检验要求 $q\ge 1$ 且 $N>E$。仅出现在桥边上的交互效应不会改变该统计量在原假设下的分布。证明见补充说明 S2，模拟见 S4。}{分子靠环提供可以核对的约束，分母靠单元内重复观测估计噪声。两种信息不能互相替代。这里没有把来自不同专利的记录当作同一实验条件下的独立重复。}
+\hl{The additive fit leaves \mbox{$q$} degrees of freedom for lack of fit. Replication supplies \mbox{$N-E$} for pure error. With} independent Gaussian errors \hl{of} common variance \hl{and a shared} mean within each \hl{cell, the two residual components are orthogonal and hence independent. The exact test requires \mbox{$q\ge 1$} and \mbox{$N>E$}.} An interaction confined to bridges leaves \hl{the null distribution of \mbox{$F_W$} unchanged (proofs in Supplementary Note~S2, simulations in Note~S4). A single bridge can make a source contrast estimable, but even with replication this test needs a second path to detect an interaction confined to that cell (Figure}~\ref{fig:framework}B\hl{).}
+\zhstudy{我们用专利\zhmark{数据考察连通性和冗余路径。}在有 $N$ 次观测的\zhmark{受控实验里}，\zhmark{检验加性时可以比较两种变异}，一种是\zhmark{单元均值对加性拟合的偏离}，\zhmark{另一种是单元内}重复观测的变异。\zhmark{记按}重复次数加权的单元均值残差平方和为 $SS_{\mathrm{lack}}$，单元内平方和为 $SS_{\mathrm{pure}}$。在加性假设下，上式中的 $F_W$ 服从 $F_{q,\,N-E}$ 分布。\zhmark{加性拟合给失拟项留下 $q$ 个自由度，重复观测给纯误差提供 $N-E$ 个自由度。}若同一单元的观测\zhmark{共享均值}，误差独立、同方差且服从高斯分布，\zhmark{则两部分残差正交，因而彼此独立。}\zhmark{精确检验要求 $q\ge 1$ 且 $N>E$。}仅出现在桥边上的交互效应\zhmark{不会改变 $F_W$ 的零分布。}\zhmark{证明见补充说明 S2，模拟见 S4。}\zhmark{一条桥边能让我们估计来源间的差异。}\zhmark{即使有重复观测，这项检验要识别仅出现在该单元的交互效应，仍需要另一条连接两端的路径}（图~\ref{fig:framework}B）。}{分子靠环提供可以核对的约束，分母靠单元内重复观测估计噪声。两种信息不能互相替代。这里没有把来自不同专利的记录当作同一实验条件下的独立重复。}
 \end{studyunit}
 
 \begin{studyunit}
 \paragraph{Step 2. Audit records before grouping.}
-\hl{Even an estimable comparison depends on what counts as a distinct observation.} Check the label range and dose units, then inspect records that become \hl{indistinguishable after parsing. For prediction, we required positive molar doses and} excluded inhibition values outside $[0,100]$, including mildly negative readings that may reflect assay variability (Supplementary Note~S4.2). \hl{In the locked analysis, our parser shifted base positions near} an abasic site and truncation displaced cross-strand edges. We revised base extraction and antiparallel alignment.
-\zhstudyhlboth{\textbf{第 2 步，分组前审计记录。}即便一项比较可估，也要弄清什么算作一条单独计分的记录。先核对标签范围和剂量单位，再检查哪些记录经解析后变得无法区分。在预测分析中，我们要求以摩尔浓度表示的剂量为正，并排除 $[0,100]$ 以外的抑制率，其中包括可能源自测定波动的轻微负值（补充说明 S4.2）。锁定分析中的解析器在一个无碱基位点附近错移了碱基位置，截断还使跨链边发生错位。我们修订了碱基提取和反向平行对齐方法。}{先约定哪些读数纳入本次评估。不能仅因为读数略低于零，就认定它一定来自录入错误。取值筛选和双链解析也是两项不同的检查。}
+\hl{Even an estimable comparison depends on what counts as a distinct observation.} Check the label range and dose units, then inspect records that become \hl{indistinguishable} after parsing. \hl{For prediction, we required positive molar doses and} excluded inhibition values outside $[0,100]$, including mildly negative readings that may reflect assay variability (Supplementary Note~S4.2). \hl{In the locked analysis, our parser shifted base positions near} an abasic site and truncation displaced cross-strand edges. We revised base extraction and antiparallel alignment.
+\zhstudy{\textbf{第 2 步，分组前审计记录。}\zhmark{即便一项比较可估，也要弄清什么算作一条单独计分的记录。}先核对标签范围和剂量单位，再检查哪些记录经解析后变得\zhmark{无法区分}。\zhmark{在预测分析中，我们要求以摩尔浓度表示的剂量为正}，并排除 $[0,100]$ 以外的抑制率，其中包括可能源自测定波动的轻微负值（补充说明 S4.2）。\zhmark{锁定分析中的解析器在一个无碱基位点附近错移了碱基位置}，截断还使跨链边发生错位。我们修订了碱基提取和反向平行对齐方法。}{先约定哪些读数纳入本次评估。不能仅因为读数略低于零，就认定它一定来自录入错误。取值筛选和双链解析也是两项不同的检查。}
 \end{studyunit}
 
 \begin{studyunit}
-\hl{We averaged inhibition over records with the same grouping key, defined by patent, strand sequences, modifications and assay conditions (Supplementary Note~S6.1). This removed dependence on file order but could obscure chemical differences.} If two distinct conjugates share \hl{a key, exchanging their unequal inhibition values reverses their order but leaves their mean unchanged. The mean alone cannot reveal which conjugate was more active. Trace merged records back to their chemical descriptions before interpreting a family-level result.} When families receive equal weight, counting the average as one record can affect model selection (Section~\ref{sec:shortlist}).
-\zhstudyhlboth{对归组键相同的记录，我们取抑制率的均值。这个键由专利、链序列、修饰信息和测定条件共同确定（补充说明 S6.1）。这样做排除了文件行序的影响，却可能掩盖化学差异。若两种不同的偶联物共用一个键，互换它们不相等的抑制率，会使活性次序反转，均值却不变。仅凭均值无法知道哪种偶联物活性更高。因此，解释家族层面的结果之前，应追溯合并记录所对应的化学描述。家族等权时，把这个均值计作一条记录可能影响模型选择（第~\ref{sec:shortlist} 节）。}{只要两套原始数据能给出相同的汇总值、却对应相反的活性次序，就已证明无法从汇总值恢复次序。第~\ref{sec:shortlist} 节具体考察这个家族对入选结果的影响。}
+\hl{We} averaged inhibition \hl{over records with the same grouping key, defined by patent, strand sequences, modifications and assay conditions (Supplementary Note~S6.1). This removed} dependence on file \hl{order but could obscure chemical differences.} If two distinct conjugates share \hl{a key, exchanging their unequal inhibition values reverses their order but leaves their mean unchanged. The mean alone cannot reveal which conjugate was more active. Trace merged records back to their chemical descriptions before interpreting a family-level result.} When families receive equal weight, counting the average as one record can affect model selection (Section~\ref{sec:shortlist}).
+\zhstudy{\zhmark{对归组键相同的记录}，\zhmark{我们}取抑制率的均值。\zhmark{这个键由专利、链序列、修饰信息和测定条件共同确定（补充说明 S6.1）。}\zhmark{这样做排除了}文件\zhmark{行序的影响，却可能掩盖化学差异。}若两种不同的偶联物\zhmark{共用一个键，互换它们不相等的抑制率，会使活性次序反转，均值却不变。}\zhmark{仅凭均值无法知道哪种偶联物活性更高。}\zhmark{因此，解释家族层面的结果之前，应追溯合并记录所对应的化学描述。}家族等权时，把这个均值计作一条记录可能影响模型选择（第~\ref{sec:shortlist} 节）。}{只要两套原始数据能给出相同的汇总值、却对应相反的活性次序，就已证明无法从汇总值恢复次序。第~\ref{sec:shortlist} 节具体考察这个家族对入选结果的影响。}
 \end{studyunit}
 
 \begin{studyunit}
 \subsection[From isolated folds to matched predictions]{\texorpdfstring{\hl{From isolated folds to matched predictions}}{From isolated folds to matched predictions}}
 \paragraph{Step 3. Define and verify isolation.}
-\hl{To hold out entire patent families, we first had to infer which patents belonged together. We linked patents sharing a title of at least eight characters or at least five distinct guide sequences. We used no inhibition values to infer these links. Connected components defined the families. We then linked these families to the doses they reported. We retained the component with the most families and assigned each family in it to one of five test folds (Supplementary Note~S6.1).}
-\zhstudyhlboth{\textbf{第 3 步，定义并核实隔离条件。}要将专利家族整体留出，首先得推断哪些专利属于同一家族。我们将标题相同且标题至少有八个字符，或共享至少五种不同引导链序列的专利相连。建立这些边时不使用抑制率。图中的连通分量定义了家族。随后，把家族与其报告的剂量相连，保留包含家族数最多的分量，将其中每个家族整体分配到五个测试折之一（补充说明 S6.1）。}{这里先后用了两张图。第一张图推断专利家族，第二张图界定用于预测的家族范围。两者都和下一段按序列重叠建立的簇有区别。}
+\hl{To hold out entire patent families, we first had to infer which patents belonged together. We} linked patents \hl{sharing a title of at least eight characters or at least five distinct guide sequences. We used no inhibition values to infer these links. Connected components defined the} families. We \hl{then linked these families to the doses they reported. We retained the component with the most families and assigned each family in it to one of five test folds (Supplementary Note~S6.1).}
+\zhstudy{\textbf{第 3 步，定义并核实隔离条件。}\zhmark{要将专利家族整体留出，首先得推断哪些专利属于同一家族。}我们将\zhmark{标题相同且标题至少有八个字符，或共享至少五种不同引导链序列}的专利相连。\zhmark{建立这些边时不使用抑制率。}\zhmark{图中的连通分量定义了}家族。\zhmark{随后，把家族与其报告的剂量相连}，\zhmark{保留包含家族数最多的分量，将其中每个家族整体分配到五个测试折之一（补充说明 S6.1）。}}{这里先后用了两张图。第一张图推断专利家族，第二张图界定用于预测的家族范围。两者都和下一段按序列重叠建立的簇有区别。}
 \end{studyunit}
 
 \begin{studyunit}
-\hl{Duplexes in different families may still share long sequence segments. To detect such overlap, we collected every contiguous 15-base segment (15-mer) from the guide and passenger strands of each record. We pooled segments from the cleaned sequences and their revised representations. We linked records sharing any of these 15-mers.} Connected components of these links defined the sequence clusters. \hl{In} each fold we removed \hl{all development records that belonged to a test cluster.}
-\zhstudyhlboth{不同家族的双链仍可能共享较长的序列片段。为了发现这类重叠，我们从每条记录的引导链和乘客链提取所有长为 15 个碱基的连续片段（15-mer）。清洗后的序列和修订后的表示中的片段合并计算。两条记录只要有一个这样的片段完全相同，就在它们之间连边。连通分量定义了序列簇。每一折中，测试簇内的所有开发集记录都须移除。}{家族决定整组记录在哪一折接受测试。序列簇决定该折还有哪些记录不能留在开发集中。即使两条记录没有直接共享片段，也可能通过第三条记录进入同一个簇。}
+\hl{Duplexes in different families may still share long sequence segments. To detect such overlap, we collected every contiguous 15-base segment (15-mer) from the guide and} passenger strands of \hl{each record. We pooled segments from} the cleaned sequences \hl{and} their revised representations. \hl{We linked records sharing any of these 15-mers.} Connected components of these links defined the sequence clusters. \hl{In} each fold we removed \hl{all development records that belonged to} a test cluster.
+\zhstudy{\zhmark{不同家族的双链仍可能共享较长的序列片段。}\zhmark{为了发现这类重叠，我们从每条记录的引导链和}乘客链\zhmark{提取所有长为 15 个碱基的连续片段（15-mer）。}清洗后的序列和修订后的表示中的\zhmark{片段合并计算。}\zhmark{两条记录只要有一个这样的片段完全相同，就在它们之间连边。}连通分量定义了序列簇。\zhmark{每一折中}，测试簇\zhmark{内的所有开发集记录}都须移除。}{家族决定整组记录在哪一折接受测试。序列簇决定该折还有哪些记录不能留在开发集中。即使两条记录没有直接共享片段，也可能通过第三条记录进入同一个簇。}
 \end{studyunit}
 
 \begin{studyunit}
-We count exclusions in row--fold positions. Each record belongs to one outer test fold, but its cluster may span several. Let $n_c$ be the number of records in cluster $c$ and $r_c$ the number of outer test folds it reaches under partition $\pi$. \hl{Each record is already in the test set once. It} must be removed from development in \hl{each of} the other $r_c-1$ folds that \hl{test a member of its cluster. Thus}
+We count exclusions in row--fold positions. Each record belongs to one outer test fold, but its cluster may span several. Let $n_c$ be the number of records in cluster $c$ and $r_c$ the number of outer test folds it reaches under partition $\pi$. \hl{Each record is already in the test set once. It} must be removed from development in \hl{each of} the other $r_c-1$ folds that \hl{test a member of its cluster.} Thus
 \[
   P_{\min}(\pi) = \sum_{c} n_c(r_c - 1).
 \]
-\hl{Removing exactly these positions leaves no development record in a test cluster, so the bound is attainable. Two} records in a two-member cluster assigned to different test folds force two exclusions, one in each direction (Figure~\ref{fig:framework}C). A deletion count can equal the bound even if the wrong records were removed. \hl{Verify isolation directly before claiming minimality for the fixed partition and cluster definition (Supplementary Note~S2.4).}
-\zhstudyhlboth{排除量以“行—折位置”为单位。每条记录只属于一个外层测试折，它所在的簇却可能跨越多折。设簇 $c$ 中有 $n_c$ 条记录，在划分 $\pi$ 下分布于 $r_c$ 个外层测试折。每条记录自身恰好在一折中接受测试。在另外 $r_c-1$ 个测试同簇成员的折中，必须把它从开发集移除。加总便得到上式。恰好删除这些位置后，测试簇内不再有任何开发集记录，所以下界能够达到。如果一个簇只含两条记录且分别属于不同测试折，就必须沿两个方向各排除一次（图~\ref{fig:framework}C）。即使删错了记录，排除总数也可能恰好等于下界。要宣称在给定划分和簇定义下排除量已最小，必须直接核验隔离条件（补充说明 S2.4）。}{先证明每个位置都非删不可，再证明删完这些就足够。假如该移除同簇记录时错删了另一簇的一条记录，总数依然正确，重叠却还在。若允许重新分折、改变簇的定义，或改变测试集，得到的是另一个最优化问题。}
+\hl{Removing exactly these positions leaves no development record in a test cluster, so the bound is attainable. Two} records in a two-member cluster assigned to different test folds force two exclusions, one in each direction (Figure~\ref{fig:framework}C). A deletion count can equal the bound even if the wrong records were removed. \hl{Verify isolation directly before claiming minimality for the fixed} partition and \hl{cluster definition} (Supplementary Note~S2.4).
+\zhstudy{排除量以“行—折位置”为单位。每条记录只属于一个外层测试折，它所在的簇却可能跨越多折。设簇 $c$ 中有 $n_c$ 条记录，在划分 $\pi$ 下分布于 $r_c$ 个外层测试折。\zhmark{每条记录自身恰好在一折中接受测试。}在另外 $r_c-1$ \zhmark{个测试同簇成员的折中}，必须把它从开发集移除。加总便得到上式。\zhmark{恰好删除这些位置后，测试簇内不再有任何开发集记录，所以下界能够达到。}如果一个簇\zhmark{只含两条记录}且分别属于不同测试折，就必须沿两个方向各排除一次（图~\ref{fig:framework}C）。即使删错了记录，排除总数也可能恰好等于下界。\zhmark{要宣称在给定}划分和\zhmark{簇定义}下排除量已最小，\zhmark{必须直接核验隔离条件}（补充说明 S2.4）。}{先证明每个位置都非删不可，再证明删完这些就足够。假如该移除同簇记录时错删了另一簇的一条记录，总数依然正确，重叠却还在。若允许重新分折、改变簇的定义，或改变测试集，得到的是另一个最优化问题。}
 \end{studyunit}
 
 \begin{studyunit}
 \paragraph[Generating matched predictions.]{\texorpdfstring{\hl{Generating matched predictions.}}{Generating matched predictions.}}
-\hl{We applied five compact predictors to the same folds so we could examine how scoring affects model selection.} B3 is a multilayer perceptron on summary features and B4 processes positions along each strand. M1 is a graph model with cross-strand \hl{edges. M2 masks chemical features at the nodes and merges backbone relations.} M3 removes cross-strand messages. M1 and M3 differ in both connectivity and active \hl{capacity, so their} comparison cannot isolate the biological value of a single relation.
-\zhstudyhlboth{\textbf{生成可配对的预测。}我们让五个紧凑型预测器使用相同的折，以考察评分方式如何影响模型选择。B3 是使用汇总特征的多层感知机，B4 沿每条链处理各位置的信息。M1 是带跨链边的图模型。M2 屏蔽节点化学特征并合并骨架关系。M3 去掉跨链消息传递。M1 和 M3 在连接方式和实际参与计算的模型容量上都有差别，因此比较二者无法单独识别某一类关系的生物学价值。}{五个模型提供了同一批记录上的多组预测。M2 改动的是化学信息的表示和传递方式，不能据此声称它代表完全没有化学修饰的分子。}
+We \hl{applied} five compact predictors \hl{to the same folds so we could examine how scoring affects model selection.} B3 is a multilayer perceptron on summary features and B4 processes positions along each strand. M1 is a graph model with cross-strand \hl{edges. M2 masks chemical features at the nodes} and merges backbone \hl{relations.} M3 removes cross-strand messages. M1 and M3 differ in both connectivity and active \hl{capacity, so their} comparison cannot isolate the biological value of a single relation.
+\zhstudy{\textbf{\zhmark{生成可配对的预测。}}\zhmark{我们让}五个紧凑型预测器\zhmark{使用相同的折，以考察评分方式如何影响模型选择。}B3 是使用汇总特征的多层感知机，B4 沿每条链处理各位置的信息。M1 是带\zhmark{跨链边}的图模型。\zhmark{M2 屏蔽节点化学特征}并合并\zhmark{骨架关系}。M3 去掉跨链消息传递。M1 和 M3 在连接方式和实际参与计算的\zhmark{模型容量上都有差别，因此比较二者}无法单独识别某一类关系的生物学价值。}{五个模型提供了同一批记录上的多组预测。M2 改动的是化学信息的表示和传递方式，不能据此声称它代表完全没有化学修饰的分子。}
 \end{studyunit}
 
 \begin{studyunit}
 \hl{For each fold, we used the same nine seeds across models. For each seed we reserved about \mbox{$15\%$} of the remaining clusters for validation and selected the epoch with the lowest validation MAE. We standardized} tabular and dose covariates \hl{using} the entire outer development set, including validation covariates. The outer test records contributed to neither \hl{standardization nor epoch selection. We scored out-of-fold predictions separately by seed and averaged the scores (Supplementary Note~S6 and Table}~\ref{tab:rebuilt}\hl{).}
-\zhstudyhlboth{每折中，各模型都使用相同的九个随机种子。对每个种子，我们从剩余序列簇中留出约 $15\%$ 作验证，选取验证集 MAE 最低的训练轮次。表格特征与剂量协变量在整个外层开发集上标准化，包括验证集协变量。外层测试记录既未参与标准化，也未参与轮次选择。我们先按种子分别为折外预测评分，再对得分取平均（补充说明 S6 和表~\ref{tab:rebuilt}）。}{内层拟合与验证的簇互不重叠，但估计标准化参数时使用了验证协变量。还要分清两个操作的顺序，先评分再平均与先平均预测再评分的 MAE 通常不同。}
+\zhstudy{\zhmark{每折中，各模型都使用相同的九个随机种子。}\zhmark{对每个种子，我们从剩余序列簇中留出约 $15\%$ 作验证，选取验证集 MAE 最低的训练轮次。}表格特征与剂量协变量在整个外层开发集\zhmark{上标准化}，包括验证集协变量。外层测试记录既未参与\zhmark{标准化，也未参与轮次选择。}\zhmark{我们先按种子分别为折外预测评分，再对得分取平均（补充说明 S6 和表}~\ref{tab:rebuilt}）。}{内层拟合与验证的簇互不重叠，但估计标准化参数时使用了验证协变量。还要分清两个操作的顺序，先评分再平均与先平均预测再评分的 MAE 通常不同。}
 \end{studyunit}
 
 \begin{studyunit}
 \subsection[When does a shortlist survive reweighting?]{\texorpdfstring{\hl{When does a shortlist survive reweighting?}}{When does a shortlist survive reweighting?}}
 \paragraph{Step 4. Choose the scoring unit and audit the selection.}
-\hl{Two laboratories can start with the same prediction table and give different weights to the errors. Equal-Row MAE gives every record the same weight, preserving} the observed assay mix. Equal-Family MAE averages the within-family \hl{MAEs,} giving each inferred patent family \hl{equal weight.} Equal-Cluster MAE does the same for sequence neighborhoods. \hl{Choose the primary rule to reflect intended use and specify how many models can advance.}
-\zhstudyhlboth{\textbf{第 4 步，选择评分单位并审计入选结果。}两个实验室从同一张预测表出发，可以给误差分配不同的权重。按记录等权计算 MAE 时，每条记录的权重相同，保留了各类测定在数据中的原有比例。按家族等权时，先算每个家族内的 MAE 再取平均，各推断家族的权重相同。按序列簇等权时，对序列邻域作同样的处理。应根据预期用途选择主要规则，并事先说明有几个模型可以入选。}{同样是“平均”，先按组平均会改变每条记录所占的权重。另一个同样重要的输入是名额数。固定评分规则还不够，还得明确最后要选几个。}
+\hl{Two laboratories can start with the same prediction table and give different weights to the errors.} Equal-Row MAE \hl{gives every record the same weight, preserving} the observed assay mix. Equal-Family MAE averages the within-family \hl{MAEs,} giving each inferred patent family \hl{equal weight.} Equal-Cluster MAE does the same for sequence neighborhoods. \hl{Choose} the primary \hl{rule} to reflect intended \hl{use and specify how many models can advance.}
+\zhstudy{\textbf{第 4 步，选择评分单位并审计入选结果。}\zhmark{两个实验室从同一张预测表出发，可以给误差分配不同的权重。}按记录等权计算 MAE 时，\zhmark{每条记录的权重相同，保留了}各类测定在数据中的原有比例。按家族等权时，先算每个家族内的 \zhmark{MAE 再取平均}，各推断家族的\zhmark{权重相同。}按序列簇等权时，对序列邻域作同样的处理。应根据预期\zhmark{用途选择主要规则，并事先说明有几个模型可以入选。}}{同样是“平均”，先按组平均会改变每条记录所占的权重。另一个同样重要的输入是名额数。固定评分规则还不够，还得明确最后要选几个。}
 \end{studyunit}
 
 \begin{studyunit}
@@ -434,9 +432,9 @@ A pairwise gap is affine in $\lambda$. Its sign is strictly preserved on the clo
 \[
   \gamma(S) = \min_{w\in\mathcal W}\left[\min_{j\notin S} L_j(w) - \max_{i\in S} L_i(w)\right].
 \]
-The convex hull $\operatorname{conv}(\mathcal W)$ consists of all mixtures of the specified rules. The minimum signed gap for $S$ over this hull is exactly $\gamma(S)$. Thus, $S$ remains uniquely selected throughout the hull if and only if $\gamma(S)>0$. Zero marks a tie at the cutoff under at least one rule. A negative value means an excluded model beats a selected one under at least one rule.}}
+The convex hull $\operatorname{conv}(\mathcal W)$ consists of all mixtures of the specified rules. The minimum signed gap for $S$ over this hull is exactly $\gamma(S)$. Thus, $S$ remains uniquely selected throughout the hull if and only if $\gamma(S)>0$. \hl{A positive margin means that under every such mixture, even the weakest shortlisted model beats the strongest excluded one.} Zero marks a tie at the cutoff under at least one rule. A negative value means an excluded model beats a selected one under at least one rule.}}
 \medskip
-\zhstudy{\textbf{固定预测下的选择判据。}固定参评模型集合，给定一个拟选的前 $k$ 名集合 $S$，其中 $k\geq 1$，且至少有一个模型在 $S$ 之外。设 $\mathcal W$ 是同一批记录上由非负权重向量构成的非空有限集合，每个向量的分量之和均为 1。对模型 $m$，$L_m(w)$ 表示按权重 $w$ 对其固定绝对误差求加权平均。在每条规则下，比较入选模型中最大的 MAE 与落选模型中最小的 MAE。最小有符号裕度为 $\gamma(S)=\min_{w\in\mathcal W}[\min_{j\notin S}L_j(w)-\max_{i\in S}L_i(w)]$。凸包 $\operatorname{conv}(\mathcal W)$ 由这些指定规则的所有凸组合构成。$S$ 在整个凸包上的最小有符号裕度恰好等于 $\gamma(S)$。因此，$S$ 在整个凸包上始终是唯一入选的前 $k$ 名集合，当且仅当 $\gamma(S)>0$。若等于零，则至少有一条规则在入选边界上出现平局。若小于零，则至少有一条规则使某个落选模型优于某个入选模型。}{先固定待审查的名单 $S$。用表现最好的落选模型的 MAE 减去表现最差的入选模型的 MAE，就能看出名单是否守住边界。若每次重新排序再计算第 $k+1$ 名与第 $k$ 名的 MAE 之差，差值永远非负，便无法用负裕度识别原名单已被突破。}
+\zhstudy{\textbf{固定预测下的选择判据。}固定参评模型集合，给定一个拟选的前 $k$ 名集合 $S$，其中 $k\geq 1$，且至少有一个模型在 $S$ 之外。设 $\mathcal W$ 是同一批记录上由非负权重向量构成的非空有限集合，每个向量的分量之和均为 1。对模型 $m$，$L_m(w)$ 表示按权重 $w$ 对其固定绝对误差求加权平均。在每条规则下，比较入选模型中最大的 MAE 与落选模型中最小的 MAE。最小有符号裕度为 $\gamma(S)=\min_{w\in\mathcal W}[\min_{j\notin S}L_j(w)-\max_{i\in S}L_i(w)]$。凸包 $\operatorname{conv}(\mathcal W)$ 由这些指定规则的所有凸组合构成。$S$ 在整个凸包上的最小有符号裕度恰好等于 $\gamma(S)$。因此，$S$ 在整个凸包上始终是唯一入选的前 $k$ 名集合，当且仅当 $\gamma(S)>0$。\zhmark{裕度为正，意味着无论怎样混合这些规则，名单里表现最差的模型也胜过名单外表现最好的模型。}若等于零，则至少有一条规则在入选边界上出现平局。若小于零，则至少有一条规则使某个落选模型优于某个入选模型。}{先固定待审查的名单 $S$。用表现最好的落选模型的 MAE 减去表现最差的入选模型的 MAE，就能看出名单是否守住边界。若每次重新排序再计算第 $k+1$ 名与第 $k$ 名的 MAE 之差，差值永远非负，便无法用负裕度识别原名单已被突破。}
 \end{studyunit}
 
 \begin{studyunit}
@@ -446,39 +444,39 @@ To see why checking $\mathcal W$ suffices, fix a selected model and an excluded 
 
 \begin{studyunit}
 \paragraph[Influence of individual families.]{\texorpdfstring{\hl{Influence of individual families.}}{Influence of individual families.}}
-\hl{Changing the scoring unit can move two model pairs in opposite directions. To explain the shift, let \mbox{$d_g$} denote} the first model's MAE minus the second model's MAE within family \hl{\mbox{$g$}. Let \mbox{$n_g$} be the family} size and $\bar n=N/G$ the mean size \hl{across \mbox{$G$} families with \mbox{$N$} records in total.} Write $\Delta_{\mathrm{macro}}$ for the equal-family mean of these differences and $\Delta_{\mathrm{row}}$ for their size-weighted mean. With predictions fixed,
+\hl{Changing the scoring unit can move two model pairs in opposite directions. To explain the shift,} let $d_g$ \hl{denote} the first model's MAE minus the second model's MAE within family \hl{\mbox{$g$}. Let} $n_g$ \hl{be the family} size and $\bar n=N/G$ the mean size \hl{across} $G$ \hl{families with \mbox{$N$} records in total.} Write $\Delta_{\mathrm{macro}}$ for the equal-family mean of these differences and $\Delta_{\mathrm{row}}$ for their size-weighted mean. With predictions fixed,
 \[
   \Delta_{\mathrm{row}} - \Delta_{\mathrm{macro}} = \frac{\operatorname{Cov}_G(n_g, d_g)}{\bar n},
   \qquad
   \Lambda_g = \frac{\bar n}{n_g}.
 \]
-\hl{Expanding the covariance with divisor \mbox{$G$} gives the first identity. A negative value means the first model fares relatively better in larger families, so weighting by records} moves the comparison in its favor. The \hl{ratio \mbox{$\Lambda_g$} gives each record's weight} under Equal-Family scoring relative to Equal-Row scoring. \hl{We can calculate this leverage ratio} before fitting. The direction of the \hl{shift depends on the errors for the specific model pair. The same reasoning applies to clusters if we regroup the records by sequence.}
-\zhstudyhlboth{\textbf{单个家族的影响。}改变评分单位，可能让两对模型的差距向相反方向移动。为解释这种变化，记 $d_g$ 为家族 $g$ 中第一个模型的 MAE 减去第二个模型的 MAE。记 $n_g$ 为家族大小，共有 $N$ 条记录、$G$ 个家族，平均大小为 $\bar n=N/G$。$\Delta_{\mathrm{macro}}$ 为各家族差值的等权均值，$\Delta_{\mathrm{row}}$ 为按家族大小加权的均值。固定预测后，以 $G$ 为除数展开协方差，就得到上面第一个恒等式。若协方差为负，第一个模型在较大家族中的相对表现倾向于更好，改为按记录等权就对它更有利。$\Lambda_g$ 是家族等权时每条记录的权重与记录等权时的权重之比，这一杠杆倍数在拟合前就能计算。偏移方向则取决于具体一对模型的误差。若改按序列簇分组，也可以作同样的推导。}{先写出 $\Delta_{\mathrm{row}}=\sum_g n_gd_g/(G\bar n)$，再减去 $\sum_g d_g/G$。两者之差恰好是家族大小与误差差值的协方差除以平均家族大小。若改用序列簇，须按簇重新计算大小和组内差值。}
+\hl{Expanding} the covariance \hl{with divisor \mbox{$G$} gives the first identity. A negative value means} the first model \hl{fares relatively better in larger families, so weighting by records} moves the comparison in its favor. The \hl{ratio \mbox{$\Lambda_g$} gives each} record's weight under Equal-Family scoring relative to Equal-Row scoring. \hl{We can calculate this leverage ratio} before fitting. The direction of the \hl{shift} depends on the \hl{errors for the specific model pair. The same reasoning applies to clusters if we regroup the records by sequence.}
+\zhstudy[\cutmark{05}]{\textbf{\zhmark{单个家族的影响。}}\zhmark{改变评分单位，可能让两对模型的差距向相反方向移动。}\zhmark{为解释这种变化}，记 $d_g$ 为家族 $g$ 中第一个模型的 MAE 减去第二个模型的 MAE。记 $n_g$ \zhmark{为家族大小，共有 $N$ 条记录、$G$ 个家族}，平均大小为 $\bar n=N/G$。$\Delta_{\mathrm{macro}}$ 为各家族差值的等权均值，$\Delta_{\mathrm{row}}$ 为按家族大小加权的均值。固定预测后，\zhmark{以 $G$ 为除数展开协方差，就得到上面第一个恒等式。}\zhmark{若协方差为负}，第一个模型\zhmark{在较大家族中的相对表现倾向于更好，改为按记录等权}就对它更有利。\zhmark{$\Lambda_g$ 是}家族等权时每条记录的权重与记录等权时的\zhmark{权重之比}，\zhmark{这一杠杆倍数}在拟合前\zhmark{就能计算。}\zhmark{偏移}方向则取决于\zhmark{具体一对模型的误差。}\zhmark{若改按序列簇分组，也可以作同样的推导。}}{先写出 $\Delta_{\mathrm{row}}=\sum_g n_gd_g/(G\bar n)$，再减去 $\sum_g d_g/G$。两者之差恰好是家族大小与误差差值的协方差除以平均家族大小。若改用序列簇，须按簇重新计算大小和组内差值。}
 \end{studyunit}
 
 \begin{studyunit}
-\hl{To measure a family's influence, omit it from Equal-Family scoring while keeping predictions fixed.} For $G>1$ families, let $\Delta_{-g}$ denote the contrast after omission. Rearranging the family mean gives
+\hl{To measure a family's influence, omit it} from Equal-Family \hl{scoring while keeping predictions fixed.} For $G>1$ families, let $\Delta_{-g}$ denote the contrast after omission. Rearranging the family mean gives
 \[
   \Delta_{-g} - \Delta_{\mathrm{macro}} = \frac{\Delta_{\mathrm{macro}} - d_g}{G - 1}.
 \]
 Even a family with high weight per record may have little influence if its contrast is close to the overall mean. For each omission, we separately track changes in shortlist membership, the winner, the sign of a specified contrast and its interval-based decision.
-\zhstudyhlboth{要衡量某家族的影响，先固定预测，仅在家族等权评分时略去它。对 $G>1$ 个家族，记 $\Delta_{-g}$ 为略去家族 $g$ 后的差值。将家族均值式移项便得到上式。即使某家族每条记录的权重很高，只要该家族的差值接近总体均值，其影响也可能很小。每次略去一个家族，我们分别追踪候选名单、第一名、指定对比的正负号和基于区间的判决是否发生变化。}{从家族差值之和 $G\Delta_{\mathrm{macro}}$ 中减掉 $d_g$，再除以剩下的 $G-1$，就是新的均值。某一条记录的权重很大，并不预先决定它会把哪一对模型的差距推向哪一边。}
+\zhstudy[\cutmark{06}]{\zhmark{要衡量某家族的影响，先固定预测}，仅在家族等权\zhmark{评分时略去它。}对 $G>1$ 个家族，记 $\Delta_{-g}$ 为略去家族 $g$ 后的差值。将家族均值式移项便得到上式。即使某家族每条记录的权重很高，只要该家族的差值接近总体均值，其影响也可能很小。每次略去一个家族，我们分别追踪候选名单、第一名、指定对比的正负号和基于区间的判决是否发生变化。}{从家族差值之和 $G\Delta_{\mathrm{macro}}$ 中减掉 $d_g$，再除以剩下的 $G-1$，就是新的均值。某一条记录的权重很大，并不预先决定它会把哪一对模型的差距推向哪一边。}
 \end{studyunit}
 
 \begin{studyunit}
 \paragraph[Evidence for a material advantage.]{\texorpdfstring{\hl{Evidence for a material advantage.}}{Evidence for a material advantage.}}
-A model can lead under every weighting by a very small amount. \hl{The selection margin \mbox{$\gamma(S)$} measures the smallest gap at the cutoff. It does not quantify uncertainty or tell us how large an advantage would justify switching models. The criterion applies to unrounded MAEs. Medians and refitted models require separate checks.}
-\zhstudyhlboth{\textbf{支持实质性优势的证据。}一个模型可以在所有权重下都领先，却只领先一点点。选择裕度 $\gamma(S)$ 衡量的是入选边界上的最小差距。它不能量化统计不确定性，也不能告诉我们多大的优势才值得更换模型。这里的判据针对未舍入的 MAE。若改用中位数或重新拟合模型，须另行检查。}{$\gamma(S)$ 来自固定的观测结果，单位是百分点。下一段的 $\delta_0$ 也以百分点计，但它是事先约定的决策界值。前者回答“这份名单最少领先多少”，后者回答“多大才值得当作实质差异”。}
+A model can lead under every weighting by a very small amount. \hl{The} selection margin \hl{\mbox{$\gamma(S)$} measures the smallest gap at the cutoff. It does not quantify uncertainty or tell us how large an advantage would justify switching models. The criterion applies to unrounded MAEs. Medians and refitted models require separate checks.}
+\zhstudy[\cutmark{07}]{\textbf{\zhmark{支持实质性优势的证据。}}一个模型可以在所有权重下都领先，却只领先一点点。选择裕度 \zhmark{$\gamma(S)$ 衡量的是入选边界上的最小差距。}\zhmark{它不能量化统计不确定性，也不能告诉我们多大的优势才值得更换模型。}\zhmark{这里的判据针对未舍入的 MAE。}\zhmark{若改用中位数或重新拟合模型，须另行检查。}}{$\gamma(S)$ 来自固定的观测结果，单位是百分点。下一段的 $\delta_0$ 也以百分点计，但它是事先约定的决策界值。前者回答“这份名单最少领先多少”，后者回答“多大才值得当作实质差异”。}
 \end{studyunit}
 
 \begin{studyunit}
-The historical SAP specified two family-weighted comparisons and \hl{an operational tolerance of \mbox{$\delta_0=0.50$} pp for model selection. We retained this tolerance to interpret the rebuilt results. It has no presumed clinical significance. For a difference in MAE (first model minus second),} an interval entirely below $-0.50$ pp supports a material advantage for the first model. An interval entirely above $+0.50$ pp supports a material disadvantage. An interval strictly inside the band supports practical equivalence. Otherwise the decision is inconclusive.
-\zhstudyhlboth{历史 SAP 预先指定了两项家族等权对比，模型选择采用的操作界值为 $\delta_0=0.50$ 个百分点。我们保留这一界值来解释重建结果，不赋予它临床含义。以第一个模型的 MAE 减去第二个模型的 MAE，若区间整体低于 $-0.50$ 个百分点，则支持第一个模型具有实质性优势。若区间整体高于 $+0.50$ 个百分点，则支持它具有实质性劣势。区间严格落在两条界限之间才支持实际等效。其余情况均为证据不足，无法判定。}{判决看整段区间落在哪里。区间即使排除了零，仍可能横跨实质性界值。反过来，区间包含零也不足以判定等效。}
+The historical SAP specified two family-weighted comparisons and \hl{an} operational tolerance \hl{of \mbox{$\delta_0=0.50$} pp for model selection. We retained this tolerance to interpret the rebuilt results. It has no presumed clinical significance. For a difference in MAE (first} model minus \hl{second),} an interval entirely below $-0.50$ pp supports a material advantage for the first model. An interval entirely above $+0.50$ pp supports a material disadvantage. An interval strictly inside the band supports practical equivalence. Otherwise the decision is inconclusive.
+\zhstudy{历史 SAP 预先指定了两项家族等权对比，\zhmark{模型选择采用的}操作界值\zhmark{为 $\delta_0=0.50$ 个百分点。}\zhmark{我们保留这一界值来解释重建结果，不赋予它临床含义。}\zhmark{以第一个模型的 MAE 减去第二个模型的 MAE}，若区间整体低于 $-0.50$ 个百分点，则支持第一个模型具有实质性优势。若区间整体高于 $+0.50$ 个百分点，则支持它具有实质性劣势。区间严格落在两条界限之间才支持实际等效。其余情况均为证据不足，无法判定。}{判决看整段区间落在哪里。区间即使排除了零，仍可能横跨实质性界值。反过来，区间包含零也不足以判定等效。}
 \end{studyunit}
 
 \begin{studyunit}
-We report two-sided marginal $97.5\%$ paired $t_8$ intervals \hl{assuming the nine paired seed differences are independent and identically distributed Gaussian variables. The Bonferroni guarantee of at least \mbox{$95\%$} joint coverage applies only to} the two original prespecified \hl{comparisons. All comparisons on the rebuilt panel are exploratory. We chose B3 versus B4 after examining the rankings.} Intervals describe training variation conditional on the observed benchmark and splits. They do not \hl{account for sampling new families or selecting a contrast after inspection, and they give no simultaneous coverage guarantee across weights.}
-\zhstudyhlboth{我们假设九个种子对应的配对差值独立同分布，且服从高斯分布，据此报告双侧边际 $97.5\%$ 配对 $t_8$ 区间。Bonferroni 校正给出的至少 $95\%$ 联合覆盖保证只适用于原来预先指定的两项比较。重建面板上的比较全部属于探索性分析。我们是在查看排名之后才选定 B3 与 B4 这对模型的。这些区间描述观测基准和划分给定时的训练变异，没有计入抽取新家族或事后选择对比带来的不确定性，也不保证同时覆盖所有权重下的差值。}{每个种子给出一个配对差值，共九个差值，对应八个自由度。即使一条加权路径上有无穷多个位置，它们也没有提供额外的独立训练重复。}
+We report two-sided marginal $97.5\%$ paired $t_8$ intervals \hl{assuming the nine paired seed differences are independent and identically distributed Gaussian variables. The Bonferroni guarantee of at least \mbox{$95\%$} joint coverage applies only to} the two original prespecified \hl{comparisons. All comparisons on the rebuilt panel} are exploratory. \hl{We chose B3 versus B4 after examining the rankings.} Intervals describe training variation conditional on the observed benchmark and splits. They do not \hl{account for sampling new families or selecting a contrast after inspection, and they give no} simultaneous coverage \hl{guarantee across weights.}
+\zhstudy{\zhmark{我们假设九个种子对应的配对差值独立同分布，且服从高斯分布}，据此报告双侧边际 $97.5\%$ 配对 $t_8$ 区间。\zhmark{Bonferroni 校正给出的至少 $95\%$ 联合覆盖保证只适用于}原来预先指定的两项比较。\zhmark{重建面板上的比较}全部属于探索性分析。\zhmark{我们是在查看排名之后才选定 B3 与 B4 这对模型的。}这些区间描述观测基准和划分给定时的训练变异，\zhmark{没有计入抽取新家族或事后选择对比带来的不确定性}，\zhmark{也不保证}同时覆盖\zhmark{所有权重下的差值。}}{每个种子给出一个配对差值，共九个差值，对应八个自由度。即使一条加权路径上有无穷多个位置，它们也没有提供额外的独立训练重复。}
 \end{studyunit}
 
 \newpage
@@ -487,60 +485,60 @@ We report two-sided marginal $97.5\%$ paired $t_8$ intervals \hl{assuming the ni
 \subsection[Selection on a second benchmark]{\texorpdfstring{\hl{Selection on a second benchmark}}{Selection on a second benchmark}}
 \paragraph[Step 5. Repeat the selection audit.]{\texorpdfstring{\hl{Step 5. Repeat the selection audit.}}{Step 5. Repeat the selection audit.}}
 \hl{We can repeat the audit with different predictors and sources because the criterion requires only matched losses and specified weights within each panel.} We used the grouped test predictions released with \texttt{siRBench} v4 for unmodified siRNAs. We retained the five predictors eligible for its primary ranking, excluding two with reported training overlap. We compared equal weights for records, source studies and sequence clusters (Figure~\ref{fig:study}).
-\zhstudyhlboth{\textbf{第 5 步，在另一张预测表上重复选择审计。}在每个面板内，判据只需要能逐条配对的损失和指定权重。因此，即便第二个基准中的预测器和来源都不同，也能重复这项审计。我们采用 \texttt{siRBench} v4 发布的未修饰 siRNA 分组测试集预测。排除两种据报告存在训练重叠的预测器后，剩下五种符合主排名资格。我们比较了按记录、来源研究和序列簇等权的结果（图~\ref{fig:study}）。}{第二张表不要求第一张表上的模型再次出现。需要对齐的是同一面板内各预测器的测试记录、结局和评分规则。先确定谁有资格参评，才能定义谁在候选名单外。}
+\zhstudy{\textbf{\zhmark{第 5 步，在另一张预测表上重复选择审计。}}\zhmark{在每个面板内，判据只需要能逐条配对的损失和指定权重。}\zhmark{因此，即便第二个基准中的预测器和来源都不同，也能重复这项审计。}我们采用 \texttt{siRBench} v4 发布的未修饰 siRNA 分组测试集预测。排除两种据报告存在训练重叠的预测器后，剩下五种符合主排名资格。我们比较了按记录、来源研究和序列簇等权的结果（图~\ref{fig:study}）。}{第二张表不要求第一张表上的模型再次出现。需要对齐的是同一面板内各预测器的测试记录、结局和评分规则。先确定谁有资格参评，才能定义谁在候选名单外。}
 \end{studyunit}
 
 \begin{studyunit}
-\hl{We then omitted each study in turn, retaining the predictions and renormalizing record or study weights. We checked whether the original winner still led. This measures sensitivity to the composition of the test panel without retraining.} A separate analysis of historical checkpoints distinguishes zero-shot prediction from supervised recalibration, which requires target labels (Supplementary Note~S5).
-\zhstudyhlboth{随后我们逐一略去每项研究，保持预测不变，并对其余记录或研究的权重重新归一化。我们检查原先的第一名是否依旧领先。这种做法无需重训，衡量的是选择对测试面板构成的敏感性。另有一项历史检查点分析区分了零样本预测与需要目标标签的监督再校准（补充说明 S5）。}{删去某项研究的评分记录，不等于从训练数据中删掉该研究再拟合。零样本预测无需用目标标签拟合，评价预测是否正确仍需要目标标签。}
+We \hl{then omitted each study in turn, retaining the predictions and renormalizing record or study weights. We checked} whether the \hl{original winner still led. This measures sensitivity to the composition of the test panel without retraining.} A separate analysis of historical checkpoints distinguishes zero-shot prediction from supervised recalibration, which requires target labels (Supplementary Note~S5).
+\zhstudy[\cutmark{08}]{\zhmark{随后我们逐一略去每项研究}，\zhmark{保持预测不变，并对其余记录或研究的权重重新归一化。}\zhmark{我们检查原先的第一名是否依旧领先。}\zhmark{这种做法无需重训，衡量的是选择对测试面板构成的敏感性。}另有一项历史检查点分析区分了零样本预测与需要目标标签的监督再校准（补充说明 S5）。}{删去某项研究的评分记录，不等于从训练数据中删掉该研究再拟合。零样本预测无需用目标标签拟合，评价预测是否正确仍需要目标标签。}
 \end{studyunit}
 
 \begin{studyunit}
 \section{Results}
 \subsection[Comparability of patents and isolation of test records]{\texorpdfstring{\hl{Comparability of patents and isolation of test records}}{Comparability of patents and isolation of test records}}
-\hl{For seven} of the 13 targets in \hl{\mbox{\texttt{CMsiRNAdb}}, the observed doses left some pairs of patents without a connecting path. For \mbox{\texttt{PNPLA3}}, 30 observed cells across} eight patents and 16 dose \hl{conditions} formed two components with eight independent cycles. Restricting the graph to molar doses left four patents, nine conditions and 15 cells. The remaining patents were already connected. The restriction removed the entire second component and reduced the cycle rank to three (Figure~\ref{fig:framework}A).
-\zhstudyhlboth{\texttt{CMsiRNAdb} 的 13 个靶点中有 7 个在已观测剂量下存在无法通过路径相连的专利对。以 \texttt{PNPLA3} 为例，8 件专利、16 个剂量条件和 30 个观测单元形成两个连通分量，共有 8 个独立环。只保留摩尔剂量后，余下 4 件专利、9 个条件和 15 个单元。这 4 件专利原本就彼此连通。筛选移除了整个第二分量，环秩也降到了 3（图~\ref{fig:framework}A）。}{筛选前 $q=30-8-16+2=8$，筛选后 $q=15-4-9+1=3$。图变得连通，是因为研究范围缩小了。原本分离的两组专利之间并没有多出共同观测。}
+\hl{When we included all reported doses, the patent--dose graph was disconnected for seven} of the 13 targets in \hl{\mbox{\texttt{CMsiRNAdb}}. For \mbox{\texttt{PNPLA3}}, 30 observed cells across} eight patents and 16 dose \hl{conditions} formed two components with eight independent cycles. Restricting the graph to molar doses left four patents, nine conditions and 15 cells. The remaining patents were already connected. The restriction removed the entire second component and reduced the cycle rank to three (Figure~\ref{fig:framework}A).
+\zhstudy{\zhmark{用全部已报告的剂量为 \texttt{CMsiRNAdb}} 的 13 个靶点分别建图，\zhmark{其中 7 张专利与剂量二部图不连通。}\zhmark{以 \texttt{PNPLA3} 为例}，8 件专利、16 \zhmark{个剂量条件和 30 个观测单元}形成两个连通分量，共有 8 个独立环。只保留摩尔剂量后，余下 4 件专利、9 个条件和 15 个单元。这 4 件专利原本就彼此连通。筛选移除了整个第二分量，环秩也降到了 3（图~\ref{fig:framework}A）。}{筛选前 $q=30-8-16+2=8$，筛选后 $q=15-4-9+1=3$。图变得连通，是因为研究范围缩小了。原本分离的两组专利之间并没有多出共同观测。}
 \end{studyunit}
 
 \begin{studyunit}
-\hl{We simulated additional measurements to connect the two groups while retaining all eight patents. On the original graph, allocating} 18 observations to one bridging cell connected both components while leaving the cycle rank at eight. Splitting the same budget across two links raised it to nine. Mean leverage across the added cells fell from $1.0000$ to $0.5540$ (Supplementary Table~\ref{tab:pnpla3}). \hl{The additional cycle allowed a check of} agreement between routes (Figure~\ref{fig:framework}B).
-\zhstudyhlboth{我们模拟了新增测量，在保留全部 8 件专利的前提下连通两组。在原图上，把 18 次观测都分配到一个桥接单元可以连通两个分量，但环秩仍为 8。将相同预算分给两条连边，环秩增至 9。新增单元的平均杠杆值由 $1.0000$ 降到 $0.5540$（补充表~\ref{tab:pnpla3}）。多出的环允许我们检查两条路径给出的结果是否一致（图~\ref{fig:framework}B）。}{要连通，只需一条可行的跨分量连接。若还想检查经由它得到的比较是否可靠，就需要另一条路径。这里固定的是总观测次数。}
+\hl{We simulated additional measurements to connect the two groups while retaining} all eight patents. \hl{On the original graph, allocating} 18 observations to one bridging cell connected both components while leaving the cycle rank at eight. Splitting the same budget across two links raised it to nine. Mean leverage across the added cells fell from $1.0000$ to $0.5540$ (Supplementary Table~\ref{tab:pnpla3}). The additional cycle \hl{allowed a check of} agreement between routes (Figure~\ref{fig:framework}B).
+\zhstudy[\cutmark{09}]{\zhmark{我们模拟了新增测量}，\zhmark{在保留}全部 8 件专利\zhmark{的前提下连通两组。}\zhmark{在原图上}，把 18 次观测\zhmark{都分配到}一个桥接单元可以连通两个分量，但环秩仍为 8。将相同预算分给两条连边，环秩增至 9。新增单元的平均杠杆值由 $1.0000$ 降到 $0.5540$（补充表~\ref{tab:pnpla3}）。多出的环\zhmark{允许我们检查}两条路径给出的结果是否一致（图~\ref{fig:framework}B）。}{要连通，只需一条可行的跨分量连接。若还想检查经由它得到的比较是否可靠，就需要另一条路径。这里固定的是总观测次数。}
 \end{studyunit}
 
 \begin{studyunit}
-\hl{These simulations concerned a single target. The prediction analysis used only observed records pooled across targets.} The rebuilt panel contained 31,139 records in 48 inferred patent families and 1,189 duplex sequence clusters. The recorded purge removed 34,685 development row--fold positions, the minimum under the declared partition and component rule. The execution report \hl{showed} no remaining 15-mer overlap between retained development and outer test records. From the \hl{archived outer assignments we independently verified family isolation and recovered} the same minimum deletion count. \hl{The original inner memberships were not archived. Deterministic reconstruction of all 45 fold--seed splits yielded zero cluster overlap between fitting and validation sets (Supplementary Note~S6.3).}
-\zhstudyhlboth{这些模拟只涉及一个靶点。跨靶点的预测分析只使用实际观测记录。重建面板包含 31,139 条记录，分属 48 个推断出的专利家族和 1,189 个双链序列簇。据执行报告，开发集共排除 34,685 个行—折位置，达到给定划分和序列簇定义下的最小值。保留的开发记录与外层测试记录之间没有 15-mer 重叠。我们根据归档的外层划分独立核实了家族隔离，并算出了相同的最小排除数。当时没有存档内层成员名单。按原算法确定性重建全部 45 个折与种子的组合后，拟合集和验证集的簇交集均为空（补充说明 S6.3）。}{外层测试归属可直接查档，实际清除情况见执行报告，内层成员来自事后重建。分清这三类证据，才能准确描述读者可以独立核验到哪一步。}
+\hl{The simulations concerned \mbox{\texttt{PNPLA3}} alone. Within a target, the additive model cannot estimate differences in patent effects across disconnected components. We needed no such contrast to measure prediction error on the observed records pooled across targets in Step 3.} The rebuilt panel contained 31,139 records in 48 inferred patent families and 1,189 duplex sequence clusters. The recorded purge removed 34,685 development row--fold positions, the minimum under the declared partition and component rule. The execution report \hl{showed} no remaining 15-mer overlap between retained development and outer test records. From the \hl{archived outer assignments we independently verified} family isolation and \hl{recovered} the same minimum deletion count. \hl{The original inner memberships were not archived. Deterministic reconstruction of all 45 fold--seed splits yielded zero cluster overlap between} fitting and validation \hl{sets} (Supplementary Note~S6.3).
+\zhstudy{\zhmark{模拟只涉及 \texttt{PNPLA3}。}\zhmark{对同一靶点，若两件专利位于不同的连通分量，加性模型就无法估计两者的来源效应之差。}\zhmark{我们用第 3 步汇集的不同靶点的实测记录评估预测误差，无需估计这个差值。}重建面板包含 31,139 条记录，分属 48 个推断出的专利家族和 1,189 个双链序列簇。\zhmark{据执行报告}，开发集共排除 34,685 个行—折位置，达到给定划分和序列簇定义下的最小值。保留的开发记录与外层测试记录之间没有 15-mer 重叠。我们根据\zhmark{归档的外层划分独立核实了}家族隔离，\zhmark{并算出了}相同的最小排除数。\zhmark{当时没有存档内层成员名单。}\zhmark{按原算法确定性重建全部 45 个折与种子的组合后}，拟合集和验证集的\zhmark{簇交集均为空}（补充说明 S6.3）。}{比较两件专利的效应要看它们能否通过共同剂量相连。评估预测误差时，比较的是预测值和对应的观测值。汇总多个靶点的记录并不能补上原来缺少的连接。}
 \end{studyunit}
 
 \begin{studyunit}
 \subsection{The shortlist changed before the winner}\label{sec:shortlist}
-We next held the predictions from all 225 fits fixed to distinguish changes in scoring from changes in training. B4 had the lowest mean MAE under both family and row weighting. \hl{The choice of a second predictor depended on the scoring unit. M3 ranked second under family weighting and B3 under row weighting.} Under cluster weighting B3 led, followed by M1. Across the three MAE rankings, $7/10$ distinct model pairs changed order at least once.
-\zhstudyhlboth{接下来，我们固定全部 225 次拟合产生的预测，以区分改变评分与改变训练的影响。家族等权和记录等权时，B4 的平均 MAE 都最低。第二个预测器的选择取决于评分单位。家族等权时第二名是 M3，记录等权时是 B3。序列簇等权时 B3 居首，M1 紧随其后。三份 MAE 排名中，10 对模型有 7 对至少发生过一次次序变化。}{五个模型、五折、九个种子，一共 $5\times5\times9=225$ 次拟合。$7/10$ 统计的是不同模型对。同一对在不同规则之间即使反复交换次序，也只计一次。}
+We next held the predictions from all 225 fits fixed to distinguish changes in scoring from changes in training. B4 had the lowest mean MAE under both family and row weighting. \hl{The choice of a second predictor depended on the scoring unit. M3 ranked second under} family weighting \hl{and B3 under row weighting.} Under cluster weighting B3 led, followed by M1. Across the three MAE rankings, $7/10$ distinct model pairs changed order at least once.
+\zhstudy[\cutmark{10}]{接下来，我们固定全部 225 次拟合产生的预测，以区分改变评分与改变训练的影响。家族等权和记录等权时，B4 的平均 MAE 都最低。\zhmark{第二个预测器的选择取决于评分单位。}家族等权时\zhmark{第二名是 M3}，\zhmark{记录等权时是 B3。}序列簇等权时 B3 居首，M1 紧随其后。三份 MAE 排名中，10 对模型有 7 对至少发生过一次次序变化。}{五个模型、五折、九个种子，一共 $5\times5\times9=225$ 次拟合。$7/10$ 统计的是不同模型对。同一对在不同规则之间即使反复交换次序，也只计一次。}
 \end{studyunit}
 
 \begin{studyunit}
-How secure was B4's lead \hl{between the family and row endpoints?} Under family weighting, B4 led M3 by $0.1006$ pp. Under row weighting its closest rival was B3, only $0.0188$ pp behind. Over all mixtures of these two rules, $\gamma(\{\mathrm{B4}\})\approx +0.0188$ pp. For the family shortlist $\{\mathrm{B4},\mathrm{M3}\}$ the selection margin was $-0.0508$ pp. \hl{Under row weighting,} B3 beat M3 by that amount. \hl{Reporting only the gap between second and third place would have given a positive value under both rules and concealed the change in membership. We calculated these differences from} the unrounded scores underlying Supplementary \hl{Table}~\ref{tab:rebuilt}\hl{.}
-\zhstudyhlboth{在家族等权和记录等权这两个端点之间，B4 的领先有多稳？家族等权时，B4 领先 M3 约 $0.1006$ 个百分点。记录等权时，最接近的竞争者换成 B3，只落后 $0.0188$ 个百分点。对这两套规则的全部混合，$\gamma(\{\mathrm{B4}\})\approx +0.0188$ 个百分点。若固定家族等权下的名单 $\{\mathrm{B4},\mathrm{M3}\}$，其选择裕度为 $-0.0508$ 个百分点。按记录等权时，B3 恰好以这个差距超过 M3。若只报告第二名领先第三名多少，两套规则下得到的都是正数，读者就看不出入选者已经换了。以上差距均用补充表~\ref{tab:rebuilt} 对应的未舍入得分计算。}{计算裕度时，应始终拿原名单中的 B4、M3 和名单外的模型比较。只选 B4，最小差距仍为正。加上 M3，原先落选的 B3 就可能挤进来。}
+How secure was B4's lead \hl{between the} family and row \hl{endpoints?} Under family weighting, B4 led M3 by $0.1006$ pp. Under row weighting its closest rival was B3, only $0.0188$ pp behind. Over all mixtures of these two rules, $\gamma(\{\mathrm{B4}\})\approx +0.0188$ pp. For the family shortlist $\{\mathrm{B4},\mathrm{M3}\}$ the selection margin was $-0.0508$ pp. \hl{Under row weighting,} B3 beat M3 by that amount. \hl{Reporting only the gap between second and third place would have given a positive value under both rules and concealed the change in membership. We calculated these differences from} the unrounded scores underlying Supplementary \hl{Table}~\ref{tab:rebuilt}\hl{.}
+\zhstudy{在家族等权和记录等权\zhmark{这两个端点之间}，B4 的领先有多稳？家族等权时，B4 领先 M3 约 $0.1006$ 个百分点。记录等权时，最接近的竞争者换成 B3，只落后 $0.0188$ 个百分点。对这两套规则的全部混合，$\gamma(\{\mathrm{B4}\})\approx +0.0188$ 个百分点。若固定家族等权下的名单 $\{\mathrm{B4},\mathrm{M3}\}$，其选择裕度为 $-0.0508$ 个百分点。\zhmark{按记录等权时}，B3 恰好以这个差距超过 M3。\zhmark{若只报告第二名领先第三名多少，两套规则下得到的都是正数，读者就看不出入选者已经换了。}\zhmark{以上差距均用补充表}~\ref{tab:rebuilt} 对应的未舍入得分\zhmark{计算。}}{计算裕度时，应始终拿原名单中的 B4、M3 和名单外的模型比较。只选 B4，最小差距仍为正。加上 M3，原先落选的 B3 就可能挤进来。}
 \end{studyunit}
 
 \begin{studyunit}
 Giving larger families more influence narrowed the \hl{B3 minus B4 difference from \mbox{$+0.1672$} to \mbox{$+0.0188$} pp} without changing its sign. \hl{The covariance term in Step 4 was therefore about \mbox{$-0.1484$} pp.}
-\zhstudyhlboth{改为按记录等权后，大家族所占的分量增加，B3 减 B4 的差值由 $+0.1672$ 缩小到 $+0.0188$ 个百分点，正负号未变。因此，第 4 步公式中的协方差项约为 $-0.1484$ 个百分点。}{这里的 $-0.1484$ 是协方差除以平均家族大小得到的项。它刻画从等家族到等行的移动，不能直接代入下一段的等簇比较。}
+\zhstudy[\cutmark{11}]{改为按记录等权后，大家族所占的分量增加，\zhmark{B3 减 B4 的差值由 $+0.1672$ 缩小到 $+0.0188$ 个百分点}，正负号未变。\zhmark{因此，第 4 步公式中的协方差项约为 $-0.1484$ 个百分点。}}{这里的 $-0.1484$ 是协方差除以平均家族大小得到的项。它刻画从等家族到等行的移动，不能直接代入下一段的等簇比较。}
 \end{studyunit}
 
 \begin{studyunit}
-\hl{Switching} from family to cluster weighting \hl{changed the winner (Figure}~\ref{fig:path}A\hl{).} For B3 minus B4 the family difference was $+0.1672$ pp and the cluster difference was $-0.6223$ pp. Setting their weighted average to zero puts the crossover at approximately $21.2\%$ cluster weight. Checking the other models confirmed that \hl{B3 and B4 tied for first place there. We calculated all crossings post hoc from the unrounded endpoint scores.}
-\zhstudyhlboth{从家族等权改为序列簇等权后，第一名发生了变化（图~\ref{fig:path}A）。B3 减 B4 的差值在家族等权时为 $+0.1672$ 个百分点，在序列簇等权时为 $-0.6223$ 个百分点。令二者的加权平均为零，得到交点约在簇权重为 $21.2\%$ 处。检查其余模型后，确认此时 B3 和 B4 并列第一。所有交点都由未舍入的端点得分事后算出。}{只解出两条线何时相交，还不能说第一名会更换。必须确认在该点没有第三个模型的 MAE 更低。若直接用文中已舍入的差值计算，末位可能略有不同。}
+\hl{Switching} from family to cluster weighting \hl{changed the winner (Figure}~\ref{fig:path}A\hl{).} For B3 minus B4 the family difference was $+0.1672$ pp and the cluster difference was $-0.6223$ pp. Setting their weighted average to zero puts the crossover at approximately $21.2\%$ cluster weight. Checking the other models confirmed that \hl{B3 and B4 tied} for first place \hl{there. We calculated all crossings post hoc from the unrounded endpoint scores.}
+\zhstudy{从家族等权\zhmark{改为}序列簇等权后，\zhmark{第一名发生了变化}（图~\ref{fig:path}A）。B3 减 B4 的差值在家族等权时为 $+0.1672$ 个百分点，在序列簇等权时为 $-0.6223$ 个百分点。令二者的加权平均为零，得到交点约在簇权重为 $21.2\%$ 处。检查其余模型后，确认\zhmark{此时 B3 和 B4 并列}第一。\zhmark{所有交点都由未舍入的端点得分事后算出。}}{只解出两条线何时相交，还不能说第一名会更换。必须确认在该点没有第三个模型的 MAE 更低。若直接用文中已舍入的差值计算，末位可能略有不同。}
 \end{studyunit}
 
 \begin{studyunit}
-The first change in the two-model shortlist came earlier, at about $8.2\%$, when B3 overtook M3. At $15\%$, for example, B4 still led but the shortlist already contained B3. At about $79.8\%$, M1 replaced B4 in the top two. \hl{These rounded percentages describe how we weighted the score.} They do not estimate the prevalence of \hl{any biological subgroup. Of six pairwise crossings, only three affected the winner or the top two (Supplementary Note~S6.2). At the middle of these three crossings, the winner changed but the shortlist stayed the same.}
-\zhstudyhlboth{两席名单的第一次变化更早。当簇权重约为 $8.2\%$ 时，B3 超过了 M3。例如，簇权重为 $15\%$ 时，B4 仍然居首，但 B3 已经入选。约在 $79.8\%$ 处，M1 代替 B4 进入前两名。这些舍入后的百分数表示如何给得分加权，不代表任何生物学亚群的占比。六次成对相交中，只有三次影响第一名或前两名的成员构成（补充说明 S6.2）。在这三次交叉中，居中的那次改变了第一名，但名单未变。}{沿图~\ref{fig:path}A 从左往右读。第一次和第三次交叉越过了两席名单的边界。第二次发生在两个已入选的模型之间，两席名单不必调整。}
+The first change in the two-model shortlist came earlier, at about $8.2\%$, when B3 overtook M3. At $15\%$, for example, B4 still led but the shortlist already contained B3. At about $79.8\%$, M1 replaced B4 in the top two. \hl{These rounded} percentages describe \hl{how we weighted the score.} They do not estimate the prevalence of \hl{any} biological subgroup. \hl{Of} six pairwise \hl{crossings, only three affected the winner or the top two (Supplementary Note~S6.2). At the middle} of these three \hl{crossings, the winner changed but the shortlist stayed the same.}
+\zhstudy[\cutmark{12}]{两席名单的第一次变化更早。当簇权重约为 $8.2\%$ 时，B3 超过了 M3。例如，簇权重为 $15\%$ 时，B4 仍然居首，但 B3 已经入选。约在 $79.8\%$ 处，M1 代替 B4 进入前两名。\zhmark{这些舍入后的}百分数表示\zhmark{如何给得分加权}，不代表\zhmark{任何}生物学亚群的占比。六次成对\zhmark{相交中，只有三次影响第一名或前两名的成员构成（补充说明 S6.2）。}\zhmark{在这三次交叉中，居中的那次改变了第一名，但名单未变。}}{沿图~\ref{fig:path}A 从左往右读。第一次和第三次交叉越过了两席名单的边界。第二次发生在两个已入选的模型之间，两席名单不必调整。}
 \end{studyunit}
 
 \begin{studyunit}
-\hl{Despite the change in winner, the evidence for a material advantage of B3 or B4 remained inconclusive under all three rules (Figure}~\ref{fig:path}B\hl{). To examine the role of individual families, we returned to equal family weights and omitted one family at a time from scoring (Figure}~\ref{fig:path}C\hl{).}
-\zhstudyhlboth{第一名虽然换了，但按约定的实质性界值判断，三套规则下 B3 与 B4 的比较均无定论（图~\ref{fig:path}B）。为了考察单个家族的作用，我们回到家族等权的情形，每次从评分中略去一个家族（图~\ref{fig:path}C）。}{图 A 改权重，图 B 看差值区间，图 C 改变参与评分的家族。三幅图使用同一批预测，但检验的稳定性不同。}
+\hl{To examine how individual families contributed to the B3 minus B4 contrast (Figure}~\ref{fig:path}B\hl{), we returned to equal family weights and omitted one family at a time from scoring (Figure}~\ref{fig:path}C\hl{).}
+\zhstudy{\zhmark{为了解各个家族对 B3 与 B4 的 MAE 差值有多大影响}（图~\ref{fig:path}B），\zhmark{我们回到家族等权的评分方式}，\zhmark{每次从评分中略去一个家族}（图~\ref{fig:path}C）。}{图 A 改变权重，图 B 给出差值区间，图 C 逐一去掉家族。三幅图使用同一批预测，考察的稳定性各不相同。}
 \end{studyunit}
 
 \begin{figure}[htbp]
@@ -636,35 +634,35 @@ The first change in the two-model shortlist came earlier, at about $8.2\%$, when
 \caption{\textbf{The shortlist changes before the winner.} (A) Each marked boundary is a tie. The middle crossing exchanges first and second place. (B) Negative differences favor B3. The shaded band marks the operational tolerance of $\pm0.50$ percentage points. Row weighting lies outside the path in A. Intervals are exploratory and conditional on the rebuilt panel. (C) Each column omits one family from scoring with predictions fixed. Filled cells indicate changes from the full panel.}
 \label{fig:path}
 \par{\raggedright\footnotesize\textbf{Alt text:} B3 enters the shortlist before taking first place. Only the cluster interval excludes zero. Omitting family 38 changes the winner within the same shortlist. All 48 B3 versus B4 decisions remain inconclusive.\par}
-\zhstudyhlboth{\textbf{图 2。}候选名单先于第一名发生变化。（A）每个标出的交点都代表平局，中间的交点使第一名和第二名互换。（B）负差值有利于 B3。阴影表示 $\pm0.50$ 个百分点的操作界值。记录等权不在 A 的路径上。区间为给定重建面板下的探索性区间。（C）每列在固定预测下从评分中略去一个家族。填色表示和完整面板相比发生了变化。}{沿 A 看名单在哪里换人，再用 B 判断差距能否支持更换模型。C 的第 11 列只涉及一条汇总记录，第 38 列改变了第一名却没换掉入选者。}
+\zhstudy{\textbf{图 2。}候选名单先于第一名发生变化。（A）每个标出的交点都代表平局，中间的交点使第一名和第二名互换。（B）负差值有利于 B3。阴影表示 $\pm0.50$ 个百分点的操作界值。记录等权不在 A 的路径上。区间为给定重建面板下的探索性区间。（C）每列在固定预测下从评分中略去一个家族。填色表示和完整面板相比发生了变化。}{沿 A 看名单在哪里换人，再用 B 判断差距能否支持更换模型。C 的第 11 列只涉及一条汇总记录，第 38 列改变了第一名却没换掉入选者。}
 \end{figure}
 \clearpage
 
 \begin{studyunit}
 \paragraph{How a small family changes the choice.}
-Two distinct conjugates from patent \texttt{CN114685585A}, \texttt{GLY-Ac} and \texttt{GLY-iBu}, shared a normalized record key. Averaging their inhibition measurements yielded the sole evaluation record in one inferred patent family. Equal-Family weighting gave this record approximately $649$ times its row weight. Omitting this family from scoring alone changed the B3 minus B4 difference from $+0.1672$ to $-0.5023$ pp and moved B3 from third to first. The same omission increased the M1 minus B4 difference from $+0.1743$ to $+0.2846$ pp. The \hl{shifts thus had opposite signs.} For B3 minus B4 the change \hl{of \mbox{$-0.6695$} pp took the point estimate below} $-0.50$ pp, yet its $97.5\%$ interval $[-1.0999,+0.0953]$ pp still included zero.
-\zhstudyhlboth{\textbf{一个小家族怎样改变选择。}专利 \texttt{CN114685585A} 中的两种不同偶联物 \texttt{GLY-Ac} 和 \texttt{GLY-iBu} 共用同一个标准化记录键。对二者的抑制率取平均后，就得到了某个推断家族唯一的评估记录。家族等权时，这条记录的权重约为记录等权时的 $649$ 倍。仅从评分中去掉该家族，B3 减 B4 的差值就从 $+0.1672$ 变为 $-0.5023$ 个百分点，B3 由第三名升至第一名。同一操作使 M1 减 B4 的差值从 $+0.1743$ 增至 $+0.2846$ 个百分点。两个差值的移动方向相反。B3 减 B4 的差值移动了 $-0.6695$ 个百分点，点估计降至 $-0.50$ 以下，但其 $97.5\%$ 区间 $[-1.0999,+0.0953]$ 仍包含零。}{这里的“一条”指处理后的评估记录。家族等权时它独占 $1/48$，记录等权时只占 $1/31{,}139$。杠杆倍数来自这两个权重之比，能预先算出，影响方向却要看模型误差。}
+Two distinct conjugates from patent \texttt{CN114685585A}, \texttt{GLY-Ac} and \texttt{GLY-iBu}, shared a normalized record key. Averaging their inhibition measurements yielded the sole evaluation record in one inferred patent family. Equal-Family weighting gave this record approximately $649$ times its row weight. Omitting this family from scoring alone changed the B3 minus B4 difference from $+0.1672$ to $-0.5023$ pp and moved B3 from third to first. The same omission increased the M1 minus B4 difference from $+0.1743$ to $+0.2846$ pp. The \hl{shifts thus had} opposite signs. For B3 minus B4 the change \hl{of} $-0.6695$ \hl{pp took the} point estimate \hl{below} $-0.50$ pp, yet its $97.5\%$ interval $[-1.0999,+0.0953]$ pp still included zero.
+\zhstudy[\cutmark{13}]{\textbf{一个小家族怎样改变选择。}专利 \texttt{CN114685585A} 中的两种不同偶联物 \texttt{GLY-Ac} 和 \texttt{GLY-iBu} 共用同一个标准化记录键。对二者的抑制率取平均后，就得到了某个推断家族唯一的评估记录。家族等权时，这条记录的权重约为记录等权时的 $649$ 倍。仅从评分中去掉该家族，B3 减 B4 的差值就从 $+0.1672$ 变为 $-0.5023$ 个百分点，B3 由第三名升至第一名。同一操作使 M1 减 B4 的差值从 $+0.1743$ 增至 $+0.2846$ 个百分点。\zhmark{两个差值的移动}方向相反。B3 减 B4 的差值移动了 $-0.6695$ 个百分点，\zhmark{点估计降至} $-0.50$ \zhmark{以下}，但其 $97.5\%$ 区间 $[-1.0999,+0.0953]$ 仍包含零。}{这里的“一条”指处理后的评估记录。家族等权时它独占 $1/48$，记录等权时只占 $1/31{,}139$。杠杆倍数来自这两个权重之比，能预先算出，影响方向却要看模型误差。}
 \end{studyunit}
 
 \begin{studyunit}
 Across the 48 omissions from Equal-Family scoring, the shortlist changed in $8/48$ cases and the winner in $4/48$ (Figure~\ref{fig:path}C). Omitting family 38 put M3 first while retaining both shortlisted models. Omitting family 06 changed the shortlist while B4 remained first. The B3 minus B4 difference changed sign in $2/48$ cases. Its materiality decision remained inconclusive in all 48. The 47 non-singleton omissions gave point estimates from $-0.0779$ to $+0.4825$ pp (Supplementary Note~S6.1).
-\zhstudyhlboth{逐一从家族等权评分中略去 48 个家族，有 $8/48$ 次改变了候选名单，$4/48$ 次改变了第一名（图~\ref{fig:path}C）。去掉家族 38，M3 升至第一，入选的两个模型不变。去掉家族 06，名单改变，B4 仍居首。B3 减 B4 的差值有 $2/48$ 次变号，48 次的实质性判决均为证据不足。除单记录家族外，略去其余 47 个家族之一时，点估计从 $-0.0779$ 到 $+0.4825$ 个百分点不等（补充说明 S6.1）。}{对照第 38 列和第 06 列，就能看到两种相反的情形。逐组剔除给出的是这份固定评分表上的敏感性结果，不能把 $4/48$ 当成新研究中第一名易主的概率。}
+\zhstudy[\cutmark{14}]{逐一从家族等权评分中略去 48 个家族，有 $8/48$ 次改变了候选名单，$4/48$ 次改变了第一名（图~\ref{fig:path}C）。去掉家族 38，M3 升至第一，入选的两个模型不变。去掉家族 06，名单改变，B4 仍居首。B3 减 B4 的差值有 $2/48$ 次变号，48 次的实质性判决均为证据不足。除单记录家族外，略去其余 47 个家族之一时，点估计从 $-0.0779$ 到 $+0.4825$ 个百分点不等（补充说明 S6.1）。}{对照第 38 列和第 06 列，就能看到两种相反的情形。逐组剔除给出的是这份固定评分表上的敏感性结果，不能把 $4/48$ 当成新研究中第一名易主的概率。}
 \end{studyunit}
 
 \begin{studyunit}
 \subsection[Why rank and statistical evidence can diverge]{\texorpdfstring{\hl{Why rank and statistical evidence can diverge}}{Why rank and statistical evidence can diverge}}
-\hl{Under cluster weighting, B3 ranked first. The interval for B3 minus B4} excluded zero but crossed $-0.50$ \hl{pp (Figure}~\ref{fig:path}B\hl{). B3's advantage could therefore fall short of the tolerance.}
-\zhstudyhlboth{序列簇等权时，B3 排第一。B3 减 B4 的差值区间排除了零，却跨过 $-0.50$ 个百分点（图~\ref{fig:path}B）。因此，B3 的优势仍可能达不到约定的界值。}{零和 $-0.50$ 是两道不同的界限。区间给出了哪一方误差较低的信息，仍不足以证明优势超过了预先约定的大小。}
+\hl{B3 and B4 switched order, but the evidence for a material advantage} remained inconclusive under \hl{all three rules. The cluster-weighted interval for B3 minus B4} excluded zero but crossed $-0.50$ \hl{pp (Figure}~\ref{fig:path}B\hl{).}
+\zhstudy[\cutmark{15}]{\zhmark{B3 和 B4 的先后次序随权重而变}，但\zhmark{在三套规则下}，都无法判定\zhmark{哪一个模型具有实质性优势。}\zhmark{按序列簇等权时，B3 减 B4 的差值区间}排除了零，却跨过了 $-0.50$ \zhmark{个百分点这条界线}（图~\ref{fig:path}B）。}{整个区间都在零以下，但有一部分仍在容忍带内。B3 的误差较低，优势是否超过 $0.50$ 个百分点仍无定论。}
 \end{studyunit}
 
 \begin{studyunit}
-\hl{The locked analysis showed the converse. M1 remained behind B4 as we moved from family to row weighting,} but the difference shrank \hl{from \mbox{$+1.136$} to \mbox{$+0.155$} pp. The row-weighted} interval spanned zero. The order survived while support for material inferiority disappeared.
-\zhstudyhlboth{锁定分析显示了相反情形。从家族等权改为记录等权，M1 仍排在 B4 后面，但差值从 $+1.136$ 缩小到 $+0.155$ 个百分点。记录等权的区间跨过零。两者的次序保持不变，支持实质性劣势的证据却消失了。}{上一段是名次换了、实质性判决没变。这一段是次序没变、实质性判决却变了。两者相互补充，也说明为何应当分别报告。}
+\hl{Rescoring the locked predictions changed the decision even though M1 still trailed B4. The family-weighted gap was \mbox{$+1.136$} pp, with the entire interval above \mbox{$+0.50$}} pp. Under row weighting \hl{the gap fell to \mbox{$+0.155$}} pp and the interval \hl{crossed both tolerance limits (Supplementary Note~S5.3).}
+\zhstudy[\cutmark{16}]{\zhmark{在锁定分析中，从家族等权改为记录等权，M1 仍排在 B4 之后，判决却变了。}\zhmark{家族等权时，两者相差 $+1.136$ 个百分点，整个区间都高于 $+0.50$} 个百分点。记录等权时，\zhmark{差距缩至 $+0.155$} 个百分点，区间\zhmark{跨过了容忍带的两条界线（补充说明 S5.3）。}}{家族等权的结果支持 M1 有实质性劣势。记录等权的区间向两边伸出容忍带，既不能确认劣势，也不能判定等效。}
 \end{studyunit}
 
 \begin{studyunit}
-\hl{Neither original family-weighted decision survived the rebuild (Table}~\ref{tab:decisions}\hl{). Both intervals had been above \mbox{$+0.50$} pp. Both now spanned zero and \mbox{$+0.50$} pp, so the comparisons were inconclusive. Neither established equivalence. The joint rebuild precludes attributing} the change to any one \hl{repair.}
-\zhstudyhlboth{原来两项家族等权判决在重建后都未能保持（表~\ref{tab:decisions}）。原来的两个区间整体高于 $+0.50$ 个百分点。重建后，两个区间都跨过零和 $+0.50$，两项比较都无法判定，也都没有确立等效。由于重建时多项设置同时改变，不能把变化归因于某一项修复。}{这里把比较对象从同一张表上的不同权重换成了两套评估流程。保留锁定记录，才能回看当时的判断依据，以及它在重建后是否成立。}
+\hl{Neither} original family-weighted \hl{decision survived the rebuild (Table}~\ref{tab:decisions}\hl{). Both intervals had been} above $+0.50$ pp. \hl{Both now spanned zero and} $+0.50$ \hl{pp, so the comparisons were} inconclusive. Neither \hl{established equivalence. The joint rebuild precludes attributing} the change to any one \hl{repair.}
+\zhstudy[\cutmark{17}]{\zhmark{原来两项}家族等权\zhmark{判决在重建后都未能保持}（表~\ref{tab:decisions}）。\zhmark{原来的两个区间}整体高于 $+0.50$ 个百分点。\zhmark{重建后，两个区间都跨过零和} $+0.50$，\zhmark{两项比较都}无法判定，也都没有\zhmark{确立等效。}\zhmark{由于重建时多项设置同时改变，不能把变化归因于}某\zhmark{一项修复。}}{这里把比较对象从同一张表上的不同权重换成了两套评估流程。保留锁定记录，才能回看当时的判断依据，以及它在重建后是否成立。}
 \end{studyunit}
 
 \begin{table}[htbp]
@@ -683,28 +681,28 @@ M1 $-$ M3 & $+1.0820\ [ +0.5828, +1.5811 ]$ & $+0.0737\ [ -0.4310, +0.5784 ]$ \\
 Both comparisons & Material inferiority of M1 & Inconclusive \\
 \bottomrule
 \end{tabular*}
-\zhstudyhlboth{\textbf{表 1。}原来的判决在重建后还成立吗？表中为家族等权下的 MAE 差值，单位为百分点。括号中是基于九个种子的边际 $97.5\%$ 配对区间。正值有利于对照模型。家族归属、记录表示、结局汇总与划分同时改变。每列只在该列对应的面板内比较模型。}{沿列读，先看每个区间和 $+0.50$ 的位置关系。再横向比较判决是否保持。由于多项设置一起变化，这张表不能拆出某一项修复的单独效应。}
+\zhstudy{\textbf{表 1。}原来的判决在重建后还成立吗？表中为家族等权下的 MAE 差值，单位为百分点。括号中是基于九个种子的边际 $97.5\%$ 配对区间。正值有利于对照模型。家族归属、记录表示、结局汇总与划分同时改变。每列只在该列对应的面板内比较模型。}{沿列读，先看每个区间和 $+0.50$ 的位置关系。再横向比较判决是否保持。由于多项设置一起变化，这张表不能拆出某一项修复的单独效应。}
 \end{table}
 
 \begin{studyunit}
 \subsection[A stable winner and a changing shortlist on the second benchmark]{\texorpdfstring{\hl{A stable winner and a changing shortlist on the second benchmark}}{A stable winner and a changing shortlist on the second benchmark}}
 \hl{We next asked whether weighting by study would also affect the choice of a second predictor.} In the \texttt{siRBench} grouped test panel, one of seven studies contributed 2,361 of 3,051 records. Among the five eligible predictors, the ridge model combining guide and thermodynamic features achieved the lowest MAE under record, study and sequence-cluster weighting. The guide-only and thermodynamic-only ridge models exchanged second and third place between record and study weighting (Table~\ref{tab:sirbench_thirdparty}).
-\zhstudyhlboth{随后，我们考察按研究加权是否也会影响第二个预测器的选择。在 \texttt{siRBench} 分组测试面板的 3,051 条记录中，七项研究之一就贡献了 2,361 条。在五种符合主排名资格的预测器中，结合引导链与热力学特征的岭回归模型在记录、研究、序列簇等权时 MAE 都最低。仅用引导链和仅用热力学特征的两个岭回归模型，则在记录等权和研究等权之间互换了第二、第三名（表~\ref{tab:sirbench_thirdparty}）。}{在这个面板上，等研究权重让每项研究只占 $1/7$。最大研究的分量明显降低，第一名仍没变。若有两个评估名额，第二个名额的去向就会改变。}
+\zhstudy[\cutmark{18}]{\zhmark{随后，我们考察按研究加权是否也会影响第二个预测器的选择。}在 \texttt{siRBench} 分组测试面板的 3,051 条记录中，七项研究之一就贡献了 2,361 条。在五种符合主排名资格的预测器中，结合引导链与热力学特征的岭回归模型在记录、研究、序列簇等权时 MAE 都最低。仅用引导链和仅用热力学特征的两个岭回归模型，则在记录等权和研究等权之间互换了第二、第三名（表~\ref{tab:sirbench_thirdparty}）。}{在这个面板上，等研究权重让每项研究只占 $1/7$。最大研究的分量明显降低，第一名仍没变。若有两个评估名额，第二个名额的去向就会改变。}
 \end{studyunit}
 
 \begin{studyunit}
 The combined ridge model led its nearest eligible rival by $0.0599$ pp under record weighting, $0.3799$ pp under study weighting and $0.0982$ pp under cluster weighting. The smallest of these leads gives $\gamma\approx 0.0599$ pp across their convex hull (Figure~\ref{fig:study}A,B). The guide-only and thermodynamic-only models tie along a line inside the triangle. Crossing it changes the shortlist while preserving the winner.
-\zhstudyhlboth{组合岭回归模型相对最接近的合规对手，在记录等权、研究等权和序列簇等权下分别领先 $0.0599$、$0.3799$ 和 $0.0982$ 个百分点。最小领先幅度给出整个凸包上的 $\gamma\approx0.0599$ 个百分点（图~\ref{fig:study}A、B）。仅用引导链与仅用热力学特征的模型沿三角形内的一条线打平。跨过这条线，名单改变，第一名不变。}{赢家在三角形的三个顶点都领先，便能保证它在整个三角形内都领先。第二名仍有自己的分界线。要检查两席名单，需要重新指定集合 $S$。}
+\zhstudy[\cutmark{19}]{组合岭回归模型相对最接近的合规对手，在记录等权、研究等权和序列簇等权下分别领先 $0.0599$、$0.3799$ 和 $0.0982$ 个百分点。最小领先幅度给出整个凸包上的 $\gamma\approx0.0599$ 个百分点（图~\ref{fig:study}A、B）。仅用引导链与仅用热力学特征的模型沿三角形内的一条线打平。跨过这条线，名单改变，第一名不变。}{赢家在三角形的三个顶点都领先，便能保证它在整个三角形内都领先。第二名仍有自己的分界线。要检查两席名单，需要重新指定集合 $S$。}
 \end{studyunit}
 
 \begin{studyunit}
 Every mixture of these three rules assigns positive weight to each study. Omitting a study puts zero weight on all its records and takes the comparison outside that hull. With predictions fixed, the combined model retained first place in $7/7$ omissions under study weighting, with a minimum lead of $0.2564$ pp. Under record weighting it retained first place in $6/7$ (Figure~\ref{fig:study}C).
-\zhstudyhlboth{三种规则的任意混合都会给每项研究正权重。去掉一项研究相当于让它的所有记录权重都为零，这已经超出了原凸包。固定预测后，研究等权时组合模型在 $7/7$ 次剔除中均保持第一，最小领先幅度为 $0.2564$ 个百分点。记录等权时它在 $6/7$ 次剔除中保持第一（图~\ref{fig:study}C）。}{任何一项研究在三个顶点上的总权重都严格为正，加权平均后依然为正。因而没有任何顶点的凸组合可以实现删去整项研究。删除后的结果必须重算。}
+\zhstudy{三种规则的任意混合都会给每项研究正权重。去掉一项研究相当于让它的所有记录权重都为零，这已经超出了原凸包。固定预测后，研究等权时组合模型在 $7/7$ 次剔除中均保持第一，最小领先幅度为 $0.2564$ 个百分点。记录等权时它在 $6/7$ 次剔除中保持第一（图~\ref{fig:study}C）。}{任何一项研究在三个顶点上的总权重都严格为正，加权平均后依然为正。因而没有任何顶点的凸组合可以实现删去整项研究。删除后的结果必须重算。}
 \end{studyunit}
 
 \begin{studyunit}
 The reversal came from a smaller study. Omitting the largest study, \texttt{Huesken}, widened the record-weighted lead to $0.5454$ pp. Removing \texttt{Simone} ($n=322$) put the guide-only ridge model first by $0.0968$ pp. Within-study concordance placed the MAE winner third (Table~\ref{tab:sirbench_thirdparty}). This last comparison changes the metric itself and falls outside the MAE guarantee.
-\zhstudyhlboth{改变结果的反而是一项较小的研究。去掉最大的 \texttt{Huesken} 研究后，记录等权的领先幅度扩大到 $0.5454$ 个百分点。去掉 \texttt{Simone}（$n=322$）后，仅用引导链的岭回归以 $0.0968$ 个百分点的优势居首。若按研究内部的一致性评分，MAE 第一名只排第三（表~\ref{tab:sirbench_thirdparty}）。最后这个比较改变了指标本身，超出了 MAE 判据的保证范围。}{“哪项研究最大”和“哪项研究最能左右选择”是两件事。最后一句又换了问题，比较的是研究内部的相对顺序，而非抑制率的绝对预测误差。}
+\zhstudy{改变结果的反而是一项较小的研究。去掉最大的 \texttt{Huesken} 研究后，记录等权的领先幅度扩大到 $0.5454$ 个百分点。去掉 \texttt{Simone}（$n=322$）后，仅用引导链的岭回归以 $0.0968$ 个百分点的优势居首。若按研究内部的一致性评分，MAE 第一名只排第三（表~\ref{tab:sirbench_thirdparty}）。最后这个比较改变了指标本身，超出了 MAE 判据的保证范围。}{“哪项研究最大”和“哪项研究最能左右选择”是两件事。最后一句又换了问题，比较的是研究内部的相对顺序，而非抑制率的绝对预测误差。}
 \end{studyunit}
 
 \begin{figure}[htbp]
@@ -802,7 +800,7 @@ The reversal came from a smaller study. Omitting the largest study, \texttt{Hues
 \caption{\textbf{A narrow win across weightings can depend on one study.} (A) Each point represents a mixture of three scoring rules for the five eligible \texttt{siRBench} predictors. The line marks a tie for second. (B) The smallest lead occurs under record weighting. (C) Each row omits one study from scoring. The signed lead equals the best rival's mean absolute error minus that of the original winner, in percentage points. Negative values indicate a new winner.}
 \label{fig:study}
 \par{\raggedright\footnotesize\textbf{Alt text:} One predictor wins throughout the triangle. The runner-up changes. Only omission of Simone reverses the record-weighted lead.\par}
-\zhstudyhlboth{\textbf{图 3。}在多种权重下都能保持的小幅领先，可能依赖某一项研究。（A）三角形中每一点代表对五种符合资格的预测器使用的一组混合权重，分界线代表第二名出现平局。（B）记录等权时的领先幅度最小。（C）每行从评分中去掉一项研究。有符号的领先幅度等于最佳对手的 MAE 减去原第一名的 MAE，单位为百分点。负值表示第一名更换。}{A 和 B 改变权重时，每项研究仍参与评分。C 则整项去掉研究。两种操作对 \texttt{Simone} 的处理不同，所得结果也不相同。}
+\zhstudy{\textbf{图 3。}在多种权重下都能保持的小幅领先，可能依赖某一项研究。（A）三角形中每一点代表对五种符合资格的预测器使用的一组混合权重，分界线代表第二名出现平局。（B）记录等权时的领先幅度最小。（C）每行从评分中去掉一项研究。有符号的领先幅度等于最佳对手的 MAE 减去原第一名的 MAE，单位为百分点。负值表示第一名更换。}{A 和 B 改变权重时，每项研究仍参与评分。C 则整项去掉研究。两种操作对 \texttt{Simone} 的处理不同，所得结果也不相同。}
 \end{figure}
 \clearpage
 
@@ -810,48 +808,48 @@ The reversal came from a smaller study. Omitting the largest study, \texttt{Hues
 \section{Discussion}
 \paragraph{When do benchmark rankings survive scrutiny?}
 \hl{With fixed predictions, a shortlist remains the unique choice across all mixtures of the specified MAE weights exactly when each selected model beats every excluded rival under each rule. The boundary depends on how many models can advance. On both benchmarks,} moving from equal record weights to equal \hl{family or study weights preserved the winner and changed the second choice. Reporting only the winner would have hidden that change.}
-\zhstudyhlboth{\textbf{基准排名何时经得起审视？}预测固定后，一份名单在指定 MAE 权重的所有混合下始终是唯一选择，当且仅当在每条规则下，每个入选模型都优于每个落选模型。入选边界取决于可用名额。在两个基准上，从记录等权改为专利家族或研究等权，都保留了第一名，却改变了第二个选择。若只报告第一名，这个变化就会被掩盖。}{把名额数代入判据就能理解两家实验室的分歧。只选第一名，要比较它和所有其他模型。选两名，要检查所有跨越第二名与第三名之间那条界线的模型对。}
+\zhstudy[\cutmark{20}]{\textbf{基准排名何时经得起审视？}\zhmark{预测固定后，一份名单在指定 MAE 权重的所有混合下始终是唯一选择}，\zhmark{当且仅当在每条规则下，每个入选模型都优于每个落选模型。}\zhmark{入选边界取决于可用名额。}\zhmark{在两个基准上}，从记录等权改为\zhmark{专利家族或研究等权，都保留了第一名，却改变了第二个选择。}\zhmark{若只报告第一名，这个变化就会被掩盖。}}{把名额数代入判据就能理解两家实验室的分歧。只选第一名，要比较它和所有其他模型。选两名，要检查所有跨越第二名与第三名之间那条界线的模型对。}
 \end{studyunit}
 
 \begin{studyunit}
-\hl{The middle crossing in Figure}~\ref{fig:path}A \hl{illustrates the reverse. B3 overtook B4, but both remained on the shortlist. At that crossing, only the team with one slot would reconsider its choice.} A screening service processing records in their observed proportions may \hl{favor row weighting.} A program seeking balanced performance across sequence neighborhoods may prefer clusters. \hl{Specify the primary rule before examining the scores.}
-\zhstudyhlboth{图~\ref{fig:path}A 中间的交点展示了相反的情形。B3 超过了 B4，但两者依然都在名单上。跨过这个交点时，如果团队只能选一个模型，就要重新考虑选谁。若筛选服务面对的记录构成与观测到的比例相同，按记录等权可能很合适。若研发项目希望在各个序列邻域都有均衡表现，可能更倾向于按簇等权。应在查看得分之前指定主要规则。}{如果团队有两个名额，在这个交点两侧都可以继续评估 B3 和 B4。沿着整条加权路径走，名单本身还会变两次。}
+\hl{At the middle crossing in Figure}~\ref{fig:path}A\hl{, B3 overtook B4 without changing the shortlist. Only the team with one slot would reconsider its choice. A laboratory expecting the observed mix of records may favor row weighting. One} seeking balanced performance across sequence neighborhoods may prefer \hl{cluster weighting. A different shortlist may be appropriate when the intended screening population changes. Specify the primary weighting rule before examining the scores.}
+\zhstudy[\cutmark{21}]{在图~\ref{fig:path}A \zhmark{中间的交点}，\zhmark{B3 超过了 B4，入选名单却没有变。}\zhmark{这时，只有一个名额的团队需要重新考虑选谁。}\zhmark{若实验室预计待筛选的分子与现有记录的构成相近，可以考虑记录等权。}若希望模型在不同序列邻域都有均衡表现，则可以考虑\zhmark{序列簇等权。}\zhmark{如果计划筛选的分子群体变了，换一份候选名单也可能更合适。}\zhmark{应在查看得分前指定主要加权规则。}}{同一张预测表可以为不同的筛选任务服务。先想清楚下一批要筛哪些分子，再判断哪种权重更有代表性。}
 \end{studyunit}
 
 \begin{studyunit}
 \paragraph[Reweighting and study omission.]{\texorpdfstring{\hl{Reweighting and study omission.}}{Reweighting and study omission.}}
-\hl{A positive selection margin guarantees the same choice only within the specified mixtures. On \mbox{\texttt{siRBench}}, every mixture gave each study some weight. Dropping the largest study widened the winner's lead under record weighting, whereas dropping the smaller \mbox{\texttt{Simone}} study reversed it. Neither omission was a mixture of the original rules. An audit that examined only the largest source would have missed the reversal.}
-\zhstudyhlboth{\textbf{重新加权和逐项剔除研究。}选择裕度为正，只能保证在指定的混合范围内入选结果不变。在 \texttt{siRBench} 上，任何一种混合都给每项研究分配了正权重。去掉最大的研究，第一名在记录等权下的领先幅度扩大了。去掉规模较小的 \texttt{Simone} 研究，第一名却换了。这两种剔除都无法通过混合原有规则来实现。如果审计只检查最大的来源，就会漏掉这次反转。}{要质疑一个关于凸包的结论，反例必须落在这个凸包内。把整项研究的权重设成零已经改变了允许的评分范围，这次翻转与原判据并不矛盾。}
+\hl{On \mbox{\texttt{siRBench}}, every mixture gave each study positive weight, so the guarantee of a stable winner did not cover study omissions. The largest shift in the record-weighted lead came from omitting \mbox{\texttt{Huesken}}, which widened the gap. Omitting \mbox{\texttt{Simone}} produced a smaller shift in the opposite direction, enough to change the winner (Figure}~\ref{fig:study}C\hl{). An audit that examined only the largest source would have missed the reversal.}
+\zhstudy{\textbf{\zhmark{重新加权和逐项剔除研究。}}\zhmark{在 \texttt{siRBench} 上，任何一种混合都给每项研究分配了正权重。}\zhmark{删去整项研究后，就不能保证第一名仍然不变。}\zhmark{按记录等权时，去掉 \texttt{Huesken} 对原第一名领先幅度的影响最大，差距随之拉大。}\zhmark{去掉 \texttt{Simone} 引起的变化较小，却让领先变成了落后}（图~\ref{fig:study}C）。\zhmark{如果只检查最大的来源，就会漏掉这次反转。}}{比较影响大小，要看原第一名的领先幅度变了多少。判断第一名是否易主，则要看这个差值有没有跨过零。}
 \end{studyunit}
 
 \begin{studyunit}
 \paragraph[Leverage and influence.]{\texorpdfstring{\hl{Leverage and influence.}}{Leverage and influence.}}
 \hl{On the patent benchmark, we could flag a potentially influential family even before fitting. Two chemically distinct conjugates contributed to a single record that carried the weight of an entire family. The family size told us how much weight the record carried. Only the observed errors revealed that removing it would move two model contrasts in opposite directions. No weighting scheme can recover the lost ordering of the conjugates. Check the chemical descriptions and the intended unit of evaluation before deciding whether exclusion is justified.} A rank change alone \hl{supplies no reason to discard a record.}
-\zhstudyhlboth{\textbf{杠杆与实际影响。}在专利基准上，拟合前就可以发现一个可能产生较大影响的家族。两种化学结构不同的偶联物汇总为一条记录，独占整个家族的权重。知道家族大小，就能算出这条记录的分量。直到看到实际误差，我们才知道移除它会让两项模型对比朝相反方向移动。任何加权办法都无法恢复合并时丢掉的偶联物活性次序。判断是否有理由排除记录之前，应核查化学描述和预期的评估单位。排名变了，本身不能成为删去记录的理由。}{家族大小揭示的是权重集中在何处。模型误差才说明这些权重对某项比较有多大影响。发现敏感点之后，第一步应当回查原始记录。}
+\zhstudy[\cutmark{22}]{\textbf{\zhmark{杠杆与实际影响。}}\zhmark{在专利基准上，拟合前就可以发现一个可能产生较大影响的家族。}\zhmark{两种化学结构不同的偶联物汇总为一条记录，独占整个家族的权重。}\zhmark{知道家族大小，就能算出这条记录的分量。}\zhmark{直到看到实际误差，我们才知道移除它会让两项模型对比朝相反方向移动。}\zhmark{任何加权办法都无法恢复合并时丢掉的偶联物活性次序。}\zhmark{判断是否有理由排除记录之前，应核查化学描述和预期的评估单位。}排名变了，\zhmark{本身不能成为删去记录的理由。}}{家族大小揭示的是权重集中在何处。模型误差才说明这些权重对某项比较有多大影响。发现敏感点之后，第一步应当回查原始记录。}
 \end{studyunit}
 
 \begin{studyunit}
 \paragraph[What evidence justifies a switch?]{\texorpdfstring{\hl{What evidence justifies a switch?}}{What evidence justifies a switch?}}
-\hl{B3 and B4 exchanged first place without resolving whether either held a material advantage. In the locked analysis, changing from family to row weighting preserved the order of M1 and B4 but weakened the evidence against M1. The row-weighted interval no longer supported a claim of material inferiority. Keeping the locked record alongside the retrospective analysis also shows which decisions depended on the evaluation pipeline. Reproducing the original scores would have left the representation errors in place.}
-\zhstudyhlboth{\textbf{什么证据足以支持更换模型？}B3 和 B4 虽然互换了第一名，但谁具有实质性优势仍无定论。在锁定分析中，从家族等权改为记录等权，M1 与 B4 的次序保持不变，但对 M1 不利的证据减弱了。记录等权的区间已不足以支持实质性劣势的判断。并列保留锁定结果与回顾性分析，还能看出哪些判决依赖评估流程。即使重现了原始得分，表示错误依旧存在。}{重跑相同程序、对固定预测改变权重，以及修订表示后重建评估流程，是三种不同的检查。能重复算出原来的数字，无法单独证明输入表示正确。}
+\hl{B3 and B4 exchanged first place without resolving whether either held a material advantage.} In the locked \hl{analysis, changing from family to row weighting preserved the order of M1 and B4 but weakened the evidence against M1. The row-weighted interval no longer supported a claim of material inferiority. Keeping the locked record alongside the retrospective analysis also shows which decisions depended on the evaluation pipeline. Reproducing} the original \hl{scores would have left the representation errors in place.}
+\zhstudy{\textbf{\zhmark{什么证据足以支持更换模型？}}\zhmark{B3 和 B4 虽然互换了第一名，但谁具有实质性优势仍无定论。}在锁定\zhmark{分析中，从家族等权改为记录等权，M1 与 B4 的次序保持不变，但对 M1 不利的证据减弱了。}\zhmark{记录等权的区间已不足以支持实质性劣势的判断。}\zhmark{并列保留锁定结果与回顾性分析，还能看出哪些判决依赖评估流程。}\zhmark{即使重现了}原始\zhmark{得分，表示错误依旧存在。}}{重跑相同程序、对固定预测改变权重，以及修订表示后重建评估流程，是三种不同的检查。能重复算出原来的数字，无法单独证明输入表示正确。}
 \end{studyunit}
 
 \begin{studyunit}
 \paragraph[Applying the protocol.]{\texorpdfstring{\hl{Applying the protocol.}}{Applying the protocol.}}
 The open-source \texttt{bench-audit} tool is available on PyPI as \texttt{benchlint}. Before fitting, use \texttt{design} to check source--dose connectivity, \texttt{contract} to flag out-of-range values and shared items, and \texttt{leverage} to quantify each group's weight. After fitting, match test identifiers and outcomes across runs. Use \texttt{bench-audit rankings} to compare rankings and identify the groups whose omission most affects pairwise differences in group-averaged MAE. We \hl{computed \mbox{$\gamma(S)$} separately from the resulting scores (Supplementary Notes~S3 and S6.2).}
-\zhstudyhlboth{\textbf{如何使用这套协议。}开源工具 \texttt{bench-audit} 在 PyPI 上的发行名是 \texttt{benchlint}。拟合前，用 \texttt{design} 检查来源与剂量的连通性，用 \texttt{contract} 标出越界值和共享项，用 \texttt{leverage} 量化各组的权重。拟合后，对齐各次运行的测试记录标识和结局。用 \texttt{bench-audit rankings} 比较排名，再看逐组剔除时，去掉哪一组对两个模型之间的组平均 MAE 差值影响最大。我们根据所得分数另行计算了 $\gamma(S)$（补充说明 S3 和 S6.2）。}{安装时用发行名，运行时用命令名。各规则下的评分和排序由工具提供。要算某份拟选名单的最小裕度，还要固定这份名单，逐条规则比较入选者和落选者。}
+\zhstudy[\cutmark{23}]{\textbf{\zhmark{如何使用这套协议。}}开源工具 \texttt{bench-audit} 在 PyPI 上的发行名是 \texttt{benchlint}。拟合前，用 \texttt{design} 检查来源与剂量的连通性，用 \texttt{contract} 标出越界值和共享项，用 \texttt{leverage} 量化各组的权重。拟合后，对齐各次运行的测试记录标识和结局。用 \texttt{bench-audit rankings} 比较排名，再看逐组剔除时，去掉哪一组对两个模型之间的组平均 MAE 差值影响最大。我们\zhmark{根据所得分数另行计算了 $\gamma(S)$（补充说明 S3 和 S6.2）。}}{安装时用发行名，运行时用命令名。各规则下的评分和排序由工具提供。要算某份拟选名单的最小裕度，还要固定这份名单，逐条规则比较入选者和落选者。}
 \end{studyunit}
 
 \begin{studyunit}
 \paragraph{Scope.}
-\hl{In the historical analysis, we assessed computational reproducibility by rerunning three models and comparing aggregate errors. To examine one aspect of replicability, we asked whether the same} decision pattern recurred with \hl{different predictors on a second benchmark.} Reweighting and group omission tested robustness within each panel. \hl{Our study covers compact predictors in a single domain. Pretraining overlap and input requirements complicate comparisons with larger models such as OligoFormer}~\cite{bai2024oligoformer,tzimotoudis2026sirbench}\hl{. These audits cannot establish performance in a new assay or exclude overlap outside the declared sequence rule. Our retrospective analysis leaves open whether preregistering the checks helps teams allocate experimental resources.}
-\zhstudyhlboth{\textbf{适用范围。}我们在历史比较中重跑三个模型并比较汇总误差，评估计算可重复性。我们还从一个角度考察了可复制性。在另一个基准上换用不同的预测器，同一种决策现象还会出现吗？重新加权和逐组剔除用于考察各面板内的稳健性。本研究涉及一个领域中的紧凑型预测器。预训练数据重叠和输入要求使得与 OligoFormer 等较大模型的比较更复杂。这些审计无法确立新测定体系中的表现，也无法排除既定序列规则以外的重叠。预先注册这些检查能否帮助团队分配实验资源，回顾性分析尚不能回答。}{两个基准重现的是第一名稳定而第二名变化这一现象。研究没有把同一个重建模型带到新测定体系验证，也没有前瞻性地测量节约了多少实验资源。}
+\hl{In the historical analysis, we} assessed computational reproducibility \hl{by rerunning three models and comparing aggregate errors. To examine one aspect of replicability, we asked whether the same} decision pattern recurred with \hl{different predictors on a second benchmark.} Reweighting and group omission tested robustness within each panel. \hl{Our study covers compact predictors in a single domain. Pretraining overlap and input requirements complicate comparisons with larger models such as OligoFormer}~\cite{bai2024oligoformer,tzimotoudis2026sirbench}\hl{. These audits cannot establish performance} in a new \hl{assay or exclude overlap outside the declared sequence rule. Our retrospective analysis leaves open whether preregistering the} checks helps teams \hl{allocate experimental resources.}
+\zhstudy[\cutmark{24}]{\textbf{适用范围。}\zhmark{我们在历史比较中重跑三个模型并比较汇总误差}，评估计算可重复性。\zhmark{我们还从一个角度考察了可复制性。}\zhmark{在另一个基准上换用不同的预测器}，同一种决策现象还会出现吗？重新加权和逐组剔除用于考察各面板内的稳健性。\zhmark{本研究涉及一个领域中的紧凑型预测器。}\zhmark{预训练数据重叠和输入要求使得与 OligoFormer 等较大模型的比较更复杂。}\zhmark{这些审计无法确立}新\zhmark{测定体系中的表现，也无法排除既定序列规则以外的重叠。}\zhmark{预先注册这些检查}能否帮助团队\zhmark{分配实验资源，回顾性分析尚不能回答。}}{两个基准重现的是第一名稳定而第二名变化这一现象。研究没有把同一个重建模型带到新测定体系验证，也没有前瞻性地测量节约了多少实验资源。}
 \end{studyunit}
 
 \begin{studyunit}
 \section{Conclusion}
-\hl{A recommendation to evaluate one predictor can survive a change in weighting that alters a two-model shortlist. For each proposed selection, report the competing models, the number of places available and the scoring rules. Give the minimum selection margin, identify} groups whose omission changes the \hl{choice and assess} the evidence for a material advantage separately.
-\zhstudyhlboth{重新加权可能改变两席候选名单，却不影响只推荐一个预测器的决定。对每一项拟议选择，应报告参评模型、可用名额和评分规则，给出最小选择裕度，指出略去哪些组会改变选择，并单独评估支持实质性优势的证据。}{复核一项推荐时，先固定参评集合和名额，再检查哪些权重与哪些观测会改变决定。最后还要问，误差优势是否大到足以支持更换模型。}
+\hl{A recommendation to evaluate one predictor can survive a change in weighting that alters a two-model shortlist.} For each proposed \hl{selection, report the competing models, the number of places available and the scoring rules. Give} the minimum selection \hl{margin, identify} groups whose omission changes the \hl{choice and assess} the evidence for a material advantage separately.
+\zhstudy[\cutmark{25}]{\zhmark{重新加权可能改变两席候选名单，却不影响只推荐一个预测器的决定。}对每一项拟议\zhmark{选择，应报告参评模型、可用名额和评分规则}，\zhmark{给出}最小选择\zhmark{裕度，指出}略去哪些组会改变\zhmark{选择，并单独评估}支持实质性优势的证据。}{复核一项推荐时，先固定参评集合和名额，再检查哪些权重与哪些观测会改变决定。最后还要问，误差优势是否大到足以支持更换模型。}
 \end{studyunit}
 \newpage
 
@@ -1916,6 +1914,38 @@ The public numerical extract includes seed-level mean errors for three weighting
 
 \bibliographystyle{unsrtnat}
 \bibliography{references}
+
+% Bilingual reading index. Excerpts are from v9, before the present revisions.
+\begingroup
+\setlength{\parskip}{1.1em}
+\cutpage{1}
+\oldpassage{01}{Even when these problems are addressed, changing the weight assigned to each observation can change which models advance.}{即便解决了上述问题，改变赋予每条观测的权重，依然可能改变最终晋级的模型。}
+\oldpassage{02}{These observations suggest that an audit should begin by asking which comparison the intended use requires.}{这些观察表明，审计应当从明确预期用途所需的比较对象开始。}
+\oldpassage{03}{The relevant comparisons are the ones that cross its selection boundary.}{真正相关的比较，是那些跨越其选择边界的成对比较。}
+\oldpassage{04}{Connectivity alone does not tell us whether the additive model can be checked.}{仅靠连通性并不能说明可加模型本身是否可检验。}
+\oldpassage{05}{The first identity explains why the contrast moves.}{第一式解释了对比为何移动}
+\oldpassage{06}{We round crossing percentages for display.}{展示时对交叉点百分比按所示精度四舍五入。}
+\oldpassage{07}{Conversely, the point estimate can clear the tolerance while its interval still includes zero. We use the selection margin to identify stable selections and the interval to qualify claims about an advantage.}{反之，点估计可能越过容差，但其区间仍包含零。我们用选择裕度识别稳定候选，用置信区间限定关于优势的论断。}
+\oldpassage{08}{They do not estimate performance after training without that study.}{并不估计去掉该研究后重新训练的模型性能。}
+\oldpassage{09}{Under additivity, the single bridge allowed comparisons across the original groups.}{在可加性下，单桥允许跨原分量比较}
+\oldpassage{10}{A team choosing one model would have made the same selection under either rule. A team choosing two would already have replaced one candidate.}{只选一个模型的团队在两条规则下会做出相同选择，而选两个模型的团队则已替换了一名候选者。}
+\oldpassage{11}{The shift also has a direct explanation.}{该偏移也有直接的代数解释}
+\oldpassage{12}{A laboratory with two evaluation slots can therefore ignore that particular crossing even though it determines the recommendation for a laboratory with one slot (Supplementary Note~S6.2).}{因此拥有两个槽位的实验室可以忽略它，尽管它决定了单槽位实验室的推荐（附录 S6.2）。}
+\oldpassage{13}{Family size alone would have flagged this record for inspection before fitting, but it could not have predicted which model would benefit from its removal.}{仅凭家族规模可在训练前标记该记录供核查，却无法预判移除后哪个模型受益。}
+\cutpage{2}
+\oldpassage{14}{Was the choice sensitive only to this family?}{选择是否仅对该家族敏感？}
+\oldpassage{15}{The data supported a lower mean error for B3 on this panel while leaving the size of its advantage uncertain relative to the specified tolerance.}{数据支持 B3 在该面板上具有更低平均误差，但相对规定容差而言，其优势大小仍不确定。}
+\oldpassage{16}{Do the original family-weighted decisions survive the full rebuild? Both original contrasts compared M1 with an alternative, B4 or M3.}{原初等家族判决能否在全面重建后存活？两项原始对比均将 M1 与替代模型（B4 或 M3）比较}
+\oldpassage{17}{The historical decisions stand for the original pipeline. The comparison cannot attribute the change to any one repair or establish an inherent disadvantage of the graph architecture.}{历史判决仅代表原始管线；该比较无法将变化归因于某一项单一修复，也无法确立图神经网络架构存在固有劣势。}
+\oldpassage{18}{Equal study weights therefore substantially changed the contribution of the largest source.}{因此等研究权重显著改变了最大来源的贡献。}
+\oldpassage{19}{How much room did the winner have?}{冠军拥有多大安全裕度？}
+\oldpassage{20}{This common finding concerns the decision being made. The predictors, assays and grouping units differed between benchmarks.}{这一共同发现关乎所做决策本身，尽管两个基准的预测器、实验体系与分组单位各不相同。}
+\oldpassage{21}{If several uses matter, name the models whose inclusion depends on that choice.}{若多种用途均重要，则应指名哪些模型的入选取决于该选择。}
+\oldpassage{22}{Report sensitivity to omitting that family from scoring alongside the full result.}{应将剔除该家族评分的敏感性结果与全量结果并列报告}
+\oldpassage{23}{We counted each reversing pair once across the three MAE rankings returned by the Python interface (Supplementary Note~S3). A future release could report $\gamma(S)$ for a proposed shortlist and flag groups whose omission changes its membership.}{我们在 Python 接口返回的三种 MAE 排名中对每对反转模型仅计数一次（附录 S3）。未来版本可扩展为直接输出拟选候选集的 $\gamma(S)$，并标出剔除后会改变其成员的分组。}
+\oldpassage{24}{We did not assess whether a large pretrained model would retain a wide lead.}{未评估大型预训练模型是否能保持大幅领先}
+\oldpassage{25}{On the rebuilt siRNA panel, B4 ranked first across all mixtures of record and family weighting. With two evaluation slots, a team would pair B4 with B3 under record weighting and with M3 under family weighting. On \texttt{siRBench}, the winner's smallest lead across mixtures of the three weighting rules was about 0.06 percentage points, yet omitting the Simone study from scoring reversed the record-weighted choice.}{在重建的 siRNA 面板上，B4 在记录与家族权重的全部混合下均排名第一；在两个评估槽位下，团队在记录权重下会将 B4 与 B3 配对，而在家族权重下则会与 M3 配对。在 \texttt{siRBench} 上，冠军在三种加权规则全部混合下的最小领先约为 0.06 个百分点，但从评分中剔除 \texttt{Simone} 研究即翻转了记录加权选择。}
+\endgroup
 
 \ifPDFTeX\clearpage\end{CJK*}\fi
 \end{document}

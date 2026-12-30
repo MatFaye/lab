@@ -260,7 +260,7 @@ We used the patent data to assess connectivity and redundancy. To test additivit
 \[
   F_W = \frac{SS_{\mathrm{lack}}/q}{SS_{\mathrm{pure}}/(N-E)} \sim F_{q,\,N-E}.
 \]
-The additive fit leaves $q$ degrees of freedom for lack of fit. Replication supplies $N-E$ for pure error. With independent Gaussian errors of common variance and a shared mean within each cell, the two residual components are orthogonal and hence independent. The exact test requires $q\ge 1$ and $N>E$. An interaction confined to bridges leaves its null distribution unchanged (proofs in Supplementary Note~S2, simulations in Note~S4).
+The additive fit leaves $q$ degrees of freedom for lack of fit. Replication supplies $N-E$ for pure error. With independent Gaussian errors of common variance and a shared mean within each cell, the two residual components are orthogonal and hence independent. The exact test requires $q\ge 1$ and $N>E$. An interaction confined to bridges leaves the null distribution of $F_W$ unchanged (proofs in Supplementary Note~S2, simulations in Note~S4). A single bridge can make a source contrast estimable, but even with replication this test needs a second path to detect an interaction confined to that cell (Figure~\ref{fig:framework}B).
 
 \paragraph{Step 2. Audit records before grouping.}
 Even an estimable comparison depends on what counts as a distinct observation. Check the label range and dose units, then inspect records that become indistinguishable after parsing. For prediction, we required positive molar doses and excluded inhibition values outside $[0,100]$, including mildly negative readings that may reflect assay variability (Supplementary Note~S4.2). In the locked analysis, our parser shifted base positions near an abasic site and truncation displaced cross-strand edges. We revised base extraction and antiparallel alignment.
@@ -302,7 +302,7 @@ A pairwise gap is affine in $\lambda$. Its sign is strictly preserved on the clo
 \[
   \gamma(S) = \min_{w\in\mathcal W}\left[\min_{j\notin S} L_j(w) - \max_{i\in S} L_i(w)\right].
 \]
-The convex hull $\operatorname{conv}(\mathcal W)$ consists of all mixtures of the specified rules. The minimum signed gap for $S$ over this hull is exactly $\gamma(S)$. Thus, $S$ remains uniquely selected throughout the hull if and only if $\gamma(S)>0$. Zero marks a tie at the cutoff under at least one rule. A negative value means an excluded model beats a selected one under at least one rule.}}
+The convex hull $\operatorname{conv}(\mathcal W)$ consists of all mixtures of the specified rules. The minimum signed gap for $S$ over this hull is exactly $\gamma(S)$. Thus, $S$ remains uniquely selected throughout the hull if and only if $\gamma(S)>0$. A positive margin means that under every such mixture, even the weakest shortlisted model beats the strongest excluded one. Zero marks a tie at the cutoff under at least one rule. A negative value means an excluded model beats a selected one under at least one rule.}}
 \medskip
 
 To see why checking $\mathcal W$ suffices, fix a selected model and an excluded rival. Under any mixture, the rival's MAE minus the selected model's MAE is a weighted average of their gaps under the specified rules. It cannot fall below the smallest of those gaps. This holds for every such pair, and each specified rule itself belongs to the hull. The closest rival may change along the way (Supplementary Note~S6.2). A single winner must beat every rival. A strict full ranking requires every pair to retain its order.
@@ -325,7 +325,7 @@ Even a family with high weight per record may have little influence if its contr
 \paragraph{Evidence for a material advantage.}
 A model can lead under every weighting by a very small amount. The selection margin $\gamma(S)$ measures the smallest gap at the cutoff. It does not quantify uncertainty or tell us how large an advantage would justify switching models. The criterion applies to unrounded MAEs. Medians and refitted models require separate checks.
 
-\newpage
+
 The historical SAP specified two family-weighted comparisons and an operational tolerance of $\delta_0=0.50$ pp for model selection. We retained this tolerance to interpret the rebuilt results. It has no presumed clinical significance. For a difference in MAE (first model minus second), an interval entirely below $-0.50$ pp supports a material advantage for the first model. An interval entirely above $+0.50$ pp supports a material disadvantage. An interval strictly inside the band supports practical equivalence. Otherwise the decision is inconclusive.
 
 We report two-sided marginal $97.5\%$ paired $t_8$ intervals assuming the nine paired seed differences are independent and identically distributed Gaussian variables. The Bonferroni guarantee of at least $95\%$ joint coverage applies only to the two original prespecified comparisons. All comparisons on the rebuilt panel are exploratory. We chose B3 versus B4 after examining the rankings. Intervals describe training variation conditional on the observed benchmark and splits. They do not account for sampling new families or selecting a contrast after inspection, and they give no simultaneous coverage guarantee across weights.
@@ -341,11 +341,11 @@ We then omitted each study in turn, retaining the predictions and renormalizing 
 
 \subsection{Comparability of patents and isolation of test records}
 
-For seven of the 13 targets in \texttt{CMsiRNAdb}, the observed doses left some pairs of patents without a connecting path. For \texttt{PNPLA3}, 30 observed cells across eight patents and 16 dose conditions formed two components with eight independent cycles. Restricting the graph to molar doses left four patents, nine conditions and 15 cells. The remaining patents were already connected. The restriction removed the entire second component and reduced the cycle rank to three (Figure~\ref{fig:framework}A).
+When we included all reported doses, the patent--dose graph was disconnected for seven of the 13 targets in \texttt{CMsiRNAdb}. For \texttt{PNPLA3}, 30 observed cells across eight patents and 16 dose conditions formed two components with eight independent cycles. Restricting the graph to molar doses left four patents, nine conditions and 15 cells. The remaining patents were already connected. The restriction removed the entire second component and reduced the cycle rank to three (Figure~\ref{fig:framework}A).
 
 We simulated additional measurements to connect the two groups while retaining all eight patents. On the original graph, allocating 18 observations to one bridging cell connected both components while leaving the cycle rank at eight. Splitting the same budget across two links raised it to nine. Mean leverage across the added cells fell from $1.0000$ to $0.5540$ (Supplementary Table~\ref{tab:pnpla3}). The additional cycle allowed a check of agreement between routes (Figure~\ref{fig:framework}B).
 
-These simulations concerned a single target. The prediction analysis used only observed records pooled across targets. The rebuilt panel contained 31,139 records in 48 inferred patent families and 1,189 duplex sequence clusters. The recorded purge removed 34,685 development row--fold positions, the minimum under the declared partition and component rule. The execution report showed no remaining 15-mer overlap between retained development and outer test records. From the archived outer assignments we independently verified family isolation and recovered the same minimum deletion count. The original inner memberships were not archived. Deterministic reconstruction of all 45 fold--seed splits yielded zero cluster overlap between fitting and validation sets (Supplementary Note~S6.3).
+The simulations concerned \texttt{PNPLA3} alone. Within a target, the additive model cannot estimate differences in patent effects across disconnected components. We needed no such contrast to measure prediction error on the observed records pooled across targets in Step 3. The rebuilt panel contained 31,139 records in 48 inferred patent families and 1,189 duplex sequence clusters. The recorded purge removed 34,685 development row--fold positions, the minimum under the declared partition and component rule. The execution report showed no remaining 15-mer overlap between retained development and outer test records. From the archived outer assignments we independently verified family isolation and recovered the same minimum deletion count. The original inner memberships were not archived. Deterministic reconstruction of all 45 fold--seed splits yielded zero cluster overlap between fitting and validation sets (Supplementary Note~S6.3).
 
 \subsection{The shortlist changed before the winner}\label{sec:shortlist}
 
@@ -359,7 +359,7 @@ Switching from family to cluster weighting changed the winner (Figure~\ref{fig:p
 
 The first change in the two-model shortlist came earlier, at about $8.2\%$, when B3 overtook M3. At $15\%$, for example, B4 still led but the shortlist already contained B3. At about $79.8\%$, M1 replaced B4 in the top two. These rounded percentages describe how we weighted the score. They do not estimate the prevalence of any biological subgroup. Of six pairwise crossings, only three affected the winner or the top two (Supplementary Note~S6.2). At the middle of these three crossings, the winner changed but the shortlist stayed the same.
 
-Despite the change in winner, the evidence for a material advantage of B3 or B4 remained inconclusive under all three rules (Figure~\ref{fig:path}B). To examine the role of individual families, we returned to equal family weights and omitted one family at a time from scoring (Figure~\ref{fig:path}C).
+To examine how individual families contributed to the B3 minus B4 contrast (Figure~\ref{fig:path}B), we returned to equal family weights and omitted one family at a time from scoring (Figure~\ref{fig:path}C).
 
 \begin{figure}[!ht]
 \centering
@@ -464,9 +464,9 @@ Across the 48 omissions from Equal-Family scoring, the shortlist changed in $8/4
 \newpage
 \subsection{Why rank and statistical evidence can diverge}
 
-Under cluster weighting, B3 ranked first. The interval for B3 minus B4 excluded zero but crossed $-0.50$ pp (Figure~\ref{fig:path}B). B3's advantage could therefore fall short of the tolerance.
+B3 and B4 switched order, but the evidence for a material advantage remained inconclusive under all three rules. The cluster-weighted interval for B3 minus B4 excluded zero but crossed $-0.50$ pp (Figure~\ref{fig:path}B).
 
-The locked analysis showed the converse. M1 remained behind B4 as we moved from family to row weighting, but the difference shrank from $+1.136$ to $+0.155$ pp. The row-weighted interval spanned zero. The order survived while support for material inferiority disappeared.
+Rescoring the locked predictions changed the decision even though M1 still trailed B4. The family-weighted gap was $+1.136$ pp, with the entire interval above $+0.50$ pp. Under row weighting the gap fell to $+0.155$ pp and the interval crossed both tolerance limits (Supplementary Note~S5.3).
 
 Neither original family-weighted decision survived the rebuild (Table~\ref{tab:decisions}). Both intervals had been above $+0.50$ pp. Both now spanned zero and $+0.50$ pp, so the comparisons were inconclusive. Neither established equivalence. The joint rebuild precludes attributing the change to any one repair.
 
@@ -602,10 +602,10 @@ The reversal came from a smaller study. Omitting the largest study, \texttt{Hues
 \paragraph{When do benchmark rankings survive scrutiny?}
 With fixed predictions, a shortlist remains the unique choice across all mixtures of the specified MAE weights exactly when each selected model beats every excluded rival under each rule. The boundary depends on how many models can advance. On both benchmarks, moving from equal record weights to equal family or study weights preserved the winner and changed the second choice. Reporting only the winner would have hidden that change.
 
-The middle crossing in Figure~\ref{fig:path}A illustrates the reverse. B3 overtook B4, but both remained on the shortlist. At that crossing, only the team with one slot would reconsider its choice. A screening service processing records in their observed proportions may favor row weighting. A program seeking balanced performance across sequence neighborhoods may prefer clusters. Specify the primary rule before examining the scores.
+At the middle crossing in Figure~\ref{fig:path}A, B3 overtook B4 without changing the shortlist. Only the team with one slot would reconsider its choice. A laboratory expecting the observed mix of records may favor row weighting. One seeking balanced performance across sequence neighborhoods may prefer cluster weighting. A different shortlist may be appropriate when the intended screening population changes. Specify the primary weighting rule before examining the scores.
 
 \paragraph{Reweighting and study omission.}
-A positive selection margin guarantees the same choice only within the specified mixtures. On \texttt{siRBench}, every mixture gave each study some weight. Dropping the largest study widened the winner's lead under record weighting, whereas dropping the smaller \texttt{Simone} study reversed it. Neither omission was a mixture of the original rules. An audit that examined only the largest source would have missed the reversal.
+On \texttt{siRBench}, every mixture gave each study positive weight, so the guarantee of a stable winner did not cover study omissions. The largest shift in the record-weighted lead came from omitting \texttt{Huesken}, which widened the gap. Omitting \texttt{Simone} produced a smaller shift in the opposite direction, enough to change the winner (Figure~\ref{fig:study}C). An audit that examined only the largest source would have missed the reversal.
 
 \paragraph{Leverage and influence.}
 On the patent benchmark, we could flag a potentially influential family even before fitting. Two chemically distinct conjugates contributed to a single record that carried the weight of an entire family. The family size told us how much weight the record carried. Only the observed errors revealed that removing it would move two model contrasts in opposite directions. No weighting scheme can recover the lost ordering of the conjugates. Check the chemical descriptions and the intended unit of evaluation before deciding whether exclusion is justified. A rank change alone supplies no reason to discard a record.
