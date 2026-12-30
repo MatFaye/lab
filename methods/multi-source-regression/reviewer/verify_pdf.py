@@ -33,7 +33,7 @@ from tempfile import TemporaryDirectory
 ROOT = Path(__file__).resolve().parents[1]
 SOURCE = ROOT / "manuscript"
 RELEASE = SOURCE / "When_Do_Benchmark_Rankings_Survive_Scrutiny_v8_FINAL.pdf"
-DIGEST = "d5b67b24af2ec700ad577dddb942f7674af7ae3c3c94d9c5d7d32567269b84bd"
+DIGEST = "6b3ad1d988e1465b2d5c03181d4f412b11bb8e6586d9f91d36e3485a8b8b820c"
 V120 = ROOT / "stage5_eval" / "v120_out" / "v120_cpu_diagnostics_and_a2.json"
 GRAPHS = ROOT / "stage5_eval" / "cmsirnadb_13genes_cycle_rank.csv"
 FTEST = ROOT / "stage5_eval" / "v120_out" / "pnpla3_ftest_rejection_rates.json"
