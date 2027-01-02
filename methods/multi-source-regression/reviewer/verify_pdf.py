@@ -1,4 +1,4 @@
-"""Verify the pinned PDF, its vector figures, a clean rebuild and the v8 claims.
+"""Verify the pinned PDF, its vector figures, a clean rebuild and the preprint claims.
 
 Run python reviewer/verify_pdf.py from multi-source-regression/. An optional
 --pdf FILE checks an additional copy against the archived release digest.
@@ -6,7 +6,7 @@ Needs Poppler (pdfimages, pdffonts, pdfinfo, pdftotext), pdflatex and bibtex.
 Only the temporary build directory receives TeX output.
 
 Checks, in order:
-  1. The release PDF matches its pinned SHA-256.
+  1. The posted PDF and frozen v10.2 English draft match their pinned SHA-256.
   2. Figures S2-S6 are vector PDFs (no raster images) with every font embedded;
      Figures 1, 2, 3 and S1 are native TikZ inside main.tex.
   3. Selected numerical claims in main.tex are recomputed from archived JSON/CSV
@@ -32,8 +32,10 @@ from tempfile import TemporaryDirectory
 
 ROOT = Path(__file__).resolve().parents[1]
 SOURCE = ROOT / "manuscript"
-RELEASE = SOURCE / "When_Do_Benchmark_Rankings_Survive_Scrutiny_v8_FINAL.pdf"
-DIGEST = "42956a57120c791426e27efe3bfbf3b77947dd51b3649e2df4e03272858c5ea2"
+RELEASE = SOURCE / "When_Do_Benchmark_Rankings_Survive_Scrutiny_bioRxiv_v1.pdf"
+DIGEST = "c47da3466da0296c8cd32036f3615385d1b8a2a44a0f5b8376ea1a8ba28b0b0f"
+FROZEN_DRAFT = SOURCE / "When_Do_Benchmark_Rankings_Survive_Scrutiny_v10.2_EN.pdf"
+FROZEN_DIGEST = "42956a57120c791426e27efe3bfbf3b77947dd51b3649e2df4e03272858c5ea2"
 V120 = ROOT / "stage5_eval" / "v120_out" / "v120_cpu_diagnostics_and_a2.json"
 GRAPHS = ROOT / "stage5_eval" / "cmsirnadb_13genes_cycle_rank.csv"
 FTEST = ROOT / "stage5_eval" / "v120_out" / "pnpla3_ftest_rejection_rates.json"
@@ -394,10 +396,14 @@ def main():
     parser = argparse.ArgumentParser(description=__doc__,
                                      formatter_class=argparse.RawDescriptionHelpFormatter)
     parser.add_argument("--pdf", type=Path, help="Additional copy of the released PDF")
+    parser.add_argument("--artifacts-only", action="store_true", help="Check pinned PDFs, vector figures and numerical claims without rebuilding TeX")
     args = parser.parse_args()
-    for pdf in [RELEASE] + ([args.pdf.resolve()] if args.pdf else []):
+    checks = [(RELEASE, DIGEST), (FROZEN_DRAFT, FROZEN_DIGEST)]
+    if args.pdf:
+        checks.append((args.pdf.resolve(), DIGEST))
+    for pdf, expected_digest in checks:
         digest = sha256(pdf.read_bytes()).hexdigest()
-        if digest != DIGEST:
+        if digest != expected_digest:
             raise SystemExit(f"Release SHA-256 mismatch for {pdf.name} ({digest})")
         print(f"release {pdf.name}  SHA-256 {digest}")
 
@@ -414,7 +420,16 @@ def main():
     if len(figures_main) != 3 or any(r"\textbf{Alt text:}" not in fig for fig in figures_main):
         raise SystemExit("Each main figure requires a text alternative")
 
-    with TemporaryDirectory(prefix="verify-v8-") as directory:
+    for paper in (RELEASE, FROZEN_DRAFT):
+        if raster_images(SOURCE, paper):
+            raise SystemExit(f"{paper.name} embeds raster images; expected vector content")
+        if not re.search(r"Pages:\s+43\b", run(SOURCE, "pdfinfo", paper)):
+            raise SystemExit(f"Expected 43 pages in {paper.name}")
+    if args.artifacts_only:
+        print("PASS artifact digests, 43 pages, vector figures and numerical claims; TeX rebuild not run.")
+        return
+
+    with TemporaryDirectory(prefix="verify-preprint-") as directory:
         work = Path(directory)
         for path in [SOURCE / "main.tex", SOURCE / "references.bib", *figures]:
             copyfile(path, work / path.name)
@@ -451,13 +466,22 @@ def main():
         pages = [re.search(r"Pages:\s+(\d+)", run(work, "pdfinfo", pdf))[1] for pdf in (RELEASE, build)]
         if pages[0] != pages[1]:
             raise SystemExit(f"Page count differs: release {pages[0]}, rebuild {pages[1]}")
-        # Use layout-preserving extraction so Poppler column/table ordering is deterministic.
-        texts = [run(work, "pdftotext", "-layout", "-enc", "UTF-8", pdf, "-") for pdf in (RELEASE, build)]
-        if not texts[0].strip() or texts[0].split() != texts[1].split():
-            raise SystemExit("Extracted text differs between release and clean build")
-        mode = "byte-for-byte" if texts[0] == texts[1] else "after whitespace normalization"
+        # The posted PDF has a bioRxiv DOI/license stamp at y=4--31 pt on every
+        # A4 page; manuscript text starts below 45 pt. Crop the same band from
+        # both PDFs. Require exact nonempty token order per page; Poppler's
+        # raw order can resolve a layout-order ambiguity (e.g. a formula).
+        text_by_mode = {}
+        for mode in ("-layout", "-raw"):
+            text_by_mode[mode] = [run(work, "pdftotext", mode, "-r", "72",
+                "-x", "0", "-y", "45", "-W", "596", "-H", "797", "-enc", "UTF-8", pdf, "-").split("\f")
+                for pdf in (RELEASE, build)]
+        for i in range(int(pages[0])):
+            matches = [a[i].split() == b[i].split() and bool(a[i].split())
+                       for a, b in text_by_mode.values()]
+            if not any(matches):
+                raise SystemExit(f"Extracted manuscript body differs on page {i+1}")
         print(f"build   0 errors, 0 warnings, 0 overfull boxes, 0 undefined references, {pages[0]} pages")
-        print(f"PASS  Extracted text matches {mode}; release and rebuild are vector-only.")
+        print("PASS  Extracted manuscript-body token order matches on every page; release and rebuild are vector-only.")
 
 
 if __name__ == "__main__":

@@ -1,6 +1,6 @@
-# Reproducing the v8 working manuscript
+# Reproducing the bioRxiv v1 preprint (manuscript v10.2)
 
-The submitted internal manuscript revision v10.2 is now public as [bioRxiv v1](https://www.biorxiv.org/content/10.64898/2026.12.30.777652v1) (posted December 31, 2026, [DOI](https://doi.org/10.64898/2026.12.30.777652); not peer reviewed). This guide preserves **v8** table/figure mappings and verification of the historical [v8 PDF](manuscript/When_Do_Benchmark_Rankings_Survive_Scrutiny_v8_FINAL.pdf), not verification of the posted v1 PDF. The figures, tables and notebooks cover different analyses. The [v1.2.2 Zenodo archive](https://doi.org/10.5281/zenodo.25652557) preserves the original release. Record the Git commit for the working revision and subsequent analyses.
+The submitted internal manuscript revision v10.2 is now public as [bioRxiv v1](https://www.biorxiv.org/content/10.64898/2026.12.30.777652v1) (posted December 31, 2026, [DOI](https://doi.org/10.64898/2026.12.30.777652); not peer reviewed). The repository includes the [official posted PDF](manuscript/When_Do_Benchmark_Rankings_Survive_Scrutiny_bioRxiv_v1.pdf) and the [frozen v10.2 English draft](manuscript/When_Do_Benchmark_Rankings_Survive_Scrutiny_v10.2_EN.pdf). The latter was previously misnamed v8_FINAL.pdf. Published and draft files have separate digests; the draft differs in the title-page date line and biographical notes. See [version provenance](manuscript/VERSION.md). The figures, tables and notebooks cover different analyses. The [v1.2.2 Zenodo archive](https://doi.org/10.5281/zenodo.25652557) preserves the original release. Record the Git commit for the working revision and subsequent analyses.
 
 | Manuscript result | Public verification inputs |
 |---|---|
@@ -41,7 +41,7 @@ The four `make all` targets run on CPU.
 1. `make verify` checks the Arm C summary and runs [`verify_tables.py --strict`](reviewer/verify_tables.py) on 879 historical entries. The 78 checks in Table S15 cover absolute errors for the three training arms. Strict mode also checks two ordered digests for 270 Original/Matched neural fold files and compares their test indices with the Purged folds.
 2. `make test` runs 315 tests across `sap_evaluator` (200), `tabular-audit` (63) and `sirna-audit` (52).
 3. `make replay-oof` checks 450 cells and reproduces the two locked Track 1 contrasts and intervals at printed precision.
-4. `make verify-pdf` runs [`verify_pdf.py`](reviewer/verify_pdf.py) to check the v8 PDF digest, embedded fonts, vector figures and selected claims including Tables 1 and S21. It compares the text of the pinned PDF and a clean `pdflatex`/`bibtex` rebuild with `pdftotext -layout`.
+4. `make verify-pdf` runs [`verify_pdf.py`](reviewer/verify_pdf.py) to check both pinned PDF digests, embedded figure fonts, vector figures and selected claims including Tables 1 and S21. It compares the page-by-page extracted manuscript body (excluding only the bioRxiv header band) with a clean `pdflatex`/`bibtex` rebuild. `python methods/multi-source-regression/reviewer/verify_pdf.py --artifacts-only` checks the pinned artifacts and numerical claims without compiling TeX; it does not certify a clean rebuild.
 
 Figures 1 and 2 and Figure S1 use native TikZ. `make all` reads the five archived vector PDFs. To regenerate Figures S2–S6, install matplotlib and run `make figures` in a scratch checkout. The original filenames retain their old figure numbers. For example, `fig6_eb_specification_curve.pdf` supplies Figure S2.
 
@@ -127,7 +127,7 @@ The extreme record belongs to the held-out patent in fold 0. The script checks t
 
 ## 2. Executed Reviewer Walkthrough Notebooks (CPU)
 
-The five notebooks cover the historical analyses. The index below maps them to v8. For the refitted example in Figure 2, use the separate Arm C summary check above.
+The five notebooks cover the historical analyses. The index below retains the historical analyses and their table/figure mapping. For the refitted example in Figure 2, use the separate Arm C summary check above.
 
 To rerun all five notebooks after installing the core requirements, use the same environment and a Python kernel with these optional dependencies.
 
@@ -140,7 +140,7 @@ This optional target executes the notebooks without overwriting their saved outp
 
 | Order | Notebook | Manuscript Coverage |
 |---|---|---|
-| **0 (Start here)** | [`06_Arm_C_Winner_and_Shortlist_Stability.ipynb`](reviewer/06_Arm_C_Winner_and_Shortlist_Stability.ipynb) | **v8 Main Example**: Figure 2, Table 1, Table S21, outer 5-fold family isolation & `P_min = 34,685`, plus optional 1,401,255-row OOF replay |
+| **0 (Start here)** | [`06_Arm_C_Winner_and_Shortlist_Stability.ipynb`](reviewer/06_Arm_C_Winner_and_Shortlist_Stability.ipynb) | **Arm C Main Example**: Figure 2, Table 1, Table S21, outer 5-fold family isolation & `P_min = 34,685`, plus optional 1,401,255-row OOF replay |
 | 1 | [`01_Gate1_Identifiability_and_PNPLA3_Bridging.ipynb`](reviewer/01_Gate1_Identifiability_and_PNPLA3_Bridging.ipynb) | Tables S3–S4 and Figure S3 (connectivity, bridging and simulation) |
 | 2 | [`02_Gate2_Leakage_and_3Arm_Audit.ipynb`](reviewer/02_Gate2_Leakage_and_3Arm_Audit.ipynb) | Tables S6–S8 and S16, Figure S4 (contamination, normalized matches, deletion policies) |
 | 3 | [`03_Gate3_Locked_SAP_Estimands_and_FAM10.ipynb`](reviewer/03_Gate3_Locked_SAP_Estimands_and_FAM10.ipynb) | Tables S1–S2, S9–S10, S13, S17–S18 and S20, Figures S2 and S5, and the 879-entry ledger |
