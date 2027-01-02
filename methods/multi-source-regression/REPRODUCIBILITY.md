@@ -1,6 +1,6 @@
 # Reproducing the v8 working manuscript
 
-The paper is now public as [bioRxiv v1](https://www.biorxiv.org/content/10.64898/2026.12.30.777652v1) (posted December 31, 2026, [DOI](https://doi.org/10.64898/2026.12.30.777652); not peer reviewed). This guide preserves **v8** table/figure mappings and verification of the historical [v8 PDF](manuscript/When_Do_Benchmark_Rankings_Survive_Scrutiny_v8_FINAL.pdf), not verification of the posted v1 PDF. The figures, tables and notebooks cover different analyses. The [v1.2.2 Zenodo archive](https://doi.org/10.5281/zenodo.25652557) preserves the original release. Record the Git commit for the working revision and subsequent analyses.
+The submitted internal manuscript revision v10.2 is now public as [bioRxiv v1](https://www.biorxiv.org/content/10.64898/2026.12.30.777652v1) (posted December 31, 2026, [DOI](https://doi.org/10.64898/2026.12.30.777652); not peer reviewed). This guide preserves **v8** table/figure mappings and verification of the historical [v8 PDF](manuscript/When_Do_Benchmark_Rankings_Survive_Scrutiny_v8_FINAL.pdf), not verification of the posted v1 PDF. The figures, tables and notebooks cover different analyses. The [v1.2.2 Zenodo archive](https://doi.org/10.5281/zenodo.25652557) preserves the original release. Record the Git commit for the working revision and subsequent analyses.
 
 | Manuscript result | Public verification inputs |
 |---|---|
