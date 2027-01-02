@@ -1,6 +1,6 @@
 # Reproducing the v8 working manuscript
 
-Start with the [v8 PDF](manuscript/When_Do_Benchmark_Rankings_Survive_Scrutiny_v8_FINAL.pdf). The figures, tables and notebooks cover different analyses. The [v1.2.2 Zenodo archive](https://doi.org/10.5281/zenodo.25652557) preserves the original release. Record the Git commit for the working revision and subsequent analyses.
+The paper is now public as [bioRxiv v1](https://www.biorxiv.org/content/10.64898/2026.12.30.777652v1) (posted December 31, 2026, [DOI](https://doi.org/10.64898/2026.12.30.777652); not peer reviewed). This guide preserves **v8** table/figure mappings and verification of the historical [v8 PDF](manuscript/When_Do_Benchmark_Rankings_Survive_Scrutiny_v8_FINAL.pdf), not verification of the posted v1 PDF. The figures, tables and notebooks cover different analyses. The [v1.2.2 Zenodo archive](https://doi.org/10.5281/zenodo.25652557) preserves the original release. Record the Git commit for the working revision and subsequent analyses.
 
 | Manuscript result | Public verification inputs |
 |---|---|
@@ -17,13 +17,13 @@ Run these commands from the repository root with Python 3.10 or later (CPU only)
 # 1) Offline check: summary, displays (Table 1 / S21 / Figure 2), outer 5-fold family isolation & P_min = 34,685
 make verify-arm-c-splits
 
-# 2) Full 1,401,255-row replay using arm_c_oof_predictions.csv.gz from companion Zenodo Dataset concept DOI 10.5281/zenodo.25760332
+# 2) Full 1,401,255-row replay using arm_c_oof_predictions.csv.gz from fixed Zenodo Dataset v1 DOI 10.5281/zenodo.25760333
 make replay-arm-c OOF=/path/to/arm_c_oof_predictions.csv.gz
 ```
 
 The retrospective analysis rebuilt the family assignments (`48` label-independent families) and dual-strand 15-mer clusters (`1,189`), then refit five models on `31,139` canonical records (`stage5_top_tier/run_arm_c_canonical_4080.py`). Increasing the cluster weight from zero first changes the two-model shortlist at `8.2%` (`0.082437`), the winner at `21.2%` (`0.211753`), and the second shortlist at `79.8%` (`0.797836`). Across the three discrete MAE weightings, `7/10` model pairs change order at least once, while `B3 − B4` remains inconclusive under the `±0.50 pp` margin at all three.
 
-**Two-DOI archiving & verification scope**: This repository carries the lightweight code, summary, desensitized raw-input SHA-256 manifest (`13` CMsiRNAdb TSVs), and outer 5-fold split/purge manifest (`arm_c_splits_manifest.csv.gz`, `253.5 KB`). The `21 MB` row-level `arm_c_oof_predictions.csv.gz` export (`1,401,255` predictions, SHA-256 `aae47feb4978b78874b2f8016bcffa06cac93b480193eff8b930c191ab67ada8`) is archived under companion Zenodo Dataset concept DOI `10.5281/zenodo.25760332` so the Git repository stays fast to clone. Outer 5-fold test rosters (`0` cross-fold families) and `P_min = 34,685 / 124,556` are directly recorded from the 225 executed fold exports; inner train/validation memberships were not archived row-by-row and must be labeled **reconstructed** if regenerated deterministically from code.
+**Two-DOI archiving & verification scope**: This repository carries the lightweight code, summary, desensitized raw-input SHA-256 manifest (`13` CMsiRNAdb TSVs), and outer 5-fold split/purge manifest (`arm_c_splits_manifest.csv.gz`, `253.5 KB`). The `21 MB` row-level `arm_c_oof_predictions.csv.gz` export (`1,401,255` predictions, SHA-256 `aae47feb4978b78874b2f8016bcffa06cac93b480193eff8b930c191ab67ada8`) is publicly archived under the [fixed dataset v1 DOI](https://doi.org/10.5281/zenodo.25760333) ([dataset concept DOI](https://doi.org/10.5281/zenodo.25760332)) so the Git repository stays fast to clone. Outer 5-fold test rosters (`0` cross-fold families) and `P_min = 34,685 / 124,556` are directly recorded from the 225 executed fold exports; inner train/validation memberships were not archived row-by-row and must be labeled **reconstructed** if regenerated deterministically from code.
 
 ---
 
