@@ -1,16 +1,18 @@
 # When Do Benchmark Rankings Survive Scrutiny?
 
-[**Read the v8 working manuscript**](methods/multi-source-regression/manuscript/When_Do_Benchmark_Rankings_Survive_Scrutiny_v8_FINAL.pdf) · [Reproduction guide](methods/multi-source-regression/REPRODUCIBILITY.md) · [Reviewer notebooks](methods/multi-source-regression/reviewer/) · [Citation](CITATION.cff)
+[**Read the public bioRxiv preprint (v1)**](https://www.biorxiv.org/content/10.64898/2026.12.30.777652v1) · [DOI](https://doi.org/10.64898/2026.12.30.777652) · [Historical v8 working manuscript](methods/multi-source-regression/manuscript/When_Do_Benchmark_Rankings_Survive_Scrutiny_v8_FINAL.pdf) · [Reproduction guide](methods/multi-source-regression/REPRODUCIBILITY.md) · [Reviewer notebooks](methods/multi-source-regression/reviewer/) · [Citation](CITATION.cff)
 
 A benchmark can keep the same winner while changing which two models a team would shortlist. This repository accompanies **When Do Benchmark Rankings Survive Scrutiny? Identifiability, Leakage, and Estimand Sensitivity in Multi-Source siRNA Potency Prediction** by Bowen Liu and Deyou Tang, South China University of Technology.
 
-The protocol checks source comparability, split isolation and the influence of evaluation weights. The worked examples use patent-derived `CMsiRNAdb` records and [`siRBench` v4](https://doi.org/10.5281/zenodo.23457018). The v8 revision distinguishes three questions. Does the winner survive? Does the shortlist survive? Does the evidence still support a material difference?
+The protocol checks source comparability, split isolation and the influence of evaluation weights. The worked examples use patent-derived `CMsiRNAdb` records and [`siRBench` v4](https://doi.org/10.5281/zenodo.23457018). The preprint distinguishes three questions. Does the winner survive? Does the shortlist survive? Does the evidence still support a material difference?
+
+**Publication status:** bioRxiv v1 was posted December 31, 2026 (not peer reviewed; CC BY 4.0). The local v8 PDF, its verifier and historical notebook/table mappings remain separate reproducibility artifacts; they are not the posted v1 PDF.
 
 ## What can I verify?
 
 | Analysis | Check | Evidence in this checkout |
 |---|---|---|
-| Retrospective refit on 31,139 records, 48 families and 1,189 dual-strand clusters (Arm C) | `make verify-arm-c-splits`, `make replay-arm-c`, and [Notebook 06](methods/multi-source-regression/reviewer/06_Arm_C_Winner_and_Shortlist_Stability.ipynb) | [Aggregate scores by seed](methods/multi-source-regression/reviewer/arm_c_summary.json), [outer 5-fold split & purge manifest](methods/multi-source-regression/reviewer/arm_c_splits_manifest.csv.gz) (`P_min = 34,685 / 124,556`), [desensitized raw-input SHA-256 manifest](methods/multi-source-regression/reviewer/arm_c_raw_input_sha256.json), and [training script](methods/multi-source-regression/stage5_top_tier/run_arm_c_canonical_4080.py). The 21 MB row-level OOF archive (`1,401,255` predictions) is published under companion Zenodo Dataset concept DOI `10.5281/zenodo.25760332` to keep this code repository lightweight. |
+| Retrospective refit on 31,139 records, 48 families and 1,189 dual-strand clusters (Arm C) | `make verify-arm-c-splits`, `make replay-arm-c`, and [Notebook 06](methods/multi-source-regression/reviewer/06_Arm_C_Winner_and_Shortlist_Stability.ipynb) | [Aggregate scores by seed](methods/multi-source-regression/reviewer/arm_c_summary.json), [outer 5-fold split & purge manifest](methods/multi-source-regression/reviewer/arm_c_splits_manifest.csv.gz) (`P_min = 34,685 / 124,556`), [desensitized raw-input SHA-256 manifest](methods/multi-source-regression/reviewer/arm_c_raw_input_sha256.json), and [training script](methods/multi-source-regression/stage5_top_tier/run_arm_c_canonical_4080.py). The 21 MB row-level OOF archive (`1,401,255` predictions) is published under companion Zenodo Dataset [fixed v1 DOI](https://doi.org/10.5281/zenodo.25760333) ([concept DOI](https://doi.org/10.5281/zenodo.25760332)) to keep this code repository lightweight. |
 | Original locked analysis on 31,138 records and 45 families | `make replay-oof` | Frozen predictions and outer test rosters for 450 model/fold/seed/track cells. The replay reproduces both original primary comparisons. |
 | Earlier representation repairs on the original folds (Arms A and B) | [CPU replay](methods/multi-source-regression/reviewer/v127/README.md) | 2,522,178 predictions and paired contrasts. These fits retained the earlier split assignments. |
 | Supplementary results from the earlier analyses | `make verify` | [Table ledger](methods/multi-source-regression/reviewer/table-ledger-v127.csv) covering 879 selected numerical entries and a [39-file manifest](methods/multi-source-regression/reviewer/v127/manifest.csv). |
@@ -27,7 +29,7 @@ make all
 
 Run the targets separately to inspect a particular result.
 
-- **Start here (v8 main example)**: open [Notebook 06](methods/multi-source-regression/reviewer/06_Arm_C_Winner_and_Shortlist_Stability.ipynb), or run `make verify-arm-c-splits` (offline outer-split & `P_min = 34,685` certificate) and `make replay-arm-c OOF=/path/to/arm_c_oof_predictions.csv.gz` (full `1,401,255`-row replay using the companion Zenodo Dataset `10.5281/zenodo.25760332`).
+- **Start here (v8 main example)**: open [Notebook 06](methods/multi-source-regression/reviewer/06_Arm_C_Winner_and_Shortlist_Stability.ipynb), or run `make verify-arm-c-splits` (offline outer-split & `P_min = 34,685` certificate) and `make replay-arm-c OOF=/path/to/arm_c_oof_predictions.csv.gz` (full `1,401,255`-row replay using the [fixed v1 companion dataset](https://doi.org/10.5281/zenodo.25760333)).
 - `make verify` checks the historical ledger with [`verify_tables.py --strict`](methods/multi-source-regression/reviewer/verify_tables.py), the Arm C summary/displays, and the outer 5-fold split & purge certificate with [`verify_arm_c.py --verify-splits`](methods/multi-source-regression/reviewer/verify_arm_c.py).
 - `make test` runs 315 package tests across [sap_evaluator](methods/multi-source-regression/sap_evaluator) (200), [tabular-audit](methods/tabular-audit) (63) and [sirna-audit](methods/sirna-audit) (52).
 - `make replay-oof` checks the historical locked archive against the outer test rosters. These files do not identify the inner training sets.
@@ -57,4 +59,8 @@ The command compares each alternative weighting with row weighting. [Notebook 05
 
 ## Citation
 
-Please cite via [`CITATION.cff`](CITATION.cff). The [Zenodo v1.2.2 release](https://doi.org/10.5281/zenodo.25652557) predates the [v7 manuscript](https://github.com/MatFaye/lab/blob/171a9ee9918b8acdcbef2e07ae3d212e0f8484e9/methods/multi-source-regression/manuscript/When_Do_Benchmark_Rankings_Survive_Scrutiny_v7_FINAL.pdf) and the v8 working revision. Record the Git commit for analyses on `main`. The [concept DOI](https://doi.org/10.5281/zenodo.25621488) covers archived versions.
+**Paper (preprint):** Liu, B., & Tang, D. (2026). *When Do Benchmark Rankings Survive Scrutiny? Identifiability, Leakage, and Estimand Sensitivity in Multi-Source siRNA Potency Prediction*. bioRxiv [Preprint]. https://doi.org/10.64898/2026.12.30.777652
+
+**Software and reproduction artifacts:** cite the software metadata in [`CITATION.cff`](CITATION.cff) separately from the paper. The [Zenodo v1.2.2 release](https://doi.org/10.5281/zenodo.25652557) predates the [v7 manuscript](https://github.com/MatFaye/lab/blob/171a9ee9918b8acdcbef2e07ae3d212e0f8484e9/methods/multi-source-regression/manuscript/When_Do_Benchmark_Rankings_Survive_Scrutiny_v7_FINAL.pdf) and the v8 working revision. Record the Git commit for analyses on `main`. The [concept DOI](https://doi.org/10.5281/zenodo.25621488) covers archived versions.
+
+**Arm C dataset:** Liu, B., & Tang, D. (2026). *Arm C Row-Level Out-of-Fold Predictions and Split Manifest for Multi-Source siRNA Potency Benchmark Auditing* (v1) [Dataset]. Zenodo. https://doi.org/10.5281/zenodo.25760333. The [dataset concept DOI](https://doi.org/10.5281/zenodo.25760332) covers its versions.
