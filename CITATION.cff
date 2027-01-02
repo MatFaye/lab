@@ -1,5 +1,5 @@
 cff-version: 1.2.0
-message: "If you use this audit protocol, software packages, or reproducibility artifacts, please cite this work."
+message: "Please cite the bioRxiv preprint for the paper, and the software release (top-level metadata) and dataset separately where used."
 title: "When Do Benchmark Rankings Survive Scrutiny? Identifiability, Leakage, and Estimand Sensitivity in Multi-Source siRNA Potency Prediction"
 type: software
 version: "1.2.2"
@@ -15,3 +15,29 @@ authors:
     email: "dytang@scut.edu.cn"
 repository-code: "https://github.com/MatFaye/lab"
 license: MIT
+preferred-citation:
+  type: article
+  title: "When Do Benchmark Rankings Survive Scrutiny? Identifiability, Leakage, and Estimand Sensitivity in Multi-Source siRNA Potency Prediction"
+  authors:
+    - family-names: "Liu"
+      given-names: "Bowen"
+    - family-names: "Tang"
+      given-names: "Deyou"
+  journal: "bioRxiv"
+  year: 2026
+  doi: "10.64898/2026.12.30.777652"
+  url: "https://www.biorxiv.org/content/10.64898/2026.12.30.777652v1"
+  notes: "Preprint v1, posted 2026-12-31; not peer reviewed."
+references:
+  - type: data
+    title: "Arm C Row-Level Out-of-Fold Predictions and Split Manifest for Multi-Source siRNA Potency Benchmark Auditing"
+    authors:
+      - family-names: "Liu"
+        given-names: "Bowen"
+      - family-names: "Tang"
+        given-names: "Deyou"
+    year: 2026
+    version: "v1"
+    doi: "10.5281/zenodo.25760333"
+    url: "https://zenodo.org/records/25760333"
+    scope: "Cite the archived Arm C row-level predictions and split manifest when using them."
