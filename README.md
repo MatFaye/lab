@@ -6,7 +6,7 @@ A benchmark can keep the same winner while changing which two models a team woul
 
 The protocol checks source comparability, split isolation and the influence of evaluation weights. The worked examples use patent-derived `CMsiRNAdb` records and [`siRBench` v4](https://doi.org/10.5281/zenodo.23457018). The preprint distinguishes three questions. Does the winner survive? Does the shortlist survive? Does the evidence still support a material difference?
 
-**Publication status:** bioRxiv v1 was posted December 31, 2026 (not peer reviewed; CC BY 4.0). The local v8 PDF, its verifier and historical notebook/table mappings remain separate reproducibility artifacts; they are not the posted v1 PDF.
+**Publication status:** the submitted manuscript was internal revision **v10.2**, posted as **bioRxiv v1** on December 31, 2026 (not peer reviewed; CC BY 4.0). The local v8 PDF, its verifier and historical notebook/table mappings remain separate reproducibility artifacts; they are not the posted v1 PDF.
 
 ## What can I verify?
 
